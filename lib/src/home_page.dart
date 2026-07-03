@@ -1,0 +1,172 @@
+part of '../main.dart';
+
+class FeatureEntry {
+  const FeatureEntry({
+    required this.title,
+    required this.icon,
+    required this.accent,
+    required this.builder,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color accent;
+  final WidgetBuilder builder;
+}
+
+const _features = <FeatureEntry>[
+  FeatureEntry(
+    title: 'TTS 转录',
+    icon: Icons.record_voice_over_rounded,
+    accent: Color(0xFF1A73E8),
+    builder: _buildTtsPage,
+  ),
+  FeatureEntry(
+    title: 'gemini tts 生成',
+    icon: Icons.auto_awesome_rounded,
+    accent: Color(0xFF9334E6),
+    builder: _buildGeminiTtsPage,
+  ),
+  FeatureEntry(
+    title: 'ASR 时间戳',
+    icon: Icons.graphic_eq_rounded,
+    accent: Color(0xFF34A853),
+    builder: _buildAsrPage,
+  ),
+  FeatureEntry(
+    title: 'IPA 安装',
+    icon: Icons.install_mobile_rounded,
+    accent: Color(0xFFEA4335),
+    builder: _buildIpaInstallPage,
+  ),
+];
+
+Widget _buildTtsPage(BuildContext context) => const TtsPage();
+
+Widget _buildGeminiTtsPage(BuildContext context) => const GeminiTtsPage();
+
+Widget _buildAsrPage(BuildContext context) => const AsrPage();
+
+Widget _buildIpaInstallPage(BuildContext context) => const IpaInstallPage();
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = width >= 900 ? 48.0 : 20.0;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('XW Tool'),
+        centerTitle: false,
+        backgroundColor: const Color(0xFFF8FAFD),
+        surfaceTintColor: Colors.transparent,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            20,
+            horizontalPadding,
+            32,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '工具箱',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF202124),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '选择一个功能开始执行',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF5F6368),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Expanded(
+                child: GridView.builder(
+                  itemCount: _features.length,
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 220,
+                    mainAxisExtent: 152,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                  ),
+                  itemBuilder: (context, index) {
+                    return FeatureTile(feature: _features[index]);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class FeatureTile extends StatelessWidget {
+  const FeatureTile({required this.feature, super.key});
+
+  final FeatureEntry feature;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: feature.builder,
+              settings: RouteSettings(name: feature.title),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: feature.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(feature.icon, color: feature.accent, size: 26),
+              ),
+              const Spacer(),
+              Text(
+                feature.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF202124),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '语音生成工具',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: const Color(0xFF5F6368)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
