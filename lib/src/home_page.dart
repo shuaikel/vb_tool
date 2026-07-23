@@ -3,12 +3,14 @@ part of '../main.dart';
 class FeatureEntry {
   const FeatureEntry({
     required this.title,
+    required this.subtitle,
     required this.icon,
     required this.accent,
     required this.builder,
   });
 
   final String title;
+  final String subtitle;
   final IconData icon;
   final Color accent;
   final WidgetBuilder builder;
@@ -17,27 +19,45 @@ class FeatureEntry {
 const _features = <FeatureEntry>[
   FeatureEntry(
     title: 'TTS 转录',
+    subtitle: '语音生成工具',
     icon: Icons.record_voice_over_rounded,
     accent: Color(0xFF1A73E8),
     builder: _buildTtsPage,
   ),
   FeatureEntry(
     title: 'gemini tts 生成',
+    subtitle: 'Gemini 语音生成',
     icon: Icons.auto_awesome_rounded,
     accent: Color(0xFF9334E6),
     builder: _buildGeminiTtsPage,
   ),
   FeatureEntry(
     title: 'ASR 时间戳',
+    subtitle: '文本时间戳生成',
     icon: Icons.graphic_eq_rounded,
     accent: Color(0xFF34A853),
     builder: _buildAsrPage,
   ),
   FeatureEntry(
     title: 'IPA 安装',
+    subtitle: '真机和模拟器安装',
     icon: Icons.install_mobile_rounded,
     accent: Color(0xFFEA4335),
     builder: _buildIpaInstallPage,
+  ),
+  FeatureEntry(
+    title: '本地 OCR',
+    subtitle: 'Apple Vision 图片识别',
+    icon: Icons.document_scanner_rounded,
+    accent: Color(0xFF00A1A7),
+    builder: _buildIosOcrPage,
+  ),
+  FeatureEntry(
+    title: '视频模糊叠加',
+    subtitle: 'FFmpeg 视频效果',
+    icon: Icons.movie_filter_rounded,
+    accent: Color(0xFFF9AB00),
+    builder: _buildVideoBlurOverlayPage,
   ),
 ];
 
@@ -48,6 +68,11 @@ Widget _buildGeminiTtsPage(BuildContext context) => const GeminiTtsPage();
 Widget _buildAsrPage(BuildContext context) => const AsrPage();
 
 Widget _buildIpaInstallPage(BuildContext context) => const IpaInstallPage();
+
+Widget _buildIosOcrPage(BuildContext context) => const IosOcrPage();
+
+Widget _buildVideoBlurOverlayPage(BuildContext context) =>
+    const VideoBlurOverlayPage();
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -156,7 +181,7 @@ class FeatureTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '语音生成工具',
+                feature.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(

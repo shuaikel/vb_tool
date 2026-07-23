@@ -10,7 +10,7 @@ class TtsPage extends StatefulWidget {
 class _TtsPageState extends State<TtsPage> {
   final _textController = TextEditingController();
   final _filePathController = TextEditingController();
-  final _langCodeController = TextEditingController(text: 'en-US');
+  final _langCodeController = TextEditingController();
   final _voiceConfigPathController = TextEditingController(
     text: _defaultVoiceConfigPath(),
   );
@@ -438,7 +438,7 @@ class _TtsPageState extends State<TtsPage> {
                             child: MacTextField(
                               controller: _langCodeController,
                               enabled: !_isRunning,
-                              placeholder: 'en-US',
+                              placeholder: '留空则自动判断',
                             ),
                           ),
                         ];

@@ -220,6 +220,7 @@ class MacTextField extends StatelessWidget {
     this.minLines,
     this.maxLines = 1,
     this.keyboardType,
+    this.obscureText = false,
     this.keyOverride,
     super.key,
   });
@@ -230,6 +231,7 @@ class MacTextField extends StatelessWidget {
   final int? minLines;
   final int? maxLines;
   final TextInputType? keyboardType;
+  final bool obscureText;
   final Key? keyOverride;
 
   @override
@@ -241,6 +243,7 @@ class MacTextField extends StatelessWidget {
       minLines: minLines,
       maxLines: maxLines,
       keyboardType: keyboardType,
+      obscureText: obscureText,
       placeholder: placeholder,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       style: Theme.of(

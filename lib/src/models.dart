@@ -6,6 +6,16 @@ enum TtsEngine { remote, system }
 
 enum IpaInstallTarget { physicalDevice, simulator }
 
+enum VideoEffectMode { blur, overlay, both }
+
+enum VideoOverlayMethod { overlay, blend }
+
+enum VideoAudioCodec { copy, aac }
+
+enum WeeklyAiProvider { openAiCompatible, anthropicClaude, opencodeCli }
+
+enum IosOcrRecognitionLevel { accurate, fast }
+
 const geminiTtsApiKeyEnvironmentVariable = 'GEMINI_TTS_API_KEY';
 
 const geminiTtsDefaultModel = 'gemini-2.5-flash-preview-tts';
@@ -97,6 +107,255 @@ class IpaInstallResult {
 
   final String ipaPath;
   final String output;
+}
+
+class VideoProcessConfig {
+  const VideoProcessConfig({
+    required this.inputPath,
+    required this.outputPath,
+    required this.mode,
+    required this.blurSigma,
+    required this.overlayColor,
+    required this.overlayPosition,
+    required this.overlaySize,
+    required this.overlayMethod,
+    required this.blendMode,
+    required this.blendOpacity,
+    required this.vcodec,
+    required this.crf,
+    required this.preset,
+    required this.pixFmt,
+    required this.bitrate,
+    required this.faststart,
+    required this.acodec,
+    required this.audioBitrate,
+  });
+
+  final String inputPath;
+  final String outputPath;
+  final VideoEffectMode mode;
+  final double blurSigma;
+  final String overlayColor;
+  final String overlayPosition;
+  final String overlaySize;
+  final VideoOverlayMethod overlayMethod;
+  final String blendMode;
+  final double? blendOpacity;
+  final String vcodec;
+  final int crf;
+  final String preset;
+  final String pixFmt;
+  final String bitrate;
+  final bool faststart;
+  final VideoAudioCodec acodec;
+  final String audioBitrate;
+}
+
+class VideoProcessResult {
+  const VideoProcessResult({
+    required this.inputPath,
+    required this.outputPath,
+    required this.command,
+    required this.output,
+  });
+
+  final String inputPath;
+  final String outputPath;
+  final List<String> command;
+  final String output;
+}
+
+class AppleSkuLookupResult {
+  const AppleSkuLookupResult({required this.items});
+
+  final List<AppleSkuInfo> items;
+
+  int get foundCount => items.where((item) => item.found).length;
+}
+
+class AppleSkuInfo {
+  const AppleSkuInfo({
+    required this.id,
+    required this.found,
+    required this.displayName,
+    required this.description,
+    required this.displayPrice,
+    required this.price,
+    required this.type,
+    required this.subscriptionPeriod,
+    required this.raw,
+  });
+
+  final String id;
+  final bool found;
+  final String displayName;
+  final String description;
+  final String displayPrice;
+  final String price;
+  final String type;
+  final String subscriptionPeriod;
+  final Map<String, Object?> raw;
+
+  factory AppleSkuInfo.fromJson(Map<dynamic, dynamic> json) {
+    final subscriptionPeriodValue = json['subscriptionPeriod'];
+    return AppleSkuInfo(
+      id: _stringValue(json['id']),
+      found: json['found'] == true,
+      displayName: _stringValue(json['displayName']),
+      description: _stringValue(json['description']),
+      displayPrice: _stringValue(json['displayPrice']),
+      price: _stringValue(json['price']),
+      type: _stringValue(json['type']),
+      subscriptionPeriod: _formatAppleSubscriptionPeriod(
+        subscriptionPeriodValue,
+      ),
+      raw: {
+        for (final entry in json.entries)
+          if (entry.key is String) entry.key as String: entry.value,
+      },
+    );
+  }
+}
+
+class IosOcrResult {
+  const IosOcrResult({
+    required this.success,
+    required this.message,
+    required this.text,
+    required this.imageWidth,
+    required this.imageHeight,
+    required this.processingTimeMs,
+    required this.boxes,
+  });
+
+  final bool success;
+  final String message;
+  final String text;
+  final double imageWidth;
+  final double imageHeight;
+  final double processingTimeMs;
+  final List<IosOcrBox> boxes;
+
+  factory IosOcrResult.fromJson(Map<dynamic, dynamic> json) {
+    final boxesValue = json['ocr_boxes'] ?? json['boxes'];
+    return IosOcrResult(
+      success: json['success'] == true,
+      message: _stringValue(json['message']),
+      text: _stringValue(
+        json['ocr_result'] ?? json['ocr_text'] ?? json['text'],
+      ),
+      imageWidth: _doubleValue(json['image_width'] ?? json['imageWidth']),
+      imageHeight: _doubleValue(json['image_height'] ?? json['imageHeight']),
+      processingTimeMs: _doubleValue(
+        json['processing_time_ms'] ??
+            json['processingTimeMs'] ??
+            json['duration_ms'] ??
+            json['durationMs'],
+      ),
+      boxes: [
+        if (boxesValue is List)
+          for (final item in boxesValue)
+            if (item is Map) IosOcrBox.fromJson(item),
+      ],
+    );
+  }
+}
+
+class IosOcrBox {
+  const IosOcrBox({
+    required this.text,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+  });
+
+  final String text;
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+
+  factory IosOcrBox.fromJson(Map<dynamic, dynamic> json) {
+    return IosOcrBox(
+      text: _stringValue(json['text']),
+      x: _doubleValue(json['x']),
+      y: _doubleValue(json['y']),
+      width: _doubleValue(json['w'] ?? json['width']),
+      height: _doubleValue(json['h'] ?? json['height']),
+    );
+  }
+}
+
+class WeeklyReportRange {
+  const WeeklyReportRange({required this.start, required this.endExclusive});
+
+  final DateTime start;
+  final DateTime endExclusive;
+}
+
+class WeeklyGitCommit {
+  const WeeklyGitCommit({
+    required this.project,
+    required this.hash,
+    required this.author,
+    required this.email,
+    required this.date,
+    required this.subject,
+  });
+
+  final String project;
+  final String hash;
+  final String author;
+  final String email;
+  final DateTime date;
+  final String subject;
+}
+
+class WeeklyScheduleItem {
+  const WeeklyScheduleItem({
+    required this.project,
+    required this.title,
+    required this.owner,
+    required this.status,
+    required this.plan,
+    required this.sourceName,
+  });
+
+  final String project;
+  final String title;
+  final String owner;
+  final String status;
+  final String plan;
+  final String sourceName;
+}
+
+class WeeklyProjectReport {
+  const WeeklyProjectReport({
+    required this.project,
+    required this.commits,
+    required this.schedules,
+    required this.summary,
+  });
+
+  final String project;
+  final List<WeeklyGitCommit> commits;
+  final List<WeeklyScheduleItem> schedules;
+  final String summary;
+}
+
+class WeeklyReportResult {
+  const WeeklyReportResult({
+    required this.range,
+    required this.projects,
+    required this.text,
+    required this.rawLog,
+  });
+
+  final WeeklyReportRange range;
+  final List<WeeklyProjectReport> projects;
+  final String text;
+  final String rawLog;
 }
 
 class AsrWordTimestamp {

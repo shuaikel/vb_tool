@@ -14,7 +14,7 @@ class TtsService {
     required String outputDir,
   }) async {
     final resolvedVoice = voice.isEmpty ? 'Sulafat' : voice;
-    final resolvedLangCode = langCode.isEmpty ? 'en-US' : langCode;
+    final resolvedLangCode = langCode.trim();
     final resolvedOutputDir = _expandHome(
       outputDir.isEmpty ? _defaultDesktopPath() : outputDir,
     );
@@ -31,22 +31,11 @@ class TtsService {
     );
     debugPrint('TTS 请求参数:\n$requestParameters');
 
-    final payload = <String, Object>{
-      'la_ios_ver': '17.5.1',
-      'la_applicaiton_id': 'YQEMXWSNGXRBCERW',
-      'os': 'ios',
-      'la_applicaiton_version': '105',
-      'la_lang': 'zh-HK',
-      'la_mother_land': 'HK',
-      'la_source': 'ios',
-      'la_util_ver_code': 100,
-      'la_mother_land_code': 'HK',
-      'la_applicaiton_user_id': 'c05937474627bc6d574bafcf4db066e8',
-      'la_text': inputText,
-      'la_voiceName': resolvedVoice,
-      'la_langCode': resolvedLangCode,
-      'la_idfa_id': 'C45ED45C-CC3A-44A7-8B57-C9EFCBE13A17',
-    };
+    final payload = buildRemoteTtsRequestPayload(
+      content: inputText,
+      voice: resolvedVoice,
+      langCode: resolvedLangCode,
+    );
 
     final responseData = await _postJson(payload);
     _throwIfApiError(responseData);

@@ -30,7 +30,7 @@ class SystemTtsService {
     required String langCode,
     required String outputDir,
   }) async {
-    final resolvedLangCode = langCode.isEmpty ? 'en-US' : langCode;
+    final resolvedLangCode = langCode.trim();
     final resolvedOutputDir = _expandHome(
       outputDir.isEmpty ? _defaultDesktopPath() : outputDir,
     );
@@ -48,17 +48,21 @@ class SystemTtsService {
     );
     debugPrint('系统 TTS 请求参数:\n$requestParameters');
 
-    final outputFile = await _writeMp3WithSay(
+    final outputFile = await _writeAudioWithSay(
       text: inputText,
       voiceName: voice.name,
       outputDir: resolvedOutputDir,
     );
     final bytes = await outputFile.length();
+    final lowerOutputPath = outputFile.path.toLowerCase();
+    final mimeType = lowerOutputPath.endsWith('.aiff')
+        ? 'audio/aiff'
+        : 'audio/mpeg';
 
     return TtsResult(
       file: outputFile,
       bytes: bytes,
-      mimeType: 'audio/mpeg',
+      mimeType: mimeType,
       requestParameters: requestParameters,
     );
   }
@@ -85,7 +89,7 @@ class SystemTtsService {
     return file.readAsString();
   }
 
-  Future<File> _writeMp3WithSay({
+  Future<File> _writeAudioWithSay({
     required String text,
     required String voiceName,
     required String outputDir,
@@ -103,8 +107,13 @@ class SystemTtsService {
       await inputFile.writeAsString(text, flush: true);
 
       final tempAiffFile = File('${tempDirectory.path}/system-tts.aiff');
-      final fileName = systemTtsOutputFileName(DateTime.now());
-      final outputFile = File('${directory.path}/$fileName');
+      final timestamp = DateTime.now();
+      final mp3File = File(
+        '${directory.path}/${systemTtsOutputFileName(timestamp)}',
+      );
+      final aiffFile = File(
+        '${directory.path}/${systemTtsOutputFileName(timestamp, extension: 'aiff')}',
+      );
       final sayResult = await Process.run('/usr/bin/say', [
         '-v',
         voiceName,
@@ -123,9 +132,19 @@ class SystemTtsService {
         );
       }
 
-      await _convertAiffToMp3(tempAiffFile, outputFile);
+      final mp3Failures = await _tryConvertAiffToMp3(tempAiffFile, mp3File);
+      if (mp3Failures == null) return mp3File;
 
-      return outputFile;
+      await tempAiffFile.copy(aiffFile.path);
+      if (await aiffFile.exists() && await aiffFile.length() > 0) {
+        debugPrint('MP3 编码器不可用，已降级输出 AIFF:\n${mp3Failures.join('\n')}');
+        return aiffFile;
+      }
+
+      throw ProcessException('say', [
+        tempAiffFile.path,
+        aiffFile.path,
+      ], '音频转换失败。MP3 编码器不可用，且 AIFF 兜底文件写入失败。\n${mp3Failures.join('\n')}');
     } finally {
       try {
         await tempDirectory.delete(recursive: true);
@@ -135,28 +154,68 @@ class SystemTtsService {
     }
   }
 
-  Future<void> _convertAiffToMp3(File inputFile, File outputFile) async {
+  Future<List<String>?> _tryConvertAiffToMp3(
+    File inputFile,
+    File outputFile,
+  ) async {
     final failures = <String>[];
+    final pluginFailure = await _tryConvertAiffToMp3WithFfmpegKit(
+      inputFile,
+      outputFile,
+    );
+    if (pluginFailure == null) return null;
+    failures.add(pluginFailure);
+
     for (final encoder in _mp3Encoders(inputFile.path, outputFile.path)) {
       if (encoder.executable.startsWith('/') &&
           !await File(encoder.executable).exists()) {
+        failures.add('${encoder.executable}: No such file or directory');
         continue;
       }
 
-      final result = await Process.run(encoder.executable, encoder.arguments);
-      if (result.exitCode == 0 && await outputFile.exists()) {
-        return;
-      }
+      try {
+        final result = await Process.run(encoder.executable, encoder.arguments);
+        if (result.exitCode == 0 &&
+            await outputFile.exists() &&
+            await outputFile.length() > 0) {
+          return null;
+        }
 
-      failures.add(
-        '${encoder.executable}: ${result.stderr.toString().trim()}'.trim(),
-      );
+        failures.add(
+          '${encoder.executable}: ${result.stderr.toString().trim()}'.trim(),
+        );
+      } on ProcessException catch (error) {
+        failures.add('${encoder.executable}: ${error.message}'.trim());
+        continue;
+      }
     }
 
-    throw ProcessException('lame', [
-      inputFile.path,
-      outputFile.path,
-    ], 'MP3 转换失败。请安装可用的 lame 编码器。\n${failures.join('\n')}');
+    return failures;
+  }
+
+  Future<String?> _tryConvertAiffToMp3WithFfmpegKit(
+    File inputFile,
+    File outputFile,
+  ) async {
+    try {
+      final session = await FFmpegKit.execute(
+        buildSystemTtsFfmpegKitMp3Command(
+          inputPath: inputFile.path,
+          outputPath: outputFile.path,
+        ),
+      );
+      final returnCode = await session.getReturnCode();
+      if (ReturnCode.isSuccess(returnCode) &&
+          await outputFile.exists() &&
+          await outputFile.length() > 0) {
+        return null;
+      }
+
+      final logs = (await session.getAllLogsAsString())?.trim() ?? '';
+      return 'ffmpeg_kit_flutter_new_audio: $logs'.trim();
+    } on Object catch (error) {
+      return 'ffmpeg_kit_flutter_new_audio: $error';
+    }
   }
 
   List<_Mp3EncoderCommand> _mp3Encoders(String inputPath, String outputPath) {

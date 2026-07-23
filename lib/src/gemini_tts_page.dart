@@ -12,7 +12,7 @@ class _GeminiTtsPageState extends State<GeminiTtsPage> {
   final _filePathController = TextEditingController();
   final _apiKeyController = TextEditingController();
   final _baseUrlController = TextEditingController();
-  final _langCodeController = TextEditingController(text: 'en-US');
+  final _langCodeController = TextEditingController();
   final _outputDirController = TextEditingController(
     text: _defaultDesktopPath(),
   );
@@ -352,7 +352,7 @@ class _GeminiTtsPageState extends State<GeminiTtsPage> {
           child: MacTextField(
             controller: _langCodeController,
             enabled: !_isRunning,
-            placeholder: 'en-US',
+            placeholder: '留空则自动判断',
           ),
         );
         final outputField = MacFieldBlock(

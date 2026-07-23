@@ -13,7 +13,7 @@ class GeminiTtsService {
     required String outputDir,
   }) async {
     final resolvedVoice = voice.isEmpty ? 'Kore' : voice;
-    final resolvedLangCode = langCode.isEmpty ? 'en-US' : langCode;
+    final resolvedLangCode = langCode.trim();
     final resolvedModel = model.isEmpty ? geminiTtsDefaultModel : model;
     final resolvedApiKey = resolveGeminiApiKey(apiKey, Platform.environment);
     final resolvedOutputDir = _expandHome(

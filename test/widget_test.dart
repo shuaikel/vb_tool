@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:excel/excel.dart' as xls;
 
 import 'package:xw_tool/main.dart';
 
@@ -42,6 +43,9 @@ void main() {
     expect(find.text('gemini tts 生成'), findsOneWidget);
     expect(find.text('ASR 时间戳'), findsOneWidget);
     expect(find.text('IPA 安装'), findsOneWidget);
+    expect(find.text('视频模糊叠加'), findsOneWidget);
+    expect(find.text('Apple SKU 查询'), findsNothing);
+    expect(find.text('周报生成'), findsNothing);
     expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
   });
 
@@ -106,6 +110,22 @@ void main() {
     },
   );
 
+  testWidgets('tts page leaves langCode empty for automatic language', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('TTS 转录'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('langCode'), findsOneWidget);
+    expect(find.text('en-US'), findsNothing);
+    expect(find.text('留空则自动判断'), findsOneWidget);
+  });
+
   testWidgets('gemini tts asks for an api key without exposing a bundled key', (
     WidgetTester tester,
   ) async {
@@ -134,6 +154,22 @@ void main() {
 
     expect(find.text('Base URL'), findsOneWidget);
     expect(find.text('留空则使用 Google 官方 API；中转地址填根路径'), findsOneWidget);
+  });
+
+  testWidgets('gemini tts leaves langCode empty for automatic language', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('gemini tts 生成'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('langCode'), findsOneWidget);
+    expect(find.text('en-US'), findsNothing);
+    expect(find.text('留空则自动判断'), findsOneWidget);
   });
 
   testWidgets('voice selector displays identifier name and gender', (
@@ -199,6 +235,38 @@ void main() {
     expect(output, contains('langCode: en-US'));
   });
 
+  test('formats empty tts langCode as automatic', () {
+    final output = formatTtsRequestParameters(
+      content: 'hello world',
+      voice: 'Sulafat',
+      langCode: '',
+    );
+
+    expect(output, contains('langCode: 自动'));
+  });
+
+  test('omits remote tts la_langCode when langCode is empty', () {
+    final payload = buildRemoteTtsRequestPayload(
+      content: 'hello world',
+      voice: 'Sulafat',
+      langCode: '',
+    );
+
+    expect(payload['la_text'], 'hello world');
+    expect(payload['la_voiceName'], 'Sulafat');
+    expect(payload.containsKey('la_langCode'), isFalse);
+  });
+
+  test('adds remote tts la_langCode when langCode is present', () {
+    final payload = buildRemoteTtsRequestPayload(
+      content: 'hello world',
+      voice: 'Sulafat',
+      langCode: 'zh-CN',
+    );
+
+    expect(payload['la_langCode'], 'zh-CN');
+  });
+
   test('parses macos say voice list rows', () {
     final voice = parseSystemVoiceOption(
       'Samantha            en_US    # Hello! My name is Samantha.',
@@ -229,6 +297,26 @@ void main() {
     final fileName = systemTtsOutputFileName(DateTime(2026, 6, 29, 10, 11, 12));
 
     expect(fileName, 'system-tts-output-20260629_101112.mp3');
+  });
+
+  test('system tts output file name supports aiff fallback extension', () {
+    final fileName = systemTtsOutputFileName(
+      DateTime(2026, 6, 29, 10, 11, 12),
+      extension: 'aiff',
+    );
+
+    expect(fileName, 'system-tts-output-20260629_101112.aiff');
+  });
+
+  test('builds system tts ffmpeg kit mp3 command', () {
+    final command = buildSystemTtsFfmpegKitMp3Command(
+      inputPath: '/tmp/system tts.aiff',
+      outputPath: '/Users/me/Desktop/system tts.mp3',
+    );
+
+    expect(command, contains('libmp3lame'));
+    expect(command, contains("'/tmp/system tts.aiff'"));
+    expect(command, contains("'/Users/me/Desktop/system tts.mp3'"));
   });
 
   test('groups system voices by language code', () {
@@ -307,6 +395,21 @@ void main() {
       'voiceConfig': {
         'prebuiltVoiceConfig': {'voiceName': 'Kore'},
       },
+    });
+  });
+
+  test('omits gemini languageCode when langCode is empty', () {
+    final payload = buildGeminiTtsRequestPayload(
+      content: 'hello Gemini',
+      voice: 'Kore',
+      langCode: '',
+    );
+
+    final generationConfig = payload['generationConfig'] as Map;
+    final speechConfig = generationConfig['speechConfig'] as Map;
+    expect(speechConfig.containsKey('languageCode'), isFalse);
+    expect(speechConfig['voiceConfig'], {
+      'prebuiltVoiceConfig': {'voiceName': 'Kore'},
     });
   });
 
@@ -408,6 +511,13 @@ void main() {
     expect(script, isNot(contains('of type')));
   });
 
+  test('ocr image picker limits selection to image files', () {
+    final script = ocrImagePickerScript();
+
+    expect(script, contains('choose file with prompt'));
+    expect(script, contains('public.image'));
+  });
+
   test('parses connected ios device udids', () {
     final devices = parseConnectedIosDeviceUdids('abc123\n\nxyz789\n');
 
@@ -474,6 +584,560 @@ void main() {
     );
 
     expect(args, ['simctl', 'install', 'ABCD-1234', '/tmp/Runner.app']);
+  });
+
+  testWidgets('weekly report page exposes repository and schedule inputs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: WeeklyReportPage()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('仓库与排期'), findsOneWidget);
+    expect(find.text('仓库地址或本地路径'), findsOneWidget);
+    expect(find.text('项目排期表'), findsOneWidget);
+    expect(find.text('生成周报'), findsOneWidget);
+  });
+
+  testWidgets('local ocr page exposes image and recognition options', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('本地 OCR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('图片路径'), findsOneWidget);
+    expect(find.text('识别等级'), findsOneWidget);
+    expect(find.text('语言提示'), findsOneWidget);
+    expect(find.text('开始识别'), findsOneWidget);
+  });
+
+  test('parses ios ocr languages with de-duplication', () {
+    final languages = parseIosOcrLanguages('zh-Hans,en-US\nzh-Hans;ja-JP');
+
+    expect(languages, ['zh-Hans', 'en-US', 'ja-JP']);
+  });
+
+  test('parses local ocr response shaped like ios ocr server json', () {
+    final result = IosOcrResult.fromJson({
+      'success': true,
+      'message': 'OCR completed successfully',
+      'ocr_result': 'Hello\nWorld',
+      'image_width': 1247,
+      'image_height': 648,
+      'processing_time_ms': 1234.5,
+      'ocr_boxes': [
+        {'text': 'Hello', 'x': 429.6, 'y': 268, 'w': 201.8, 'h': 72},
+      ],
+    });
+
+    expect(result.success, isTrue);
+    expect(result.text, 'Hello\nWorld');
+    expect(result.imageWidth, 1247);
+    expect(result.processingTimeMs, 1234.5);
+    expect(result.boxes.single.text, 'Hello');
+    expect(formatIosOcrSummary(result), contains('1 个文本区域'));
+    expect(formatIosOcrSummary(result), contains('耗时 1.23 s'));
+  });
+
+  test('calculates current natural week range from monday to next monday', () {
+    final range = currentNaturalWeekRange(DateTime(2026, 7, 8, 16, 30));
+
+    expect(range.start, DateTime(2026, 7, 6));
+    expect(range.endExclusive, DateTime(2026, 7, 13));
+    expect(formatWeeklyReportDateRange(range), '2026.07.06-2026.07.12');
+  });
+
+  test('parses weekly report repository input with de-duplication', () {
+    final repositories = parseWeeklyReportRepositoryInput('''
+/Users/shuaike/Desktop/code/AIListen
+https://gitlab.example.com/app/ios.git
+/Users/shuaike/Desktop/code/AIListen
+''');
+
+    expect(repositories, [
+      '/Users/shuaike/Desktop/code/AIListen',
+      'https://gitlab.example.com/app/ios.git',
+    ]);
+  });
+
+  test('parses schedule rows assigned to target owner', () {
+    final items = parseWeeklyScheduleTable(
+      '''
+项目,需求,负责人,状态,排期
+AIListen,订阅页优化,帅科,开发中,1.1.0
+AIListen,服务端接口,张三,开发中,1.1.0
+XWTool,周报生成,帅科,已完成,工具箱
+''',
+      sourceName: 'plan.csv',
+      ownerKeyword: '帅科',
+    );
+
+    expect(items.map((item) => item.project), ['AIListen', 'XWTool']);
+    expect(items.map((item) => item.title), ['订阅页优化', '周报生成']);
+  });
+
+  test('parses xlsx schedule rows assigned to target owner', () {
+    final workbook = xls.Excel.createExcel();
+    final sheet = workbook['排期'];
+    sheet.appendRow([
+      xls.TextCellValue('项目'),
+      xls.TextCellValue('需求'),
+      xls.TextCellValue('负责人'),
+      xls.TextCellValue('状态'),
+      xls.TextCellValue('排期'),
+    ]);
+    sheet.appendRow([
+      xls.TextCellValue('AIListen'),
+      xls.TextCellValue('订阅页优化'),
+      xls.TextCellValue('帅科'),
+      xls.TextCellValue('开发中'),
+      xls.TextCellValue('1.1.0'),
+    ]);
+    sheet.appendRow([
+      xls.TextCellValue('AIListen'),
+      xls.TextCellValue('服务端接口'),
+      xls.TextCellValue('张三'),
+      xls.TextCellValue('开发中'),
+      xls.TextCellValue('1.1.0'),
+    ]);
+    final bytes = workbook.encode();
+
+    final items = parseWeeklyScheduleXlsxBytes(
+      bytes!,
+      sourceName: 'plan.xlsx',
+      ownerKeyword: '帅科',
+    );
+
+    expect(items.length, 1);
+    expect(items.single.project, 'AIListen');
+    expect(items.single.title, '订阅页优化');
+  });
+
+  test('generates concise weekly report grouped by project', () {
+    final result = buildWeeklyReportResult(
+      range: WeeklyReportRange(
+        start: DateTime(2026, 7, 6),
+        endExclusive: DateTime(2026, 7, 13),
+      ),
+      commits: [
+        WeeklyGitCommit(
+          project: 'AIListen',
+          hash: 'abc123',
+          author: 'shuaike',
+          email: 's@example.com',
+          date: DateTime(2026, 7, 7),
+          subject: '优化订阅页 SKU 默认周期文案',
+        ),
+        WeeklyGitCommit(
+          project: 'AIListen',
+          hash: 'def456',
+          author: 'shuaike',
+          email: 's@example.com',
+          date: DateTime(2026, 7, 8),
+          subject: '重构音色语言映射逻辑',
+        ),
+      ],
+      schedules: [
+        WeeklyScheduleItem(
+          project: 'AIListen',
+          title: '1.1.0 订阅页优化',
+          owner: '帅科',
+          status: '开发中',
+          plan: '1.1.0',
+          sourceName: 'plan.csv',
+        ),
+      ],
+    );
+
+    expect(result.text, contains('AIListen'));
+    expect(result.text, contains('本周主要围绕 1.1.0'));
+    expect(result.text, contains('订阅页优化'));
+    expect(result.text, contains('音色语言映射'));
+  });
+
+  test(
+    'summarizes weekly report by work themes instead of raw git subjects',
+    () {
+      final result = buildWeeklyReportResult(
+        range: WeeklyReportRange(
+          start: DateTime(2026, 7, 6),
+          endExclusive: DateTime(2026, 7, 13),
+        ),
+        commits: [
+          WeeklyGitCommit(
+            project: 'AIListen',
+            hash: 'abc123',
+            author: 'shuaike',
+            email: 's@example.com',
+            date: DateTime(2026, 7, 7),
+            subject: 'fix: SKU 默认周期文案',
+          ),
+          WeeklyGitCommit(
+            project: 'AIListen',
+            hash: 'def456',
+            author: 'shuaike',
+            email: 's@example.com',
+            date: DateTime(2026, 7, 8),
+            subject: 'refactor: 整理 la_voice_model 语言注册和音色映射',
+          ),
+          WeeklyGitCommit(
+            project: 'AIListen',
+            hash: 'ghi789',
+            author: 'shuaike',
+            email: 's@example.com',
+            date: DateTime(2026, 7, 9),
+            subject: 'fix: 协议链接赋值和试听音频缺失',
+          ),
+          WeeklyGitCommit(
+            project: 'AIListen',
+            hash: 'jkl012',
+            author: 'shuaike',
+            email: 's@example.com',
+            date: DateTime(2026, 7, 9),
+            subject: 'Merge branch develop into feature/voice',
+          ),
+        ],
+        schedules: [
+          WeeklyScheduleItem(
+            project: 'AIListen',
+            title: '1.1.0 订阅页优化',
+            owner: '帅科',
+            status: '开发中',
+            plan: '1.1.0',
+            sourceName: 'plan.xlsx',
+          ),
+          WeeklyScheduleItem(
+            project: 'AIListen',
+            title: '音色主页语言与口音适配',
+            owner: '帅科',
+            status: '联调中',
+            plan: '1.1.0',
+            sourceName: 'plan.xlsx',
+          ),
+        ],
+      );
+
+      expect(result.text, contains('本周主要围绕 1.1.0 版本需求收尾'));
+      expect(result.text, contains('多语言业务映射与音色模型'));
+      expect(result.text, contains('订阅页、协议链接、试听音频'));
+      expect(result.text, isNot(contains('fix:')));
+      expect(result.text, isNot(contains('Merge branch')));
+    },
+  );
+
+  test('builds ai weekly report prompt from structured work context', () {
+    final context = buildWeeklyAiSummaryContext(
+      range: WeeklyReportRange(
+        start: DateTime(2026, 7, 6),
+        endExclusive: DateTime(2026, 7, 13),
+      ),
+      projects: [
+        WeeklyProjectReport(
+          project: 'AIListen',
+          commits: [
+            WeeklyGitCommit(
+              project: 'AIListen',
+              hash: 'abc123',
+              author: 'shuaike',
+              email: 's@example.com',
+              date: DateTime(2026, 7, 7),
+              subject: 'fix: SKU 默认周期文案',
+            ),
+          ],
+          schedules: [
+            WeeklyScheduleItem(
+              project: 'AIListen',
+              title: '1.1.0 订阅页优化',
+              owner: '帅科',
+              status: '开发中',
+              plan: '1.1.0',
+              sourceName: 'plan.xlsx',
+            ),
+          ],
+          summary: '',
+        ),
+      ],
+    );
+
+    expect(context, contains('请基于以下结构化工作依据生成中文周报'));
+    expect(context, contains('不要逐条罗列 Git 提交'));
+    expect(context, contains('AIListen'));
+    expect(context, contains('SKU 默认周期文案'));
+  });
+
+  test('parses openai responses api text output', () {
+    final text = parseWeeklyAiResponseText({
+      'output': [
+        {
+          'content': [
+            {'type': 'output_text', 'text': '本周主要围绕版本收尾展开。'},
+          ],
+        },
+      ],
+    });
+
+    expect(text, '本周主要围绕版本收尾展开。');
+  });
+
+  test('parses anthropic messages api text output', () {
+    final text = parseWeeklyAnthropicResponseText({
+      'content': [
+        {'type': 'text', 'text': '本周主要围绕 Claude 总结能力接入展开。'},
+      ],
+    });
+
+    expect(text, '本周主要围绕 Claude 总结能力接入展开。');
+  });
+
+  test('builds opencode weekly summary arguments with model', () {
+    final args = buildWeeklyOpencodeArguments(
+      model: 'anthropic/claude-sonnet-4-5',
+      prompt: '生成周报',
+    );
+
+    expect(args, ['run', '--model', 'anthropic/claude-sonnet-4-5', '生成周报']);
+  });
+
+  testWidgets('apple sku lookup page exposes product id input', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AppleSkuLookupPage()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('SKU 列表'), findsOneWidget);
+    expect(find.text('Product IDs'), findsOneWidget);
+    expect(find.text('查询'), findsOneWidget);
+    expect(find.textContaining('Bundle ID'), findsOneWidget);
+  });
+
+  test('parses apple sku input with separators and de-duplicates', () {
+    final ids = parseAppleSkuInput('a.monthly\n a.yearly, a.monthly; b.weekly');
+
+    expect(ids, ['a.monthly', 'a.yearly', 'b.weekly']);
+  });
+
+  test('parses apple sku lookup response', () {
+    final info = AppleSkuInfo.fromJson({
+      'id': 'com.example.monthly',
+      'found': true,
+      'displayName': 'Monthly',
+      'description': 'Monthly subscription',
+      'displayPrice': r'$1.99',
+      'price': '1.99',
+      'type': 'autoRenewable',
+      'subscriptionPeriod': {'value': 1, 'unit': 'month'},
+    });
+
+    expect(info.id, 'com.example.monthly');
+    expect(info.found, isTrue);
+    expect(info.displayName, 'Monthly');
+    expect(info.displayPrice, r'$1.99');
+    expect(info.subscriptionPeriod, '1 month');
+  });
+
+  test('formats apple sku lookup summary', () {
+    final result = AppleSkuLookupResult(
+      items: [
+        AppleSkuInfo.fromJson({'id': 'a', 'found': true}),
+        AppleSkuInfo.fromJson({'id': 'b', 'found': false}),
+      ],
+    );
+
+    expect(formatAppleSkuLookupSummary(result), '找到 1/2 个商品，未返回 1 个');
+  });
+
+  testWidgets('video blur overlay page exposes configurable ffmpeg options', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('视频模糊叠加'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('视频文件'), findsOneWidget);
+    expect(find.text('效果参数'), findsOneWidget);
+    expect(find.text('编码参数'), findsOneWidget);
+    expect(find.text('模糊 + 叠加'), findsOneWidget);
+    expect(find.text('视频编码器'), findsOneWidget);
+    expect(find.text('MP4 faststart'), findsOneWidget);
+  });
+
+  test('normalizes ffmpeg overlay color formats', () {
+    expect(normalizeVideoOverlayColor(''), 'black@0.3');
+    expect(normalizeVideoOverlayColor('#FF0000'), '0xFF0000@0.3');
+    expect(normalizeVideoOverlayColor('#fafafa'), '0xFAFAFA@0.3');
+    expect(normalizeVideoOverlayColor('#80FF0000'), '0xFF0000@0.501961');
+    expect(normalizeVideoOverlayColor('blue'), 'blue@0.3');
+    expect(normalizeVideoOverlayColor('red@0.25'), 'red@0.25');
+  });
+
+  test('parses lowercase hex color for blend filters', () {
+    expect(parseVideoColorAndAlpha('#fafafa'), ('0xFAFAFA', 0.3));
+    expect(parseVideoColorAndAlpha('#80fafafa'), (
+      '0xFAFAFA',
+      0.5019607843137255,
+    ));
+  });
+
+  test('parses ffmpeg overlay positions and sizes', () {
+    expect(parseVideoOverlayPosition('center'), '(W-w)/2:(H-h)/2');
+    expect(parseVideoOverlayPosition('bottom'), '(W-w)/2:H-h');
+    expect(parseVideoOverlayPosition('20:40'), '20:40');
+    expect(parseVideoOverlaySize('iw/2:ih/3'), ('iw/2', 'ih/3'));
+    expect(parseVideoOverlaySize('bad'), ('iw', 'ih'));
+  });
+
+  test('builds blur and overlay ffmpeg filter graph', () {
+    final filter = buildVideoFilterComplex(
+      mode: VideoEffectMode.both,
+      blurSigma: 7,
+      overlayColor: '#80FF0000',
+      overlayPosition: 'center',
+      overlaySize: 'iw/2:ih/2',
+      overlayMethod: VideoOverlayMethod.overlay,
+      blendMode: 'overlay',
+      blendOpacity: null,
+      duration: 3.5,
+    );
+
+    expect(
+      filter,
+      '[0:v]gblur=sigma=7.0,'
+      'drawbox=x=(iw-iw/2)/2:y=(ih-ih/2)/2:w=iw/2:h=ih/2:'
+      'color=0xFF0000@0.501961:t=fill[vout]',
+    );
+  });
+
+  test('builds blend ffmpeg filter graph with explicit opacity', () {
+    final filter = buildVideoFilterComplex(
+      mode: VideoEffectMode.overlay,
+      blurSigma: 5,
+      overlayColor: 'red@0.3',
+      overlayPosition: 'center',
+      overlaySize: 'iw/2:ih/2',
+      overlayMethod: VideoOverlayMethod.blend,
+      blendMode: 'multiply',
+      blendOpacity: 0.7,
+      duration: 8,
+    );
+
+    expect(
+      filter,
+      '[0:v]format=rgba[base];'
+      'color=c=red:s=16x16:d=8.0,format=rgba[c];'
+      '[c][base]scale2ref=w=iw:h=ih[overlay][base2];'
+      '[base2][overlay]blend=all_mode=multiply:all_opacity=0.7[vout]',
+    );
+  });
+
+  test(
+    'builds finite drawbox overlay filter without generated color source',
+    () {
+      final filter = buildVideoFilterComplex(
+        mode: VideoEffectMode.overlay,
+        blurSigma: 5,
+        overlayColor: 'red@0.3',
+        overlayPosition: 'center',
+        overlaySize: 'iw/2:ih/2',
+        overlayMethod: VideoOverlayMethod.overlay,
+        blendMode: 'overlay',
+        blendOpacity: null,
+        duration: 0,
+      );
+
+      expect(
+        filter,
+        '[0:v]drawbox=x=(iw-iw/2)/2:y=(ih-ih/2)/2:w=iw/2:h=ih/2:'
+        'color=red@0.3:t=fill[vout]',
+      );
+      expect(filter, isNot(contains('color=c=')));
+      expect(filter, isNot(contains('scale2ref')));
+    },
+  );
+
+  test('rejects blend filter graph when video duration is unknown', () {
+    expect(
+      () => buildVideoFilterComplex(
+        mode: VideoEffectMode.overlay,
+        blurSigma: 5,
+        overlayColor: 'red@0.3',
+        overlayPosition: 'center',
+        overlaySize: 'iw/2:ih/2',
+        overlayMethod: VideoOverlayMethod.blend,
+        blendMode: 'overlay',
+        blendOpacity: null,
+        duration: 0,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('drawbox overlay filter does not depend on video duration', () {
+    final filter = buildVideoFilterComplex(
+      mode: VideoEffectMode.overlay,
+      blurSigma: 5,
+      overlayColor: 'red@0.3',
+      overlayPosition: 'center',
+      overlaySize: 'iw/2:ih/2',
+      overlayMethod: VideoOverlayMethod.overlay,
+      blendMode: 'overlay',
+      blendOpacity: null,
+      duration: 0,
+    );
+
+    expect(filter, contains('drawbox='));
+    expect(filter, isNot(contains('color=c=')));
+    expect(filter, isNot(contains(':d=')));
+  });
+
+  test('builds ffmpeg arguments with controllable encoding options', () {
+    final args = buildVideoFfmpegArguments(
+      inputFile: '/tmp/in.mp4',
+      outputFile: '/tmp/out.mp4',
+      filterComplex: '[0:v]gblur=sigma=5.0[vout]',
+      vcodec: 'libx264',
+      crf: 18,
+      preset: 'medium',
+      pixFmt: 'yuv420p',
+      bitrate: '',
+      faststart: true,
+      acodec: VideoAudioCodec.aac,
+      audioBitrate: '192k',
+    );
+
+    expect(args, [
+      '-i',
+      '/tmp/in.mp4',
+      '-filter_complex',
+      '[0:v]gblur=sigma=5.0[vout]',
+      '-map',
+      '[vout]',
+      '-map',
+      '0:a?',
+      '-c:v',
+      'libx264',
+      '-crf',
+      '18',
+      '-preset',
+      'medium',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '192k',
+      '-movflags',
+      '+faststart',
+      '-y',
+      '/tmp/out.mp4',
+    ]);
   });
 
   test('generates word timestamps for latin text', () {
