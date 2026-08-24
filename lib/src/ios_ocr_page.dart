@@ -15,7 +15,9 @@ class _IosOcrPageState extends State<IosOcrPage> {
   IosOcrRecognitionLevel _level = IosOcrRecognitionLevel.accurate;
   bool _usesLanguageCorrection = true;
   bool _isRunning = false;
+  bool _isExportingAnnotatedImage = false;
   IosOcrResult? _result;
+  IosOcrAnnotatedImageResult? _annotatedImageResult;
   String? _error;
 
   @override
@@ -49,6 +51,7 @@ class _IosOcrPageState extends State<IosOcrPage> {
     setState(() {
       _isRunning = true;
       _result = null;
+      _annotatedImageResult = null;
       _error = null;
     });
 
@@ -66,6 +69,59 @@ class _IosOcrPageState extends State<IosOcrPage> {
       setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _isRunning = false);
+    }
+  }
+
+  Future<void> _exportAnnotatedImage() async {
+    final result = _result;
+    if (_isExportingAnnotatedImage || result == null) return;
+
+    setState(() {
+      _isExportingAnnotatedImage = true;
+      _annotatedImageResult = null;
+      _error = null;
+    });
+
+    try {
+      final annotated = await _service.exportAnnotatedImage(
+        imagePath: _imagePathController.text,
+        result: result,
+      );
+      if (!mounted) return;
+      setState(() => _annotatedImageResult = annotated);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('OCR 标注图片已输出')));
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _isExportingAnnotatedImage = false);
+    }
+  }
+
+  Future<void> _revealAnnotatedImage() async {
+    final result = _annotatedImageResult;
+    if (result == null) return;
+
+    try {
+      final revealResult = await Process.run('open', ['-R', result.outputPath]);
+      if (revealResult.exitCode != 0) {
+        throw ProcessException(
+          'open',
+          ['-R', result.outputPath],
+          [
+            if (revealResult.stdout.toString().trim().isNotEmpty)
+              revealResult.stdout.toString().trim(),
+            if (revealResult.stderr.toString().trim().isNotEmpty)
+              revealResult.stderr.toString().trim(),
+          ].join('\n'),
+          revealResult.exitCode,
+        );
+      }
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
     }
   }
 
@@ -124,6 +180,22 @@ class _IosOcrPageState extends State<IosOcrPage> {
                           onPressed: _copyText,
                           icon: Icons.copy_rounded,
                           label: '复制文本',
+                        ),
+                      if (_result?.boxes.isNotEmpty == true)
+                        MacButton(
+                          onPressed: _isExportingAnnotatedImage
+                              ? null
+                              : _exportAnnotatedImage,
+                          icon: _isExportingAnnotatedImage
+                              ? Icons.hourglass_top_rounded
+                              : Icons.palette_rounded,
+                          label: _isExportingAnnotatedImage ? '输出中' : '输出标注图片',
+                        ),
+                      if (_annotatedImageResult != null)
+                        MacButton(
+                          onPressed: _revealAnnotatedImage,
+                          icon: Icons.folder_rounded,
+                          label: '在 Finder 中显示',
                         ),
                     ],
                   ),
@@ -248,7 +320,53 @@ class _IosOcrPageState extends State<IosOcrPage> {
             ),
           ),
         ],
+        if (_annotatedImageResult != null) ...[
+          const SizedBox(height: 14),
+          _buildAnnotatedImageSection(_annotatedImageResult!),
+        ],
       ],
+    );
+  }
+
+  Widget _buildAnnotatedImageSection(IosOcrAnnotatedImageResult result) {
+    final outputFile = File(result.outputPath);
+    return _SectionCard(
+      title: '标注图片',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _StatusPanel(
+            icon: Icons.check_circle_rounded,
+            color: const Color(0xFF188038),
+            title: '输出完成',
+            message: formatIosOcrAnnotatedImageSummary(result),
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              constraints: const BoxConstraints(maxHeight: 520),
+              color: const Color(0xFFF1F3F4),
+              alignment: Alignment.center,
+              child: Image.file(
+                outputFile,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      '无法预览标注图片：$error',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF5F6368),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

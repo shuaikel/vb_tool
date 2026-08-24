@@ -109,6 +109,78 @@ class IpaInstallResult {
   final String output;
 }
 
+class ConfiguratorIpaMetadata {
+  const ConfiguratorIpaMetadata({
+    required this.displayName,
+    required this.bundleId,
+    required this.version,
+    required this.build,
+  });
+
+  final String displayName;
+  final String bundleId;
+  final String version;
+  final String build;
+
+  bool get isEmpty =>
+      displayName.isEmpty &&
+      bundleId.isEmpty &&
+      version.isEmpty &&
+      build.isEmpty;
+}
+
+class ConfiguratorIpaExtraction {
+  const ConfiguratorIpaExtraction({
+    required this.sourcePath,
+    required this.outputPath,
+    required this.bytes,
+    required this.metadata,
+    required this.copiedAt,
+  });
+
+  final String sourcePath;
+  final String outputPath;
+  final int bytes;
+  final ConfiguratorIpaMetadata metadata;
+  final DateTime copiedAt;
+}
+
+enum ImageDeskewMethod { contour, hough }
+
+enum ImageDeskewBackend { dart, native }
+
+class ImageDeskewResult {
+  const ImageDeskewResult({
+    required this.inputPath,
+    required this.outputPath,
+    required this.method,
+    required this.backend,
+    required this.angle,
+    required this.width,
+    required this.height,
+  });
+
+  factory ImageDeskewResult.fromJson(Map<dynamic, dynamic> json) {
+    return ImageDeskewResult(
+      inputPath: json['inputPath']?.toString() ?? '',
+      outputPath: json['outputPath']?.toString() ?? '',
+      method: parseImageDeskewMethod(json['method']?.toString() ?? ''),
+      backend: parseImageDeskewBackend(json['backend']?.toString() ?? ''),
+      angle: _jsonDouble(json['angle']),
+      width: _jsonInt(json['width']),
+      height: _jsonInt(json['height']),
+    );
+  }
+
+  final String inputPath;
+  final String outputPath;
+  final ImageDeskewMethod method;
+  final ImageDeskewBackend backend;
+  final double angle;
+  final int width;
+  final int height;
+}
+
 class VideoProcessConfig {
   const VideoProcessConfig({
     required this.inputPath,
@@ -285,6 +357,20 @@ class IosOcrBox {
       height: _doubleValue(json['h'] ?? json['height']),
     );
   }
+}
+
+class IosOcrAnnotatedImageResult {
+  const IosOcrAnnotatedImageResult({
+    required this.outputPath,
+    required this.boxCount,
+    required this.imageWidth,
+    required this.imageHeight,
+  });
+
+  final String outputPath;
+  final int boxCount;
+  final int imageWidth;
+  final int imageHeight;
 }
 
 class WeeklyReportRange {

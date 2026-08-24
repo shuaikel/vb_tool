@@ -478,12 +478,20 @@ String ipaPickerScript() {
   return 'POSIX path of (choose file with prompt "选择 IPA 或 .app 安装包")';
 }
 
+String folderPickerScript(String prompt) {
+  return 'POSIX path of (choose folder with prompt "$prompt")';
+}
+
 String videoFilePickerScript() {
   return 'POSIX path of (choose file with prompt "选择视频文件")';
 }
 
 String videoOutputPickerScript() {
   return 'POSIX path of (choose file name with prompt "选择输出视频位置" default name "video-output.mp4")';
+}
+
+String imageDeskewOutputPickerScript() {
+  return 'POSIX path of (choose file name with prompt "选择纠偏图片输出位置" default name "image-deskew-output.png")';
 }
 
 String weeklyReportRepositoryPickerScript() {
@@ -494,8 +502,191 @@ String weeklyReportSchedulePickerScript() {
   return 'POSIX path of (choose file with prompt "选择项目排期表")';
 }
 
+String defaultConfiguratorIpaCacheDirectory({String? home}) {
+  final resolvedHome = home ?? Platform.environment['HOME'] ?? '';
+  if (resolvedHome.isEmpty) return '';
+  return '$resolvedHome/Library/Group Containers/'
+      'K36BKF7T3D.group.com.apple.configurator/Library/Caches/Assets/'
+      'TemporaryItems/MobileApps';
+}
+
+String defaultConfiguratorIpaOutputDirectory({String? home}) {
+  final resolvedHome = home ?? Platform.environment['HOME'] ?? '';
+  if (resolvedHome.isEmpty) return '';
+  return '$resolvedHome/Desktop/Configurator-IPAs';
+}
+
+ConfiguratorIpaMetadata parseConfiguratorIpaInfoPlistXml(String input) {
+  final document = xml.XmlDocument.parse(input);
+  xml.XmlElement? dict;
+  for (final element in document.findAllElements('dict')) {
+    dict = element;
+    break;
+  }
+  if (dict == null) return _emptyConfiguratorIpaMetadata;
+
+  final values = <String, String>{};
+  String? currentKey;
+  for (final child in dict.children.whereType<xml.XmlElement>()) {
+    final tag = child.name.local;
+    if (tag == 'key') {
+      currentKey = child.innerText.trim();
+      continue;
+    }
+
+    if (currentKey == null) continue;
+    if (tag == 'string' || tag == 'integer') {
+      values[currentKey] = child.innerText.trim();
+    }
+    currentKey = null;
+  }
+
+  return ConfiguratorIpaMetadata(
+    displayName: values['CFBundleDisplayName'] ?? values['CFBundleName'] ?? '',
+    bundleId: values['CFBundleIdentifier'] ?? '',
+    version: values['CFBundleShortVersionString'] ?? '',
+    build: values['CFBundleVersion'] ?? '',
+  );
+}
+
+String configuratorIpaOutputFileName(
+  ConfiguratorIpaMetadata metadata, {
+  String fallback = 'app',
+}) {
+  final parts = [
+    metadata.displayName.isNotEmpty ? metadata.displayName : fallback,
+    if (metadata.version.isNotEmpty) metadata.version,
+    if (metadata.build.isNotEmpty) metadata.build,
+  ];
+  final name = parts
+      .join('_')
+      .replaceAll(RegExp(r'[^a-zA-Z0-9._-]+'), '_')
+      .replaceAll(RegExp(r'_+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
+  return '${name.isEmpty ? 'app' : name}.ipa';
+}
+
+String formatConfiguratorIpaExtractionSummary(ConfiguratorIpaExtraction item) {
+  final appName = item.metadata.displayName.isEmpty
+      ? '未知应用'
+      : item.metadata.displayName;
+  final bundle = item.metadata.bundleId.isEmpty ? '-' : item.metadata.bundleId;
+  final version = item.metadata.version.isEmpty
+      ? '-'
+      : '${item.metadata.version}'
+            '${item.metadata.build.isEmpty ? '' : ' (${item.metadata.build})'}';
+  return [
+    '应用: $appName',
+    'Bundle ID: $bundle',
+    '版本: $version',
+    '大小: ${formatBytes(item.bytes)}',
+    '输出: ${item.outputPath}',
+  ].join('\n');
+}
+
+String formatBytes(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  final kb = bytes / 1024;
+  if (kb < 1024) return '${kb.toStringAsFixed(1)} KB';
+  final mb = kb / 1024;
+  if (mb < 1024) return '${mb.toStringAsFixed(1)} MB';
+  final gb = mb / 1024;
+  return '${gb.toStringAsFixed(2)} GB';
+}
+
+const _emptyConfiguratorIpaMetadata = ConfiguratorIpaMetadata(
+  displayName: '',
+  bundleId: '',
+  version: '',
+  build: '',
+);
+
 String ocrImagePickerScript() {
   return 'POSIX path of (choose file with prompt "选择 OCR 图片" of type {"public.image"})';
+}
+
+String defaultIosOcrAnnotatedImageOutputPath() {
+  return '${_defaultDesktopPath()}/local-ocr-boxes-${_formatTimestamp(DateTime.now())}.png';
+}
+
+String formatIosOcrAnnotatedImageSummary(IosOcrAnnotatedImageResult result) {
+  return [
+    '标注 ${result.boxCount} 个文本区域',
+    if (result.imageWidth > 0 && result.imageHeight > 0)
+      '图片尺寸: ${result.imageWidth} x ${result.imageHeight}',
+    '输出: ${result.outputPath}',
+  ].join('\n');
+}
+
+String imageDeskewPickerScript() {
+  return 'POSIX path of (choose file with prompt "选择需要纠偏的图片" of type {"public.image"})';
+}
+
+String defaultImageDeskewOutputPath() {
+  return '${_defaultDesktopPath()}/image-deskew-output-${_formatTimestamp(DateTime.now())}.png';
+}
+
+String imageDeskewMethodValue(ImageDeskewMethod method) {
+  return switch (method) {
+    ImageDeskewMethod.contour => 'contour',
+    ImageDeskewMethod.hough => 'hough',
+  };
+}
+
+ImageDeskewMethod parseImageDeskewMethod(String value) {
+  return switch (value.trim().toLowerCase()) {
+    'hough' => ImageDeskewMethod.hough,
+    _ => ImageDeskewMethod.contour,
+  };
+}
+
+String imageDeskewMethodLabel(ImageDeskewMethod method) {
+  return switch (method) {
+    ImageDeskewMethod.contour => '基于轮廓',
+    ImageDeskewMethod.hough => 'Hough 变换',
+  };
+}
+
+String imageDeskewBackendValue(ImageDeskewBackend backend) {
+  return switch (backend) {
+    ImageDeskewBackend.dart => 'dart',
+    ImageDeskewBackend.native => 'native',
+  };
+}
+
+ImageDeskewBackend parseImageDeskewBackend(String value) {
+  return switch (value.trim().toLowerCase()) {
+    'native' => ImageDeskewBackend.native,
+    _ => ImageDeskewBackend.dart,
+  };
+}
+
+String imageDeskewBackendLabel(ImageDeskewBackend backend) {
+  return switch (backend) {
+    ImageDeskewBackend.dart => '纯 Dart',
+    ImageDeskewBackend.native => '原生 MethodChannel',
+  };
+}
+
+String formatImageDeskewSummary(ImageDeskewResult result) {
+  return [
+    '后端: ${imageDeskewBackendLabel(result.backend)}',
+    '方法: ${imageDeskewMethodLabel(result.method)}',
+    '纠偏角度: ${result.angle.toStringAsFixed(2)}°',
+    if (result.width > 0 && result.height > 0)
+      '输出尺寸: ${result.width} x ${result.height}',
+    '输出: ${result.outputPath}',
+  ].join('\n');
+}
+
+double _jsonDouble(Object? value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse(value?.toString() ?? '') ?? 0;
+}
+
+int _jsonInt(Object? value) {
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
 List<IosDevice> parseConnectedIosDeviceUdids(String output) {

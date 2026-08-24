@@ -46,11 +46,25 @@ const _features = <FeatureEntry>[
     builder: _buildIpaInstallPage,
   ),
   FeatureEntry(
+    title: 'IPA 提取',
+    subtitle: 'Apple Configurator 缓存',
+    icon: Icons.inventory_2_rounded,
+    accent: Color(0xFF0B8043),
+    builder: _buildConfiguratorIpaExtractPage,
+  ),
+  FeatureEntry(
     title: '本地 OCR',
     subtitle: 'Apple Vision 图片识别',
     icon: Icons.document_scanner_rounded,
     accent: Color(0xFF00A1A7),
     builder: _buildIosOcrPage,
+  ),
+  FeatureEntry(
+    title: '图片纠偏',
+    subtitle: 'OpenCV Deskew',
+    icon: Icons.crop_rotate_rounded,
+    accent: Color(0xFF795548),
+    builder: _buildImageDeskewPage,
   ),
   FeatureEntry(
     title: '视频模糊叠加',
@@ -69,7 +83,12 @@ Widget _buildAsrPage(BuildContext context) => const AsrPage();
 
 Widget _buildIpaInstallPage(BuildContext context) => const IpaInstallPage();
 
+Widget _buildConfiguratorIpaExtractPage(BuildContext context) =>
+    const ConfiguratorIpaExtractPage();
+
 Widget _buildIosOcrPage(BuildContext context) => const IosOcrPage();
+
+Widget _buildImageDeskewPage(BuildContext context) => const ImageDeskewPage();
 
 Widget _buildVideoBlurOverlayPage(BuildContext context) =>
     const VideoBlurOverlayPage();

@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart' as archive;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:excel/excel.dart' as xls;
@@ -43,6 +45,8 @@ void main() {
     expect(find.text('gemini tts 生成'), findsOneWidget);
     expect(find.text('ASR 时间戳'), findsOneWidget);
     expect(find.text('IPA 安装'), findsOneWidget);
+    expect(find.text('IPA 提取'), findsOneWidget);
+    expect(find.text('图片纠偏'), findsOneWidget);
     expect(find.text('视频模糊叠加'), findsOneWidget);
     expect(find.text('Apple SKU 查询'), findsNothing);
     expect(find.text('周报生成'), findsNothing);
@@ -64,6 +68,46 @@ void main() {
     expect(find.text('生成 WAV'), findsNothing);
     expect(find.text('语音配置'), findsOneWidget);
     expect(find.text('导入'), findsOneWidget);
+  });
+
+  testWidgets(
+    'configurator ipa extraction page exposes cache and output controls',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const XwToolApp());
+      await tester.pump(const Duration(milliseconds: 4000));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('IPA 提取'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Apple Configurator IPA 提取'), findsOneWidget);
+      expect(find.text('缓存目录'), findsOneWidget);
+      expect(find.text('输出目录'), findsOneWidget);
+      expect(find.text('扫描一次'), findsOneWidget);
+      expect(find.text('开始监听'), findsOneWidget);
+    },
+  );
+
+  testWidgets('image deskew page exposes method and output controls', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('图片纠偏'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('图片纠偏'), findsWidgets);
+    expect(find.text('图片路径'), findsOneWidget);
+    expect(find.text('输出路径'), findsOneWidget);
+    expect(find.text('纠偏方式'), findsOneWidget);
+    expect(find.text('处理后端'), findsOneWidget);
+    expect(find.text('基于轮廓'), findsOneWidget);
+    expect(find.text('纯 Dart'), findsOneWidget);
+    expect(find.text('开始纠偏'), findsOneWidget);
   });
 
   testWidgets('tts page separates remote voices from system tts voices', (
@@ -511,6 +555,161 @@ void main() {
     expect(script, isNot(contains('of type')));
   });
 
+  test('configurator ipa cache path points to mobile apps temporary items', () {
+    final path = defaultConfiguratorIpaCacheDirectory(home: '/Users/me');
+
+    expect(path, contains('K36BKF7T3D.group.com.apple.configurator'));
+    expect(path, endsWith('TemporaryItems/MobileApps'));
+  });
+
+  test('parses configurator ipa info plist metadata', () {
+    final metadata = parseConfiguratorIpaInfoPlistXml('''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key><string>Example App</string>
+  <key>CFBundleIdentifier</key><string>com.example.app</string>
+  <key>CFBundleShortVersionString</key><string>1.2.3</string>
+  <key>CFBundleVersion</key><string>456</string>
+</dict>
+</plist>
+''');
+
+    expect(metadata.displayName, 'Example App');
+    expect(metadata.bundleId, 'com.example.app');
+    expect(metadata.version, '1.2.3');
+    expect(metadata.build, '456');
+    expect(
+      configuratorIpaOutputFileName(metadata),
+      'Example_App_1.2.3_456.ipa',
+    );
+  });
+
+  test(
+    'configurator ipa service copies ipa and names it from metadata',
+    () async {
+      final temp = await Directory.systemTemp.createTemp(
+        'xwtool-configurator-test-',
+      );
+      addTearDown(() async {
+        if (await temp.exists()) {
+          await temp.delete(recursive: true);
+        }
+      });
+
+      final cache = Directory('${temp.path}/MobileApps');
+      final output = Directory('${temp.path}/Output');
+      await cache.create(recursive: true);
+      final ipa = File('${cache.path}/download.ipa');
+      final archiveFile = archive.Archive()
+        ..addFile(
+          archive.ArchiveFile.string('Payload/Example.app/Info.plist', '''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key><string>Example App</string>
+  <key>CFBundleIdentifier</key><string>com.example.app</string>
+  <key>CFBundleShortVersionString</key><string>1.2.3</string>
+  <key>CFBundleVersion</key><string>456</string>
+</dict>
+</plist>
+'''),
+        );
+      await ipa.writeAsBytes(archive.ZipEncoder().encode(archiveFile)!);
+
+      final copied = await ConfiguratorIpaExtractService().scanAndCopy(
+        cacheDirectory: cache.path,
+        outputDirectory: output.path,
+      );
+
+      expect(copied, hasLength(1));
+      expect(copied.single.metadata.bundleId, 'com.example.app');
+      expect(copied.single.outputPath, endsWith('Example_App_1.2.3_456.ipa'));
+      expect(await File(copied.single.outputPath).exists(), isTrue);
+    },
+  );
+
+  test('image deskew methods and backends map to arguments and labels', () {
+    expect(imageDeskewMethodValue(ImageDeskewMethod.contour), 'contour');
+    expect(imageDeskewMethodValue(ImageDeskewMethod.hough), 'hough');
+    expect(imageDeskewMethodLabel(ImageDeskewMethod.contour), '基于轮廓');
+    expect(imageDeskewMethodLabel(ImageDeskewMethod.hough), 'Hough 变换');
+    expect(parseImageDeskewMethod('hough'), ImageDeskewMethod.hough);
+    expect(parseImageDeskewMethod('contour'), ImageDeskewMethod.contour);
+    expect(imageDeskewBackendValue(ImageDeskewBackend.dart), 'dart');
+    expect(imageDeskewBackendValue(ImageDeskewBackend.native), 'native');
+    expect(imageDeskewBackendLabel(ImageDeskewBackend.dart), '纯 Dart');
+    expect(imageDeskewBackendLabel(ImageDeskewBackend.native), '原生 MethodChannel');
+    expect(parseImageDeskewBackend('native'), ImageDeskewBackend.native);
+    expect(parseImageDeskewBackend('dart'), ImageDeskewBackend.dart);
+  });
+
+  test('parses image deskew result', () {
+    final result = ImageDeskewResult.fromJson({
+      'inputPath': '/tmp/in.png',
+      'outputPath': '/tmp/out.png',
+      'method': 'hough',
+      'backend': 'native',
+      'angle': -3.25,
+      'width': 1024,
+      'height': 768,
+    });
+
+    expect(result.method, ImageDeskewMethod.hough);
+    expect(result.backend, ImageDeskewBackend.native);
+    expect(result.angle, -3.25);
+    expect(result.width, 1024);
+    expect(result.height, 768);
+    expect(formatImageDeskewSummary(result), contains('Hough 变换'));
+    expect(formatImageDeskewSummary(result), contains('-3.25°'));
+  });
+
+  test('image deskew service runs app internal dart deskew', () async {
+    final temp = await Directory.systemTemp.createTemp('xwtool-deskew-test-');
+    addTearDown(() async {
+      if (await temp.exists()) {
+        await temp.delete(recursive: true);
+      }
+    });
+
+    final input = File('${temp.path}/input.png');
+    final output = File('${temp.path}/output.png');
+    final houghOutput = File('${temp.path}/output_hough.png');
+    await input.writeAsBytes(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAtUlEQVRoBdXBQQEDQRAEoS7/oomB7P8Gwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrC3ah+APYQ9VPsM7J+wt2ofgD2EXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ22Q8tmsiBGOiazAAAAABJRU5ErkJggg==',
+      ),
+    );
+
+    final result = await ImageDeskewService().deskew(
+      inputPath: input.path,
+      outputPath: output.path,
+      method: ImageDeskewMethod.contour,
+      backend: ImageDeskewBackend.dart,
+    );
+
+    expect(result.method, ImageDeskewMethod.contour);
+    expect(result.backend, ImageDeskewBackend.dart);
+    expect(result.outputPath, output.path);
+    expect(result.width, greaterThan(0));
+    expect(result.height, greaterThan(0));
+    expect(await output.exists(), isTrue);
+
+    final houghResult = await ImageDeskewService().deskew(
+      inputPath: input.path,
+      outputPath: houghOutput.path,
+      method: ImageDeskewMethod.hough,
+      backend: ImageDeskewBackend.dart,
+    );
+
+    expect(houghResult.method, ImageDeskewMethod.hough);
+    expect(houghResult.backend, ImageDeskewBackend.dart);
+    expect(houghResult.outputPath, houghOutput.path);
+    expect(houghResult.width, greaterThan(0));
+    expect(houghResult.height, greaterThan(0));
+    expect(await houghOutput.exists(), isTrue);
+  });
+
   test('ocr image picker limits selection to image files', () {
     final script = ocrImagePickerScript();
 
@@ -641,6 +840,51 @@ void main() {
     expect(result.boxes.single.text, 'Hello');
     expect(formatIosOcrSummary(result), contains('1 个文本区域'));
     expect(formatIosOcrSummary(result), contains('耗时 1.23 s'));
+  });
+
+  test('exports local ocr boxes as annotated image overlay', () async {
+    final temp = await Directory.systemTemp.createTemp(
+      'xwtool-ocr-overlay-test-',
+    );
+    addTearDown(() async {
+      if (await temp.exists()) {
+        await temp.delete(recursive: true);
+      }
+    });
+
+    final input = File('${temp.path}/input.png');
+    final output = File('${temp.path}/annotated.png');
+    await input.writeAsBytes(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAtUlEQVRoBdXBQQEDQRAEoS7/oomB7P8Gwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrC3ah+APYQ9VPsM7J+wt2ofgD2EXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ22Q8tmsiBGOiazAAAAABJRU5ErkJggg==',
+      ),
+    );
+
+    final annotated = await IosOcrService().exportAnnotatedImage(
+      imagePath: input.path,
+      outputPath: output.path,
+      colorSeed: 7,
+      result: const IosOcrResult(
+        success: true,
+        message: '',
+        text: 'Hello',
+        imageWidth: 64,
+        imageHeight: 64,
+        processingTimeMs: 10,
+        boxes: [IosOcrBox(text: 'Hello', x: 8, y: 10, width: 30, height: 12)],
+      ),
+    );
+
+    expect(annotated.outputPath, output.path);
+    expect(annotated.boxCount, 1);
+    expect(annotated.imageWidth, 64);
+    expect(annotated.imageHeight, 64);
+    expect(await output.exists(), isTrue);
+    expect(await output.length(), greaterThan(0));
+    expect(
+      formatIosOcrAnnotatedImageSummary(annotated),
+      contains('标注 1 个文本区域'),
+    );
   });
 
   test('calculates current natural week range from monday to next monday', () {
