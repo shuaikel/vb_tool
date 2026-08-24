@@ -1,0 +1,18 @@
+schemaVersion: 2
+endpoint: "outlookCallbackUsingGET"
+description: "GET /api/outlookCallback；outlook授权回调；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "code"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "state"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "String"
+  parameters: []

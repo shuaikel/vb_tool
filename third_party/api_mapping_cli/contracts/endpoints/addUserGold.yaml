@@ -1,0 +1,53 @@
+schemaVersion: 2
+endpoint: "addUserGold"
+description: "POST /phraseSdk/addUserGold；增加用户金币；标签：猜成语sdk"
+verified: true
+parameters:
+  - standardName: "amount"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "game_id"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "idempotent_id"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "ts"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "user_id"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "added_amount"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "base_resp"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "message"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true

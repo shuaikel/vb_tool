@@ -1,0 +1,118 @@
+schemaVersion: 2
+endpoint: "explainReport"
+description: "POST /app/explainReport；解读报告；标签：app通用"
+verified: true
+parameters:
+  - standardName: "api"
+    dartType: "String"
+    required: false
+    description: "解读api-默认不传或者传空字符"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "prompt"
+    dartType: "String"
+    required: false
+    description: "提示词"
+    verified: true
+  - standardName: "reportList"
+    dartType: "List<String>"
+    required: false
+    description: "报告列表"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "taskId"
+    dartType: "String"
+    required: false
+    description: "任务id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "imageFlags"
+      dartType: "List<int>"
+      required: false
+      description: "报告图片是否可用"
+      verified: true
+    - standardName: "interpretation"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "诊断"
+      verified: true
+    - standardName: "analysis"
+      dartType: "String"
+      required: false
+      description: "解读结果"
+      verified: true
+    - standardName: "recommendations"
+      dartType: "String"
+      required: false
+      description: "健康建议"
+      verified: true
+    - standardName: "summary"
+      dartType: "String"
+      required: false
+      description: "总结"
+      verified: true
+    - standardName: "taskStatus"
+      dartType: "String"
+      required: false
+      description: "任务状态"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

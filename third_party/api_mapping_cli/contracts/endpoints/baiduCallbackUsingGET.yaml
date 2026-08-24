@@ -1,0 +1,38 @@
+schemaVersion: 2
+endpoint: "baiduCallbackUsingGET"
+description: "GET /api/baiduCallback；百度授权回调；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "authCode"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "signature"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "state"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "timestamp"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "userId"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "String"
+  parameters: []

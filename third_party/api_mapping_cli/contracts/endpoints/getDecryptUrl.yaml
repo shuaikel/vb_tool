@@ -1,0 +1,48 @@
+schemaVersion: 2
+endpoint: "getDecryptUrl"
+description: "POST /tools/getDecryptUrl；获取解密网址和请求参数-仅测试用；标签：tools"
+verified: true
+parameters:
+  - standardName: "encodeParam"
+    dartType: "String"
+    required: false
+    description: "加密参数"
+    verified: true
+  - standardName: "encodeUrl"
+    dartType: "String"
+    required: false
+    description: "加密网址"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "decodeParam"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "解密后参数"
+      verified: true
+    - standardName: "url"
+      dartType: "String"
+      required: false
+      description: "解密后url"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

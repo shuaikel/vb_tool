@@ -1,0 +1,163 @@
+schemaVersion: 2
+endpoint: "getReminderRuleList"
+description: "POST /location/getRuleList；提醒规则-获取列表；标签：定位app"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "规则id"
+      verified: true
+    - standardName: "isUserMsg"
+      dartType: "int"
+      required: false
+      description: "是否使用不同提醒文字"
+      verified: true
+    - standardName: "latitude"
+      dartType: "String"
+      required: false
+      description: "位置-纬度"
+      verified: true
+    - standardName: "locationName"
+      dartType: "String"
+      required: false
+      description: "位置名"
+      verified: true
+    - standardName: "longitude"
+      dartType: "String"
+      required: false
+      description: "位置-经度"
+      verified: true
+    - standardName: "ownAccId"
+      dartType: "int"
+      required: false
+      description: "规则拥有者"
+      verified: true
+    - standardName: "ownUser"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "拥有者"
+      verified: true
+    - standardName: "accountId"
+      dartType: "int"
+      required: false
+      description: "账户id"
+      verified: true
+    - standardName: "avatarUrl"
+      dartType: "String"
+      required: false
+      description: "头像url"
+      verified: true
+    - standardName: "nickName"
+      dartType: "String"
+      required: false
+      description: "昵称"
+      verified: true
+    - standardName: "remindMsg"
+      dartType: "String"
+      required: false
+      description: "提醒文字"
+      verified: true
+    - standardName: "recentEventList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "最近事件列表"
+      verified: true
+    - standardName: "triggerTime"
+      dartType: "String"
+      required: false
+      description: "触发时间 格式:yyyy-MM-dd HH:mm:ss"
+      verified: true
+    - standardName: "triggerType"
+      dartType: "int"
+      required: false
+      description: "触发类型 1=arrive 2=leave"
+      verified: true
+    - standardName: "remindUserList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "提醒列表"
+      verified: true
+    - standardName: "ruleStatus"
+      dartType: "int"
+      required: false
+      description: "规则状态"
+      verified: true
+    - standardName: "updateTime"
+      dartType: "String"
+      required: false
+      description: "更新时间"
+      verified: true
+    - standardName: "userLocationName"
+      dartType: "String"
+      required: false
+      description: "位置名-用户输入"
+      verified: true

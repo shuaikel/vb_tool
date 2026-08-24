@@ -1,0 +1,28 @@
+schemaVersion: 2
+endpoint: "getTop6DramaIdList"
+description: "POST /drama/getTop6DramaIdList；获取近3天前6部最受人喜爱的短剧Id；标签：短剧接口"
+verified: true
+parameters: []
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<String>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,168 @@
+schemaVersion: 2
+endpoint: "detectFood"
+description: "POST /face/detectFood；检测图像里的食物；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "imageUrl"
+    dartType: "String"
+    required: false
+    description: "图片网址"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "aiFoodInfo"
+      dartType: "String"
+      required: false
+      description: "AI拓展信息"
+      verified: true
+    - standardName: "errorMsg"
+      dartType: "String"
+      required: false
+      description: "AI查询结果为false时的提示消息"
+      verified: true
+    - standardName: "foodList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "食物列表"
+      verified: true
+    - standardName: "carbohydrate"
+      dartType: "String"
+      required: false
+      description: "碳水化合物含量,单位是克"
+      verified: true
+    - standardName: "cellulose"
+      dartType: "String"
+      required: false
+      description: "纤维素含量,单位是克"
+      verified: true
+    - standardName: "confidence"
+      dartType: "int"
+      required: false
+      description: "可信值，越高越可信"
+      verified: true
+    - standardName: "firstCategory"
+      dartType: "String"
+      required: false
+      description: "一级分类"
+      verified: true
+    - standardName: "foodId"
+      dartType: "int"
+      required: false
+      description: "食物ID"
+      verified: true
+    - standardName: "foodName"
+      dartType: "String"
+      required: false
+      description: "食物名称"
+      verified: true
+    - standardName: "foodNameZh"
+      dartType: "String"
+      required: false
+      description: "食物名称-中文"
+      verified: true
+    - standardName: "hasProperty"
+      dartType: "bool"
+      required: false
+      description: "是否已经获取到食物的属性"
+      verified: true
+    - standardName: "heatQuantity"
+      dartType: "String"
+      required: false
+      description: "热量,单位是卡路里"
+      verified: true
+    - standardName: "imageUrl"
+      dartType: "String"
+      required: false
+      description: "图片URL"
+      verified: true
+    - standardName: "nameKey"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "secondCategory"
+      dartType: "String"
+      required: false
+      description: "二级分类"
+      verified: true
+    - standardName: "vitaminC"
+      dartType: "String"
+      required: false
+      description: "维生素C含量,单位毫克"
+      verified: true
+    - standardName: "foodNamezh"
+      dartType: "String"
+      required: false
+      description: "食物名称"
+      verified: true
+    - standardName: "reqAiType"
+      dartType: "String"
+      required: false
+      description: "AI查询类型：功效与作用传：efficacy，食谱查询：recipe"
+      verified: true
+    - standardName: "reqRes"
+      dartType: "bool"
+      required: false
+      description: "AI查询结果：true，false"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

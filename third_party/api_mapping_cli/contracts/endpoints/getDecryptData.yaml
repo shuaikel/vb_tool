@@ -1,0 +1,33 @@
+schemaVersion: 2
+endpoint: "getDecryptData"
+description: "POST /tools/getDecryptData；获取data解密数据；标签：tools"
+verified: true
+parameters:
+  - standardName: "data"
+    dartType: "String"
+    required: false
+    description: "加密字符串"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

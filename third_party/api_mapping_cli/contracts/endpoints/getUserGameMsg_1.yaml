@@ -1,0 +1,173 @@
+schemaVersion: 2
+endpoint: "getUserGameMsg_1"
+description: "POST /wechat/getUserGameMsg；获取用户游戏信息；标签：微信小游戏"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID-openId"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "awardConfigTypeList"
+    dartType: "List<int>"
+    required: false
+    description: "需要返回奖励次数的列表"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "isGetAbTestData"
+    dartType: "int"
+    required: false
+    description: "是否获取AbTest数据 1:是 0:否"
+    verified: true
+  - standardName: "isGetAwardConfigData"
+    dartType: "int"
+    required: false
+    description: "是否获取奖励配置的剩余值数据 1:是 0:否"
+    verified: true
+  - standardName: "isGetCheckInProgressData"
+    dartType: "int"
+    required: false
+    description: "是否签到打卡进度信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetCouponData"
+    dartType: "int"
+    required: false
+    description: "是否抽奖券信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetDailyMissionCountData"
+    dartType: "int"
+    required: false
+    description: "是否获取完成日常任务数信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetDayAppAwardData"
+    dartType: "int"
+    required: false
+    description: "是否获取昨日金币累计奖励数据 1:是 0:否"
+    verified: true
+  - standardName: "isGetDayConfigTypeMarkDate"
+    dartType: "int"
+    required: false
+    description: "是否获取每日configType标记 1:是 0:否"
+    verified: true
+  - standardName: "isGetDayFreeGoldData"
+    dartType: "int"
+    required: false
+    description: "是否获取领红包玩法数据 1:是 0:否"
+    verified: true
+  - standardName: "isGetDayMaxVideoData"
+    dartType: "int"
+    required: false
+    description: "是否每日最大激励视频信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetDrawForCouponsData"
+    dartType: "int"
+    required: false
+    description: "是否获取幸运转盘次数 1:是 0:否"
+    verified: true
+  - standardName: "isGetGameDoDrawData"
+    dartType: "int"
+    required: false
+    description: "是否获取幸运转盘次数 1:是 0:否"
+    verified: true
+  - standardName: "isGetGuideAwardData"
+    dartType: "int"
+    required: false
+    description: "是否获得引导金币数据：0=否，1=是"
+    verified: true
+  - standardName: "isGetPhraseAvailableStageData"
+    dartType: "int"
+    required: false
+    description: "是否成语体力相关信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetPhrasePassMissionData"
+    dartType: "int"
+    required: false
+    description: "是否成语通关任务信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetPhraseStageData"
+    dartType: "int"
+    required: false
+    description: "是否成语关卡信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetRedBlockCountData"
+    dartType: "int"
+    required: false
+    description: "是否获取红色小方块数 1:是 0:否"
+    verified: true
+  - standardName: "isGetStageData"
+    dartType: "int"
+    required: false
+    description: "是否获取关卡信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetSubscribeData"
+    dartType: "int"
+    required: false
+    description: "是否获取订阅状态信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetTempDrawData"
+    dartType: "int"
+    required: false
+    description: "是否获取临时抽奖数据 1:是 0:否"
+    verified: true
+  - standardName: "isGetTempWithdrawData"
+    dartType: "int"
+    required: false
+    description: "是否获取临时提现数据 1:是 0:否"
+    verified: true
+  - standardName: "isGetTimeLimitPhraseData"
+    dartType: "int"
+    required: false
+    description: "是否每日成语信息 1:是 0:否"
+    verified: true
+  - standardName: "isGetUserLayerData"
+    dartType: "int"
+    required: false
+    description: "是否获取用户分层数据 1:是 0:否"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

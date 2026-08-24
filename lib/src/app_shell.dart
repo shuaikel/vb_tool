@@ -41,6 +41,34 @@ class XwToolApp extends StatelessWidget {
   }
 }
 
+class _ReadableFlutterError extends StatelessWidget {
+  const _ReadableFlutterError({required this.details});
+
+  final FlutterErrorDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4F2),
+        border: Border.all(color: const Color(0xFFD93025)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        details.exceptionAsString(),
+        maxLines: 8,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: const Color(0xFFD93025),
+          fontFamily: 'Menlo',
+        ),
+      ),
+    );
+  }
+}
+
 class StartupGate extends StatefulWidget {
   const StartupGate({super.key});
 

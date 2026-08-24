@@ -1,0 +1,148 @@
+schemaVersion: 2
+endpoint: "getSosTaskDetail"
+description: "POST /user/getSosTaskDetail；被求助者：根据推送消息中sosTaskId，查询SOS求助任务详情；标签：用户接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "openId"
+    dartType: "String"
+    required: false
+    description: "openId，传苹果账户标识"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "sosTaskId"
+    dartType: "int"
+    required: false
+    description: "SOS任务ID"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "userType"
+    dartType: "String"
+    required: false
+    description: "用户类型：APPLE"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "accountId"
+      dartType: "int"
+      required: false
+      description: "求助者账户ID"
+      verified: true
+    - standardName: "address"
+      dartType: "String"
+      required: false
+      description: "地址（最新）"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "应用ID"
+      verified: true
+    - standardName: "appUserId"
+      dartType: "String"
+      required: false
+      description: "求助者用户ID"
+      verified: true
+    - standardName: "avatarUrl"
+      dartType: "String"
+      required: false
+      description: "头像url"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "geoPoint"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "geo坐标（最新）"
+      verified: true
+    - standardName: "latitude"
+      dartType: "double"
+      required: false
+      description: "纬度"
+      verified: true
+    - standardName: "longitude"
+      dartType: "double"
+      required: false
+      description: "经度"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "任务ID"
+      verified: true
+    - standardName: "inviteCode"
+      dartType: "String"
+      required: false
+      description: "求助者邀请码"
+      verified: true
+    - standardName: "notified"
+      dartType: "int"
+      required: false
+      description: "已推送通知=1"
+      verified: true
+    - standardName: "status"
+      dartType: "dynamic"
+      required: false
+      description: "任务状态：inProgress，stopped"
+      verified: true
+    - standardName: "userName"
+      dartType: "String"
+      required: false
+      description: "求助者用户名"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

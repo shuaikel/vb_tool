@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "xhsCallBackUsingGET"
+description: "GET /api/xhsCallback；小红书授权回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

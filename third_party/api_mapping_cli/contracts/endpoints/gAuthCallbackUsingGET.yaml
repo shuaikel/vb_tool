@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "gAuthCallbackUsingGET"
+description: "GET /api/gAuthCallback；谷歌授权回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

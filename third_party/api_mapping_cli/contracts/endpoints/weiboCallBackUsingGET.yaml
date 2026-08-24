@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "weiboCallBackUsingGET"
+description: "GET /api/weiboCallback；微博授权回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

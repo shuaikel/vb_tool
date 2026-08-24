@@ -1,0 +1,373 @@
+schemaVersion: 2
+endpoint: "doDotAction"
+description: "POST /api/doDotAction；统一打点接口；标签：打点接口聚合"
+verified: true
+parameters:
+  - standardName: "abTest"
+    dartType: "String"
+    required: false
+    description: "abTest"
+    verified: true
+  - standardName: "abTestId"
+    dartType: "int"
+    required: false
+    description: "abTestId"
+    verified: true
+  - standardName: "adAccountId"
+    dartType: "String"
+    required: false
+    description: "广告主帐号ID"
+    verified: true
+  - standardName: "adCampaignId"
+    dartType: "String"
+    required: false
+    description: "广告渠道campaignId"
+    verified: true
+  - standardName: "adGroupId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adGroupId"
+    verified: true
+  - standardName: "adGroupName"
+    dartType: "String"
+    required: false
+    description: "广告组"
+    verified: true
+  - standardName: "adKeywordId"
+    dartType: "String"
+    required: false
+    description: "关键词ID"
+    verified: true
+  - standardName: "adPlanId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adPlanId"
+    verified: true
+  - standardName: "afCountry"
+    dartType: "String"
+    required: false
+    description: "AF获取到的国家代码"
+    verified: true
+  - standardName: "afId"
+    dartType: "String"
+    required: false
+    description: "appsflyer ID"
+    verified: true
+  - standardName: "androidID"
+    dartType: "String"
+    required: false
+    description: "安卓id/IDFV"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appPackageName"
+    dartType: "String"
+    required: false
+    description: "app安装包名"
+    verified: true
+  - standardName: "appReqType"
+    dartType: "String"
+    required: false
+    description: "请求来源类型：android/ios/web"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "appVersionName"
+    dartType: "String"
+    required: false
+    description: "app版本名，程序自定义"
+    verified: true
+  - standardName: "b1"
+    dartType: "String"
+    required: false
+    description: "业务数据1"
+    verified: true
+  - standardName: "b10"
+    dartType: "String"
+    required: false
+    description: "业务数据10"
+    verified: true
+  - standardName: "b11"
+    dartType: "String"
+    required: false
+    description: "业务数据11"
+    verified: true
+  - standardName: "b12"
+    dartType: "String"
+    required: false
+    description: "业务数据12"
+    verified: true
+  - standardName: "b13"
+    dartType: "String"
+    required: false
+    description: "业务数据13"
+    verified: true
+  - standardName: "b14"
+    dartType: "String"
+    required: false
+    description: "业务数据14"
+    verified: true
+  - standardName: "b15"
+    dartType: "String"
+    required: false
+    description: "业务数据15"
+    verified: true
+  - standardName: "b16"
+    dartType: "String"
+    required: false
+    description: "业务数据16"
+    verified: true
+  - standardName: "b17"
+    dartType: "String"
+    required: false
+    description: "业务数据17"
+    verified: true
+  - standardName: "b18"
+    dartType: "String"
+    required: false
+    description: "业务数据18:ecpm"
+    verified: true
+  - standardName: "b19"
+    dartType: "String"
+    required: false
+    description: "业务数据19"
+    verified: true
+  - standardName: "b2"
+    dartType: "String"
+    required: false
+    description: "业务数据2"
+    verified: true
+  - standardName: "b20"
+    dartType: "String"
+    required: false
+    description: "业务数据20"
+    verified: true
+  - standardName: "b21"
+    dartType: "String"
+    required: false
+    description: "业务数据21"
+    verified: true
+  - standardName: "b3"
+    dartType: "String"
+    required: false
+    description: "业务数据3"
+    verified: true
+  - standardName: "b4"
+    dartType: "String"
+    required: false
+    description: "业务数据4"
+    verified: true
+  - standardName: "b5"
+    dartType: "String"
+    required: false
+    description: "业务数据5"
+    verified: true
+  - standardName: "b6"
+    dartType: "String"
+    required: false
+    description: "业务数据6"
+    verified: true
+  - standardName: "b7"
+    dartType: "String"
+    required: false
+    description: "业务数据7"
+    verified: true
+  - standardName: "b8"
+    dartType: "String"
+    required: false
+    description: "业务数据8"
+    verified: true
+  - standardName: "b9"
+    dartType: "String"
+    required: false
+    description: "业务数据9"
+    verified: true
+  - standardName: "caid"
+    dartType: "String"
+    required: false
+    description: "caid"
+    verified: true
+  - standardName: "campaignId"
+    dartType: "String"
+    required: false
+    description: "和adCampaignId相同(兼容没有传adCampaignId的情况)"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "cip"
+    dartType: "String"
+    required: false
+    description: "客户端ip"
+    verified: true
+  - standardName: "cliTimestamp"
+    dartType: "String"
+    required: false
+    description: "客户端打点时间/格式要求：时间戳/毫秒"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "creativeId"
+    dartType: "String"
+    required: false
+    description: "广告渠道创意ID"
+    verified: true
+  - standardName: "deviceId"
+    dartType: "String"
+    required: false
+    description: "androidId/idfa"
+    verified: true
+  - standardName: "event"
+    dartType: "String"
+    required: false
+    description: "事件名，客户端新包自配生效。"
+    verified: true
+  - standardName: "eventId"
+    dartType: "String"
+    required: false
+    description: "事件ID，保留，兼顾线上包。"
+    verified: true
+  - standardName: "fingerprintTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-旧"
+    verified: true
+  - standardName: "imei"
+    dartType: "String"
+    required: false
+    description: "安卓是imei值,iOS是idfa"
+    verified: true
+  - standardName: "installReferrer"
+    dartType: "String"
+    required: false
+    description: "Google Play Install Referrer"
+    verified: true
+  - standardName: "isBidding"
+    dartType: "int"
+    required: false
+    description: "是否是bidding"
+    verified: true
+  - standardName: "jsonParam"
+    dartType: "String"
+    required: false
+    description: "json参数数据"
+    verified: true
+  - standardName: "ksFpTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-新"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "materialId"
+    dartType: "String"
+    required: false
+    description: "素材ID"
+    verified: true
+  - standardName: "materialType"
+    dartType: "String"
+    required: false
+    description: "素材类型"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "sdkVersionName"
+    dartType: "String"
+    required: false
+    description: "sdk版本名"
+    verified: true
+  - standardName: "sysUserId"
+    dartType: "String"
+    required: false
+    description: "系统用户ID"
+    verified: true
+  - standardName: "traceId"
+    dartType: "String"
+    required: false
+    description: "轨迹跟踪id"
+    verified: true
+  - standardName: "trackInfo"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "CAID归因参数"
+    verified: true
+  - standardName: "unionSite"
+    dartType: "String"
+    required: false
+    description: "广告渠道流量位"
+    verified: true
+  - standardName: "userAgent"
+    dartType: "String"
+    required: false
+    description: "userAgent"
+    verified: true
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "id"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,6 @@
+"标准字段英文名称","映射字段名"
+"appId","la_application_id"
+"userId","la_user_id"
+"androidID","la_device_id"
+"deviceId","la_device_id"
+"token",""

@@ -1,0 +1,168 @@
+schemaVersion: 2
+endpoint: "modifyAccount"
+description: "POST /user/modifyAccount；修改账号信息；标签：用户接口"
+verified: true
+parameters:
+  - standardName: "address"
+    dartType: "String"
+    required: false
+    description: "地址"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "avatarUrl"
+    dartType: "String"
+    required: false
+    description: "头像URL(不用修改则不传)"
+    verified: true
+  - standardName: "awakeTime"
+    dartType: "String"
+    required: false
+    description: "起床时间"
+    verified: true
+  - standardName: "bindDoubleVipAccId"
+    dartType: "int"
+    required: false
+    description: "授予双人vip的账户id"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "doingLabelIconName"
+    dartType: "String"
+    required: false
+    description: "doing标签icon名"
+    verified: true
+  - standardName: "doingLabelId"
+    dartType: "int"
+    required: false
+    description: "doing标签id"
+    verified: true
+  - standardName: "doingLabelName"
+    dartType: "String"
+    required: false
+    description: "doing标签名"
+    verified: true
+  - standardName: "edSleepTime"
+    dartType: "int"
+    required: false
+    description: "睡觉结束时间,时间戳(秒)"
+    verified: true
+  - standardName: "gender"
+    dartType: "String"
+    required: false
+    description: "性别(不用修改则不传)"
+    verified: true
+  - standardName: "geoUpdateTime"
+    dartType: "String"
+    required: false
+    description: "geo更新时间"
+    verified: true
+  - standardName: "isAutoAddFriend"
+    dartType: "bool"
+    required: false
+    description: "否自动添加好友"
+    verified: true
+  - standardName: "isSubDoubleVip"
+    dartType: "int"
+    required: false
+    description: "是否订阅双人vip 1=是 0:否"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "latitude"
+    dartType: "double"
+    required: false
+    description: "纬度"
+    verified: true
+  - standardName: "localDoingLabelId"
+    dartType: "int"
+    required: false
+    description: "客户端doing标签id"
+    verified: true
+  - standardName: "locationPermission"
+    dartType: "int"
+    required: false
+    description: "定位权限 0=关闭 1=开启"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "longitude"
+    dartType: "double"
+    required: false
+    description: "经度"
+    verified: true
+  - standardName: "nickName"
+    dartType: "String"
+    required: false
+    description: "昵称(不用修改则不传)"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "sleepTime"
+    dartType: "String"
+    required: false
+    description: "睡觉时间"
+    verified: true
+  - standardName: "stSleepTime"
+    dartType: "int"
+    required: false
+    description: "睡觉开始时间,时间戳(秒)"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "bool"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,63 @@
+schemaVersion: 2
+endpoint: "doXiaoMaiCallBack"
+description: "POST /api/doXiaoMaiCallBack；小迈金币返回；标签：旧项目接口聚合"
+verified: true
+parameters:
+  - standardName: "adsOid"
+    dartType: "String"
+    required: false
+    description: "广告流水用于去重 可以用 uuid"
+    verified: true
+  - standardName: "adsType"
+    dartType: "int"
+    required: false
+    description: "广告类型：1=产品建议；2=反馈内容"
+    verified: true
+  - standardName: "amount"
+    dartType: "int"
+    required: false
+    description: "金币数量"
+    verified: true
+  - standardName: "appKey"
+    dartType: "String"
+    required: false
+    description: "appKey"
+    verified: true
+  - standardName: "businessType"
+    dartType: "String"
+    required: false
+    description: "业务类型 枚举 video_click video_install"
+    verified: true
+  - standardName: "extra"
+    dartType: "String"
+    required: false
+    description: "透传参数 长度限制 500"
+    verified: true
+  - standardName: "userId"
+    dartType: "String"
+    required: false
+    description: "自定义用户id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

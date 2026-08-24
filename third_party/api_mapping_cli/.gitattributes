@@ -1,0 +1,3 @@
+test/fixtures/legacy_template_crlf.csv -text
+test/fixtures/legacy_template_lf_with_quoted_crlf.csv -text
+*.xlsx binary

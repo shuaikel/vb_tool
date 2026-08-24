@@ -1,0 +1,38 @@
+schemaVersion: 2
+endpoint: "ycActiveUsingGET"
+description: "GET /aso/yc/active；雨澈激活上报；标签：aso数据查询接口"
+verified: true
+parameters:
+  - standardName: "appid"
+    dartType: "String"
+    required: false
+    description: "苹果应用 appid"
+    verified: true
+  - standardName: "idfa"
+    dartType: "String"
+    required: false
+    description: "idfa"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "ip"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "code"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "idfa"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true

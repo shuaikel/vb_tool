@@ -1,0 +1,288 @@
+schemaVersion: 2
+endpoint: "aiMsgList"
+description: "POST /ai/aiMsgList；AI聊天消息列表；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "characterKey"
+    dartType: "String"
+    required: false
+    description: "AI角色key"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "minAiMsgId"
+    dartType: "int"
+    required: false
+    description: "客户端收到的最小的消息ID(首次传0)"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "aiMsgList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "AI聊天消息列表"
+      verified: true
+    - standardName: "accountId"
+      dartType: "int"
+      required: false
+      description: "记录sdk_account表id"
+      verified: true
+    - standardName: "aiCharacterId"
+      dartType: "int"
+      required: false
+      description: "角色ID"
+      verified: true
+    - standardName: "aiMsgId"
+      dartType: "int"
+      required: false
+      description: "消息ID"
+      verified: true
+    - standardName: "aiReplyMd5"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "aiSessionId"
+      dartType: "int"
+      required: false
+      description: "会话ID"
+      verified: true
+    - standardName: "apiCost"
+      dartType: "double"
+      required: false
+      description: "api接口花费"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "AppId"
+      verified: true
+    - standardName: "appUserId"
+      dartType: "String"
+      required: false
+      description: "appUserId"
+      verified: true
+    - standardName: "bgmUrl"
+      dartType: "String"
+      required: false
+      description: "背景音乐链接"
+      verified: true
+    - standardName: "characterKey"
+      dartType: "String"
+      required: false
+      description: "AI角色key"
+      verified: true
+    - standardName: "costMs"
+      dartType: "int"
+      required: false
+      description: "请求时间-毫秒"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "genFileApplyTime"
+      dartType: "String"
+      required: false
+      description: "AI绘画、生成视频提交时间"
+      verified: true
+    - standardName: "genFileName"
+      dartType: "String"
+      required: false
+      description: "生成文件简称,仅适用与文生视频时使用、以及保存我的故事时使用"
+      verified: true
+    - standardName: "genFileStatus"
+      dartType: "String"
+      required: false
+      description: "AI绘画、生成视频状态"
+      verified: true
+    - standardName: "height"
+      dartType: "int"
+      required: false
+      description: "图片高度，仅在百度文生图使用"
+      verified: true
+    - standardName: "imgUrl"
+      dartType: "String"
+      required: false
+      description: "图文聊天携带图片链接"
+      verified: true
+    - standardName: "inputTokenNum"
+      dartType: "int"
+      required: false
+      description: "输入参数的token数量"
+      verified: true
+    - standardName: "isAi"
+      dartType: "bool"
+      required: false
+      description: "是否AI的消息"
+      verified: true
+    - standardName: "isIntro"
+      dartType: "bool"
+      required: false
+      description: "否介绍信息"
+      verified: true
+    - standardName: "isOpen"
+      dartType: "bool"
+      required: false
+      description: "是否开启"
+      verified: true
+    - standardName: "logInfo"
+      dartType: "String"
+      required: false
+      description: "日志信息"
+      verified: true
+    - standardName: "model"
+      dartType: "String"
+      required: false
+      description: "model"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "消息"
+      verified: true
+    - standardName: "msgMd5"
+      dartType: "String"
+      required: false
+      description: "用于保存AI信息时验重的MD5值"
+      verified: true
+    - standardName: "msgType"
+      dartType: "String"
+      required: false
+      description: "消息类型"
+      verified: true
+    - standardName: "needWatermark"
+      dartType: "int"
+      required: false
+      description: "needWatermark"
+      verified: true
+    - standardName: "openaiAccount"
+      dartType: "String"
+      required: false
+      description: "openai帐号"
+      verified: true
+    - standardName: "outputTokenNum"
+      dartType: "int"
+      required: false
+      description: "出结果的token数量"
+      verified: true
+    - standardName: "prompt"
+      dartType: "String"
+      required: false
+      description: "chatgpt的prompt"
+      verified: true
+    - standardName: "questionText"
+      dartType: "String"
+      required: false
+      description: "被回答的问题"
+      verified: true
+    - standardName: "reasoningMsg"
+      dartType: "String"
+      required: false
+      description: "推理过程消息"
+      verified: true
+    - standardName: "reasoningTokenNum"
+      dartType: "int"
+      required: false
+      description: "推理token数量"
+      verified: true
+    - standardName: "retryCnt"
+      dartType: "int"
+      required: false
+      description: "retryCnt"
+      verified: true
+    - standardName: "role"
+      dartType: "String"
+      required: false
+      description: "role"
+      verified: true
+    - standardName: "subMsgType"
+      dartType: "String"
+      required: false
+      description: "消息子类型，用于区分延伸问题、文章分镜、取关键词等不同消息类型"
+      verified: true
+    - standardName: "template"
+      dartType: "String"
+      required: false
+      description: "template"
+      verified: true
+    - standardName: "tokenNum"
+      dartType: "int"
+      required: false
+      description: "token使用量"
+      verified: true
+    - standardName: "topicId"
+      dartType: "int"
+      required: false
+      description: "topicId：客户端自定义页面跳转id"
+      verified: true
+    - standardName: "ttsPer"
+      dartType: "String"
+      required: false
+      description: "百度配音库码"
+      verified: true
+    - standardName: "userId"
+      dartType: "int"
+      required: false
+      description: "用户id"
+      verified: true
+    - standardName: "width"
+      dartType: "int"
+      required: false
+      description: "图片宽度，目前仅在百度文生图使用"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

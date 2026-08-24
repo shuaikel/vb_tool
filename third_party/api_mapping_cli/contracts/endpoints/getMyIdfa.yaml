@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "getMyIdfa"
+description: "POST /aso/my/query；猛游idfa设备查询；标签：aso数据查询接口"
+verified: true
+parameters: []
+response:
+  dartType: "Map<String, dynamic>"
+  parameters: []

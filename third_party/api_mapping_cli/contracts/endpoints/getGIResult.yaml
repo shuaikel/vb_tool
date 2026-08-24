@@ -1,0 +1,108 @@
+schemaVersion: 2
+endpoint: "getGIResult"
+description: "POST /app/getGiResult；获取报告结果；标签：app通用"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "taskId"
+    dartType: "String"
+    required: false
+    description: "任务id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "errorCode"
+      dartType: "int"
+      required: false
+      description: "错误码"
+      verified: true
+    - standardName: "errorMessage"
+      dartType: "String"
+      required: false
+      description: "错误信息"
+      verified: true
+    - standardName: "ingredients"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "分成列表"
+      verified: true
+    - standardName: "gi"
+      dartType: "int"
+      required: false
+      description: "血糖指数"
+      verified: true
+    - standardName: "name"
+      dartType: "String"
+      required: false
+      description: "食物名"
+      verified: true
+    - standardName: "suggestions"
+      dartType: "List<String>"
+      required: false
+      description: "建议列表"
+      verified: true
+    - standardName: "taskStatus"
+      dartType: "String"
+      required: false
+      description: "任务状态"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

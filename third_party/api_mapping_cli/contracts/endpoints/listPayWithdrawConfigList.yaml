@@ -1,0 +1,388 @@
+schemaVersion: 2
+endpoint: "listPayWithdrawConfigList"
+description: "POST /api/listPayWithdrawConfigList；签到提现金额配置数据；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "adAccountId"
+    dartType: "String"
+    required: false
+    description: "广告主帐号ID"
+    verified: true
+  - standardName: "adCampaignId"
+    dartType: "String"
+    required: false
+    description: "广告渠道campaignId"
+    verified: true
+  - standardName: "adGroupId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adGroupId"
+    verified: true
+  - standardName: "adGroupName"
+    dartType: "String"
+    required: false
+    description: "广告组"
+    verified: true
+  - standardName: "adKeywordId"
+    dartType: "String"
+    required: false
+    description: "关键词ID"
+    verified: true
+  - standardName: "adPlanId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adPlanId"
+    verified: true
+  - standardName: "afCountry"
+    dartType: "String"
+    required: false
+    description: "AF获取到的国家代码"
+    verified: true
+  - standardName: "afId"
+    dartType: "String"
+    required: false
+    description: "appsflyer ID"
+    verified: true
+  - standardName: "androidID"
+    dartType: "String"
+    required: false
+    description: "安卓id/IDFV"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "caid"
+    dartType: "String"
+    required: false
+    description: "caid"
+    verified: true
+  - standardName: "campaignId"
+    dartType: "String"
+    required: false
+    description: "和adCampaignId相同(兼容没有传adCampaignId的情况)"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "creativeId"
+    dartType: "String"
+    required: false
+    description: "广告渠道创意ID"
+    verified: true
+  - standardName: "fingerprintTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-旧"
+    verified: true
+  - standardName: "imei"
+    dartType: "String"
+    required: false
+    description: "安卓是imei值,iOS是idfa"
+    verified: true
+  - standardName: "installReferrer"
+    dartType: "String"
+    required: false
+    description: "Google Play Install Referrer"
+    verified: true
+  - standardName: "isHaveLuckWithdraw"
+    dartType: "int"
+    required: false
+    description: "是否包含幸运提现 不传默认=0"
+    verified: true
+  - standardName: "ksFpTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-新"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "materialId"
+    dartType: "String"
+    required: false
+    description: "素材ID"
+    verified: true
+  - standardName: "materialType"
+    dartType: "String"
+    required: false
+    description: "素材类型"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "sysUserId"
+    dartType: "String"
+    required: false
+    description: "系统用户ID"
+    verified: true
+  - standardName: "trackInfo"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "CAID归因参数"
+    verified: true
+  - standardName: "typeValue"
+    dartType: "int"
+    required: false
+    description: "提现类型值：提现类型值：1=普通提现，,3=签到提现,4=任务提现"
+    verified: true
+  - standardName: "unionSite"
+    dartType: "String"
+    required: false
+    description: "广告渠道流量位"
+    verified: true
+  - standardName: "userAgent"
+    dartType: "String"
+    required: false
+    description: "userAgent"
+    verified: true
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "adIcon"
+      dartType: "String"
+      required: false
+      description: "广告icon"
+      verified: true
+    - standardName: "adId"
+      dartType: "String"
+      required: false
+      description: "广告id"
+      verified: true
+    - standardName: "adIsWatchFirst"
+      dartType: "int"
+      required: false
+      description: "是否需要先观看广告：0=否，1=是"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "AppID"
+      verified: true
+    - standardName: "applyCount"
+      dartType: "int"
+      required: false
+      description: "当日最大可提现次数"
+      verified: true
+    - standardName: "applyCountConfig"
+      dartType: "String"
+      required: false
+      description: "当日可申请提现次数配置"
+      verified: true
+    - standardName: "conditionType"
+      dartType: "int"
+      required: false
+      description: "提现条件类型 1：等级 2：连续活跃天数"
+      verified: true
+    - standardName: "cornerUrl"
+      dartType: "String"
+      required: false
+      description: "角标图片Url"
+      verified: true
+    - standardName: "ctActiveDay"
+      dartType: "int"
+      required: false
+      description: "提现条件-连续活跃天数"
+      verified: true
+    - standardName: "ctEventName"
+      dartType: "String"
+      required: false
+      description: "提现条件-连续活跃事件名"
+      verified: true
+    - standardName: "ctFinishValue"
+      dartType: "double"
+      required: false
+      description: "提现条件-完成值"
+      verified: true
+    - standardName: "gold"
+      dartType: "String"
+      required: false
+      description: "所需兑换金币"
+      verified: true
+    - standardName: "goldType"
+      dartType: "int"
+      required: false
+      description: "金币类型 1：金币 2：新金币"
+      verified: true
+    - standardName: "goneMessage"
+      dartType: "String"
+      required: false
+      description: "抢光提示信息"
+      verified: true
+    - standardName: "goneResetMessage"
+      dartType: "String"
+      required: false
+      description: "抢光重置时间提示信息"
+      verified: true
+    - standardName: "grade"
+      dartType: "int"
+      required: false
+      description: "等级"
+      verified: true
+    - standardName: "id"
+      dartType: "String"
+      required: false
+      description: "主键"
+      verified: true
+    - standardName: "income"
+      dartType: "double"
+      required: false
+      description: "提现金额"
+      verified: true
+    - standardName: "incomeTitle"
+      dartType: "String"
+      required: false
+      description: "提现金额标题"
+      verified: true
+    - standardName: "incomeUnit"
+      dartType: "String"
+      required: false
+      description: "提现金额单位"
+      verified: true
+    - standardName: "isCanLuckWithdraw"
+      dartType: "int"
+      required: false
+      description: "是否解锁幸运提现 1:是 0:否"
+      verified: true
+    - standardName: "isLuckWithdraw"
+      dartType: "int"
+      required: false
+      description: "是否幸运提现 1:是 0:否"
+      verified: true
+    - standardName: "isNeedCheckIn"
+      dartType: "int"
+      required: false
+      description: "是否需要签到才能领取现金：1：是 0：否"
+      verified: true
+    - standardName: "isNewUser"
+      dartType: "int"
+      required: false
+      description: "是否新手专享：0=否，1=是"
+      verified: true
+    - standardName: "isNextCycleBack"
+      dartType: "int"
+      required: false
+      description: "是否下一周期继续 1:是 0:否"
+      verified: true
+    - standardName: "isUnlockLuckWithdraw"
+      dartType: "int"
+      required: false
+      description: "是否解锁幸运提现 1:是 0:否"
+      verified: true
+    - standardName: "leftCount"
+      dartType: "int"
+      required: false
+      description: "当日剩余申请提现次数"
+      verified: true
+    - standardName: "loginDay"
+      dartType: "int"
+      required: false
+      description: "累计登录天数"
+      verified: true
+    - standardName: "orderStatus"
+      dartType: "int"
+      required: false
+      description: "提现状态"
+      verified: true
+    - standardName: "orderStatusName"
+      dartType: "String"
+      required: false
+      description: "提现状态名称"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "上下线状态：0=下线，1=上线"
+      verified: true
+    - standardName: "typeName"
+      dartType: "String"
+      required: false
+      description: "提现类型名"
+      verified: true
+    - standardName: "typeValue"
+      dartType: "int"
+      required: false
+      description: "提现类型值：1=普通提现，2=现金红包[废弃]，3=签到提现,4=3.0红包配置类型"
+      verified: true
+    - standardName: "userApplyCount"
+      dartType: "int"
+      required: false
+      description: "用户当天可提现次数"
+      verified: true
+    - standardName: "userApplyDay"
+      dartType: "int"
+      required: false
+      description: "提现天数"
+      verified: true
+    - standardName: "userApplyRestCount"
+      dartType: "int"
+      required: false
+      description: "用户当天剩余可提现次数"
+      verified: true
+    - standardName: "userApplyType"
+      dartType: "int"
+      required: false
+      description: "0:无 1:每日提现次数类型 2:总提现次数类型"
+      verified: true
+    - standardName: "withdrawDay"
+      dartType: "String"
+      required: false
+      description: "提现天数设置"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

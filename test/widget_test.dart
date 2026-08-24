@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart' as archive;
+import 'package:api_mapping_cli/api_mapping_cli.dart' as api_mapping;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:excel/excel.dart' as xls;
 
 import 'package:xw_tool/main.dart';
 
@@ -615,7 +615,7 @@ void main() {
 </plist>
 '''),
         );
-      await ipa.writeAsBytes(archive.ZipEncoder().encode(archiveFile)!);
+      await ipa.writeAsBytes(archive.ZipEncoder().encode(archiveFile));
 
       final copied = await ConfiguratorIpaExtractService().scanAndCopy(
         cacheDirectory: cache.path,
@@ -639,7 +639,10 @@ void main() {
     expect(imageDeskewBackendValue(ImageDeskewBackend.dart), 'dart');
     expect(imageDeskewBackendValue(ImageDeskewBackend.native), 'native');
     expect(imageDeskewBackendLabel(ImageDeskewBackend.dart), '纯 Dart');
-    expect(imageDeskewBackendLabel(ImageDeskewBackend.native), '原生 MethodChannel');
+    expect(
+      imageDeskewBackendLabel(ImageDeskewBackend.native),
+      '原生 MethodChannel',
+    );
     expect(parseImageDeskewBackend('native'), ImageDeskewBackend.native);
     expect(parseImageDeskewBackend('dart'), ImageDeskewBackend.dart);
   });
@@ -797,6 +800,205 @@ void main() {
     expect(find.text('生成周报'), findsOneWidget);
   });
 
+  testWidgets('api mapping page exposes project and generation controls', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ApiMappingPage()));
+    await tester.pump();
+
+    expect(find.text('接口映射生成'), findsOneWidget);
+    expect(find.text('Flutter 项目目录'), findsOneWidget);
+    expect(find.text('接口参数生成'), findsOneWidget);
+    expect(find.text('埋点生成'), findsOneWidget);
+    expect(find.text('Endpoint'), findsOneWidget);
+    expect(find.text('Swagger v2 JSON（可选）'), findsOneWidget);
+    expect(find.text('初始化'), findsOneWidget);
+    expect(find.text('同步生成'), findsOneWidget);
+    expect(find.text('刷新契约'), findsOneWidget);
+    expect(find.text('检查差异'), findsOneWidget);
+    expect(find.text('导出字段映射'), findsOneWidget);
+  });
+
+  test('parses api mapping endpoint input with supported separators', () {
+    final endpoints = parseApiMappingEndpoints('''
+getAppConfig.yaml => /config/fetchNew
+  includeResponse: skuList, paywallConfig
+doCommonUserInfo.yaml,/user/fetchInfo
+  excludeRequest: debugToken
+# ignored
+''');
+
+    expect(endpoints.map((item) => item.contract), [
+      'getAppConfig.yaml',
+      'doCommonUserInfo.yaml',
+    ]);
+    expect(endpoints.map((item) => item.mappedName), [
+      '/config/fetchNew',
+      '/user/fetchInfo',
+    ]);
+    expect(endpoints.first.includeResponse, <String>{
+      'skuList',
+      'paywallConfig',
+    });
+    expect(endpoints.last.excludeRequest, <String>{'debugToken'});
+    expect(
+      formatApiMappingEndpoints(endpoints),
+      contains('includeResponse: paywallConfig, skuList'),
+    );
+  });
+
+  test('api mapping initialize skips projects with existing config', () async {
+    final project = await Directory.systemTemp.createTemp('xwtool_mapping_');
+    addTearDown(() => project.delete(recursive: true));
+    final mappingDirectory = Directory('${project.path}/tool/api_mapping');
+    await mappingDirectory.create(recursive: true);
+    await File(
+      '${mappingDirectory.path}/app_contract.yaml',
+    ).writeAsString('schemaVersion: 1');
+
+    final result = await ApiMappingService().initialize(
+      ApiMappingFormInput(
+        projectRoot: project.path,
+        app: 'omnicaster',
+        appVersion: '1.0.0',
+        appKey: 'YZZHAWMGGJGVZMSS',
+        dartOutput: 'lib/network/networkDefine.g.dart',
+        classPrefix: 'OM',
+        classSuffix: 'Interface',
+        mappedNameMember: 'interfaceName',
+        sensorLocalNamePrefix: 'OM',
+        sensorDartOutput: 'lib/sensor/sensorDefine.g.dart',
+        sensorEventClassName: 'OMSensorEvents',
+        sensorEventPropertyClassName: 'OMSensorEventProperties',
+        sensorUserPropertyClassName: 'OMSensorUserProperties',
+        backendLocalNamePrefix: 'OM',
+        backendDartOutput: 'lib/track/trackDefine.g.dart',
+        backendEventClassName: 'OMBackendTrackEvents',
+        endpoints: const <ApiMappingEndpointInput>[],
+      ),
+    );
+
+    expect(result.title, '已有配置');
+  });
+
+  test(
+    'api mapping endpoint details expose request fields and response model',
+    () async {
+      final details = await ApiMappingService()
+          .loadEndpointDetails(const <ApiMappingEndpointInput>[
+            ApiMappingEndpointInput(
+              contract: 'heartbeat.yaml',
+              mappedName: '/api/router/uploadStatus',
+            ),
+          ], const <ApiMappingParameterDetail>[]);
+
+      expect(details, hasLength(1));
+      expect(details.single.error, isNull);
+      expect(
+        details.single.requestParameters.map((item) => item.standardName),
+        isNotEmpty,
+      );
+      expect(details.single.responseDartType, isNotNull);
+      expect(
+        details.single.responseParameters.map((item) => item.standardName),
+        contains('status'),
+      );
+    },
+  );
+
+  test(
+    'api mapping exports all field mappings as template shaped csv',
+    () async {
+      final project = await Directory.systemTemp.createTemp(
+        'xwtool_mapping_export_',
+      );
+      addTearDown(() => project.delete(recursive: true));
+      await Directory('${project.path}/lib/network').create(recursive: true);
+      await Directory('${project.path}/lib/sensor').create(recursive: true);
+      await Directory('${project.path}/lib/track').create(recursive: true);
+
+      final input = ApiMappingFormInput(
+        projectRoot: project.path,
+        app: 'omnicaster',
+        appVersion: '1.0.0',
+        appKey: 'YZZHAWMGGJGVZMSS',
+        dartOutput: 'lib/network/networkDefine.g.dart',
+        classPrefix: 'OM',
+        classSuffix: 'Interface',
+        mappedNameMember: 'interfaceName',
+        sensorLocalNamePrefix: 'OM',
+        sensorDartOutput: 'lib/sensor/sensorDefine.g.dart',
+        sensorEventClassName: 'OMSensorEvents',
+        sensorEventPropertyClassName: 'OMSensorEventProperties',
+        sensorUserPropertyClassName: 'OMSensorUserProperties',
+        backendLocalNamePrefix: 'OM',
+        backendDartOutput: 'lib/track/trackDefine.g.dart',
+        backendEventClassName: 'OMBackendTrackEvents',
+        endpoints: const <ApiMappingEndpointInput>[
+          ApiMappingEndpointInput(
+            contract: 'doCommonUserInfo.yaml',
+            mappedName: 'doCommonUserInfo',
+            includeRequest: <String>{'routerName'},
+          ),
+        ],
+        customParameters: const <ApiMappingParameterDetail>[
+          ApiMappingParameterDetail(
+            standardName: 'routerName',
+            dartType: 'String',
+            required: false,
+            description: '新增测试字段',
+            custom: true,
+            scope: api_mapping.AppCustomParameterScope.request,
+          ),
+        ],
+      );
+
+      await ApiMappingService().initialize(input);
+      final result = await ApiMappingService().exportParameterMappings(input);
+      final exportFile = File(
+        '${project.path}/tool/api_mapping/parameter_mapping_export.csv',
+      );
+      final csv = await exportFile.readAsString();
+
+      expect(result.title, '导出完成');
+      expect(csv, startsWith('"标准字段英文名称","映射字段名"'));
+      expect(csv, contains('"routerName","p_'));
+    },
+  );
+
+  test(
+    'api mapping endpoint details keep request custom fields out of response',
+    () async {
+      final details = await ApiMappingService().loadEndpointDetails(
+        const <ApiMappingEndpointInput>[
+          ApiMappingEndpointInput(
+            contract: 'doCommonUserInfo.yaml',
+            mappedName: 'doCommonUserInfo',
+          ),
+        ],
+        const <ApiMappingParameterDetail>[
+          ApiMappingParameterDetail(
+            standardName: 'routerName1',
+            dartType: 'String',
+            required: false,
+            description: '新增测试字段',
+            custom: true,
+            scope: api_mapping.AppCustomParameterScope.request,
+          ),
+        ],
+      );
+
+      expect(
+        details.single.requestParameters.map((item) => item.standardName),
+        contains('routerName1'),
+      );
+      expect(
+        details.single.responseParameters.map((item) => item.standardName),
+        isNot(contains('routerName1')),
+      );
+    },
+  );
+
   testWidgets('local ocr page exposes image and recognition options', (
     WidgetTester tester,
   ) async {
@@ -925,33 +1127,10 @@ XWTool,周报生成,帅科,已完成,工具箱
   });
 
   test('parses xlsx schedule rows assigned to target owner', () {
-    final workbook = xls.Excel.createExcel();
-    final sheet = workbook['排期'];
-    sheet.appendRow([
-      xls.TextCellValue('项目'),
-      xls.TextCellValue('需求'),
-      xls.TextCellValue('负责人'),
-      xls.TextCellValue('状态'),
-      xls.TextCellValue('排期'),
-    ]);
-    sheet.appendRow([
-      xls.TextCellValue('AIListen'),
-      xls.TextCellValue('订阅页优化'),
-      xls.TextCellValue('帅科'),
-      xls.TextCellValue('开发中'),
-      xls.TextCellValue('1.1.0'),
-    ]);
-    sheet.appendRow([
-      xls.TextCellValue('AIListen'),
-      xls.TextCellValue('服务端接口'),
-      xls.TextCellValue('张三'),
-      xls.TextCellValue('开发中'),
-      xls.TextCellValue('1.1.0'),
-    ]);
-    final bytes = workbook.encode();
+    final bytes = _buildWeeklyScheduleWorkbookBytes();
 
     final items = parseWeeklyScheduleXlsxBytes(
-      bytes!,
+      bytes,
       sourceName: 'plan.xlsx',
       ownerKeyword: '帅科',
     );
@@ -1407,6 +1586,65 @@ XWTool,周报生成,帅科,已完成,工具箱
     expect(timestamps.map((item) => item.start), [0.0, 1.0]);
     expect(timestamps.map((item) => item.end), [1.0, 2.0]);
   });
+}
+
+List<int> _buildWeeklyScheduleWorkbookBytes() {
+  final workbook = archive.Archive()
+    ..addFile(
+      archive.ArchiveFile.bytes(
+        'xl/workbook.xml',
+        utf8.encode('''
+<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="排期" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>
+'''),
+      ),
+    )
+    ..addFile(
+      archive.ArchiveFile.bytes(
+        'xl/_rels/workbook.xml.rels',
+        utf8.encode('''
+<Relationships>
+  <Relationship Id="rId1" Target="worksheets/sheet1.xml"/>
+</Relationships>
+'''),
+      ),
+    )
+    ..addFile(
+      archive.ArchiveFile.bytes(
+        'xl/worksheets/sheet1.xml',
+        utf8.encode('''
+<worksheet>
+  <sheetData>
+    <row r="1">
+      <c r="A1" t="inlineStr"><is><t>项目</t></is></c>
+      <c r="B1" t="inlineStr"><is><t>需求</t></is></c>
+      <c r="C1" t="inlineStr"><is><t>负责人</t></is></c>
+      <c r="D1" t="inlineStr"><is><t>状态</t></is></c>
+      <c r="E1" t="inlineStr"><is><t>排期</t></is></c>
+    </row>
+    <row r="2">
+      <c r="A2" t="inlineStr"><is><t>AIListen</t></is></c>
+      <c r="B2" t="inlineStr"><is><t>订阅页优化</t></is></c>
+      <c r="C2" t="inlineStr"><is><t>帅科</t></is></c>
+      <c r="D2" t="inlineStr"><is><t>开发中</t></is></c>
+      <c r="E2" t="inlineStr"><is><t>1.1.0</t></is></c>
+    </row>
+    <row r="3">
+      <c r="A3" t="inlineStr"><is><t>AIListen</t></is></c>
+      <c r="B3" t="inlineStr"><is><t>服务端接口</t></is></c>
+      <c r="C3" t="inlineStr"><is><t>张三</t></is></c>
+      <c r="D3" t="inlineStr"><is><t>开发中</t></is></c>
+      <c r="E3" t="inlineStr"><is><t>1.1.0</t></is></c>
+    </row>
+  </sheetData>
+</worksheet>
+'''),
+      ),
+    );
+  return archive.ZipEncoder().encodeBytes(workbook);
 }
 
 const voiceConfigJson = '''

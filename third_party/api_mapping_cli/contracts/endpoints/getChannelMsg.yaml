@@ -1,0 +1,98 @@
+schemaVersion: 2
+endpoint: "getChannelMsg"
+description: "POST /app/getChannelMsg；获取频道信息；标签：翻译app"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "channelName"
+    dartType: "String"
+    required: false
+    description: "频道名"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "channelCreateMs"
+      dartType: "int"
+      required: false
+      description: "渠道创建毫秒"
+      verified: true
+    - standardName: "count"
+      dartType: "int"
+      required: false
+      description: "渠道人数"
+      verified: true
+    - standardName: "isChannelExist"
+      dartType: "bool"
+      required: false
+      description: "渠道是否存在"
+      verified: true
+    - standardName: "token"
+      dartType: "String"
+      required: false
+      description: "token"
+      verified: true
+    - standardName: "type"
+      dartType: "int"
+      required: false
+      description: "频道类型 1=音频频道 2=视频频道"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

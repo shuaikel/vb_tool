@@ -1,0 +1,103 @@
+schemaVersion: 2
+endpoint: "addReadTask"
+description: "POST /app/addReadTask；ai快读-提交任务；标签：app通用"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "author"
+    dartType: "String"
+    required: false
+    description: "作者"
+    verified: true
+  - standardName: "bookTitle"
+    dartType: "String"
+    required: false
+    description: "书名"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "chapterTitle"
+    dartType: "String"
+    required: false
+    description: "章节名"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "fileUrl"
+    dartType: "String"
+    required: false
+    description: "文件url"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "readMode"
+    dartType: "int"
+    required: false
+    description: "模式 1=单章精读 2=全文快读"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "tocTree"
+    dartType: "String"
+    required: false
+    description: "目录"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "taskId"
+      dartType: "int"
+      required: false
+      description: "id"
+      verified: true
+    - standardName: "taskStatus"
+      dartType: "String"
+      required: false
+      description: "任务状态 取值：'WAIT','RUNNING','SUCCESS','FAIL'"
+      verified: true

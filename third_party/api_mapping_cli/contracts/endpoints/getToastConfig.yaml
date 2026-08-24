@@ -1,0 +1,113 @@
+schemaVersion: 2
+endpoint: "getToastConfig"
+description: "POST /api/getToastConfig；获取toast配置；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "appId"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "String"
+    required: false
+    description: "sdk版本号"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "appid"
+      verified: true
+    - standardName: "city"
+      dartType: "String"
+      required: false
+      description: "限制城市"
+      verified: true
+    - standardName: "createdBy"
+      dartType: "String"
+      required: false
+      description: "创建人系统账号ID"
+      verified: true
+    - standardName: "createdDate"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "documents"
+      dartType: "String"
+      required: false
+      description: "文案"
+      verified: true
+    - standardName: "icon"
+      dartType: "String"
+      required: false
+      description: "icon"
+      verified: true
+    - standardName: "id"
+      dartType: "String"
+      required: false
+      description: "主键"
+      verified: true
+    - standardName: "jsonParam"
+      dartType: "String"
+      required: false
+      description: "多个广告源获取其他长参数"
+      verified: true
+    - standardName: "remark"
+      dartType: "String"
+      required: false
+      description: "备注"
+      verified: true
+    - standardName: "sdkVersionCode"
+      dartType: "String"
+      required: false
+      description: "sdk版本号"
+      verified: true
+    - standardName: "seq"
+      dartType: "int"
+      required: false
+      description: "默认配置=0 非默认=1"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "上下线状态：0=下线，1=上线"
+      verified: true
+    - standardName: "toastClickStatus"
+      dartType: "int"
+      required: false
+      description: "toast点击开关：0=下线，1=上线"
+      verified: true
+    - standardName: "toastShowStatus"
+      dartType: "int"
+      required: false
+      description: "toast展示开关：0=下线，1=上线"
+      verified: true
+    - standardName: "updatedBy"
+      dartType: "String"
+      required: false
+      description: "修改人系统账号ID"
+      verified: true
+    - standardName: "updatedDate"
+      dartType: "String"
+      required: false
+      description: "修改时间"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

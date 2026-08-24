@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "errorUsingOPTIONS"
+description: "OPTIONS /error；error；标签：custom-error-controller"
+verified: true
+parameters: []
+response:
+  dartType: "Map<String, dynamic>"
+  parameters: []

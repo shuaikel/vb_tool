@@ -1,0 +1,138 @@
+schemaVersion: 2
+endpoint: "phoneRecordList"
+description: "POST /phone/phoneRecordList；电话录音列表；标签：电话应用"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "page"
+    dartType: "int"
+    required: false
+    description: "页码（从1开始）"
+    verified: true
+  - standardName: "pageSize"
+    dartType: "int"
+    required: false
+    description: "每页数量"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "phoneRecordList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "隐私号列表"
+      verified: true
+    - standardName: "dstNumber"
+      dartType: "String"
+      required: false
+      description: "原始被叫号码"
+      verified: true
+    - standardName: "duration"
+      dartType: "int"
+      required: false
+      description: "通话时长"
+      verified: true
+    - standardName: "endCallTime"
+      dartType: "int"
+      required: false
+      description: "结束时间"
+      verified: true
+    - standardName: "fileName"
+      dartType: "String"
+      required: false
+      description: "录音文件名"
+      verified: true
+    - standardName: "fileSize"
+      dartType: "int"
+      required: false
+      description: "文件大小（单位字节)"
+      verified: true
+    - standardName: "phoneRecordId"
+      dartType: "int"
+      required: false
+      description: "ID"
+      verified: true
+    - standardName: "privateNumber"
+      dartType: "String"
+      required: false
+      description: "隐私号码"
+      verified: true
+    - standardName: "recordUrl"
+      dartType: "String"
+      required: false
+      description: "录音url"
+      verified: true
+    - standardName: "startCallTime"
+      dartType: "int"
+      required: false
+      description: "开始通话时间"
+      verified: true
+    - standardName: "startRingTime"
+      dartType: "int"
+      required: false
+      description: "开始振铃时间"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

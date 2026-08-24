@@ -1,0 +1,24 @@
+schemaVersion: 1
+app: "consumer_app_b"
+seedFingerprint: "sha256:4237f2f8a1d5cf6686383e83f998c4a91869585a13bcff0ee84a305c33e5fcea"
+events:
+  "2000000008":
+    localName: "t_yy2wstukfpu5"
+    introducedIn: "1.0.0"
+    source: "generated"
+    retained: true
+  "2000000009":
+    localName: "t_gw4p4gwb2vkt"
+    introducedIn: "1.0.0"
+    source: "generated"
+    retained: true
+  "9000000135":
+    localName: "t_hy5kpywgknwe"
+    introducedIn: "1.0.0"
+    source: "generated"
+    retained: true
+  "9000000136":
+    localName: "t_gujg3nqa2ns5"
+    introducedIn: "1.0.0"
+    source: "generated"
+    retained: true

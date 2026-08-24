@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "snapchatCallbackUsingGET"
+description: "GET /api/snapchatCallback；snapchat授权回调:初始化账户；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

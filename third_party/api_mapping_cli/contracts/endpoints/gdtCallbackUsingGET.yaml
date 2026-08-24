@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "gdtCallbackUsingGET"
+description: "GET /api/gdtCallback；广点通授权回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

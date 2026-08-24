@@ -1,0 +1,93 @@
+schemaVersion: 2
+endpoint: "checkOverseaIp_2"
+description: "POST /share/checkRim；检测海外ip信息；标签：共享接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "isAppleIp"
+      dartType: "int"
+      required: false
+      description: "是否苹果ip"
+      verified: true
+    - standardName: "isGoogleIp"
+      dartType: "int"
+      required: false
+      description: "是否谷歌ip"
+      verified: true
+    - standardName: "isRiskIp"
+      dartType: "int"
+      required: false
+      description: "是否违规ip"
+      verified: true
+    - standardName: "isSamsungIp"
+      dartType: "int"
+      required: false
+      description: "是否三星ip"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

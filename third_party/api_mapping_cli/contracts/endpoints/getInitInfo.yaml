@@ -1,0 +1,93 @@
+schemaVersion: 2
+endpoint: "getInitInfo"
+description: "POST /api/getInitInfo；初始化接口；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "String"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "安装渠道"
+    verified: true
+  - standardName: "deviceId"
+    dartType: "String"
+    required: false
+    description: "设备标识码/安卓id/Idfa"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "String"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "sysUserId"
+    dartType: "String"
+    required: false
+    description: "系统用户ID"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "isNewUser"
+      dartType: "int"
+      required: false
+      description: "是否新用户标志：0=老用户，1=新用户"
+      verified: true
+    - standardName: "payInitConfigBo"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "初始化信息配置"
+      verified: true
+    - standardName: "appReqType"
+      dartType: "String"
+      required: false
+      description: "请求来源类型：android/ios"
+      verified: true
+    - standardName: "jsonParam"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "动态json参数"
+      verified: true
+    - standardName: "traceId"
+      dartType: "String"
+      required: false
+      description: "轨迹跟踪ID，每次初始化都会重新生成"
+      verified: true
+    - standardName: "userOnlineTime"
+      dartType: "int"
+      required: false
+      description: "用户在线时长：定时上报值（单位秒）"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

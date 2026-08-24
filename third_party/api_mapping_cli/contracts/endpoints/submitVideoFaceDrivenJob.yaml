@@ -1,0 +1,103 @@
+schemaVersion: 2
+endpoint: "submitVideoFaceDrivenJob"
+description: "POST /face/submitVideoFaceDrivenJob；提交人脸驱动异步任务；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "header"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "image"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "modelId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "projectId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "skipSign"
+    dartType: "bool"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "stream"
+    dartType: "bool"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "templateFaceID"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "url"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "estimatedProcessTime"
+      dartType: "double"
+      required: false
+      description: "视频人脸融合任务预估处理时间，粒度为秒"
+      verified: true
+    - standardName: "header"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "jobId"
+      dartType: "String"
+      required: false
+      description: "视频人脸融合任务的jobId"
+      verified: true
+    - standardName: "jobQueueLength"
+      dartType: "int"
+      required: false
+      description: "视频人脸融合任务等待队列长度"
+      verified: true
+    - standardName: "requestId"
+      dartType: "String"
+      required: false
+      description: "唯一请求id"
+      verified: true
+    - standardName: "skipSign"
+      dartType: "bool"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "stream"
+      dartType: "bool"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "doSentinelTestUsingGET"
+description: "GET /api/doSentinelTest；doSentinelTest；标签：基础接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

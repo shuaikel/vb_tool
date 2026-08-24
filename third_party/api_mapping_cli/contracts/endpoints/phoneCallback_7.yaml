@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "phoneCallback_7"
+description: "POST /phone/phoneCallback；话单推送；标签：电话应用"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

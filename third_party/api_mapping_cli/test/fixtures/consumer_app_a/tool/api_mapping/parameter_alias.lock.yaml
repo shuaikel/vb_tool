@@ -1,0 +1,14 @@
+schemaVersion: 1
+app: "consumer_app_a"
+seedFingerprint: "sha256:2e7edd225e4a0b608f4f07bc8dce468bfcd39efae411ddf6bf6cdbaa2e70cc80"
+parameters:
+  "appId":
+    wireName: "p_p6whrsy6hfz6"
+    introducedIn: "1.0.0"
+    source: "generated"
+    retained: true
+  "userId":
+    wireName: "p_33nojezpdzdl"
+    introducedIn: "1.0.0"
+    source: "generated"
+    retained: true

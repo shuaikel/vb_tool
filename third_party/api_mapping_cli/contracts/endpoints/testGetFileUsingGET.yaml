@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "testGetFileUsingGET"
+description: "GET /testGetFile；测试获取文件；标签：init"
+verified: true
+parameters: []
+response:
+  dartType: "dynamic"
+  parameters: []

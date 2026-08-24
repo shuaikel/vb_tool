@@ -1,0 +1,38 @@
+schemaVersion: 2
+endpoint: "getGinTuiIdfa"
+description: "POST /aso/ginTui/query；GinTui idfa设备查询；标签：aso数据查询接口"
+verified: true
+parameters:
+  - standardName: "channel_id"
+    dartType: "String"
+    required: false
+    description: "渠道id"
+    verified: true
+  - standardName: "idfa"
+    dartType: "String"
+    required: false
+    description: "idfa"
+    verified: true
+  - standardName: "req_id"
+    dartType: "String"
+    required: false
+    description: "请求id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "code"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "message"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true

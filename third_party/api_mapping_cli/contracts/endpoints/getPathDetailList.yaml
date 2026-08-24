@@ -1,0 +1,133 @@
+schemaVersion: 2
+endpoint: "getPathDetailList"
+description: "POST /user/getPathDetailList；查询自己或好友的路径明细；标签：用户接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "friendInviteCode"
+    dartType: "String"
+    required: false
+    description: "好友匹配码,如果不填则查询的是本人的历史轨迹"
+    verified: true
+  - standardName: "friendInviteCodeList"
+    dartType: "List<String>"
+    required: false
+    description: "好友匹配码列表，传入多个好友码批量查询"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "openId"
+    dartType: "String"
+    required: false
+    description: "openId，传苹果账户标识"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "stTimeStamp"
+    dartType: "int"
+    required: false
+    description: "查询日期起始时间戳（秒级Unix时间戳，取当天零点）"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "userType"
+    dartType: "String"
+    required: false
+    description: "用户类型：APPLE"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "address"
+      dartType: "String"
+      required: false
+      description: "地名"
+      verified: true
+    - standardName: "friendInviteCode"
+      dartType: "String"
+      required: false
+      description: "好友匹配码"
+      verified: true
+    - standardName: "geoPoint"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "geo坐标"
+      verified: true
+    - standardName: "latitude"
+      dartType: "dynamic"
+      required: false
+      description: "纬度"
+      verified: true
+    - standardName: "longitude"
+      dartType: "dynamic"
+      required: false
+      description: "经度"
+      verified: true
+    - standardName: "isMerge"
+      dartType: "int"
+      required: false
+      description: "是否合并"
+      verified: true
+    - standardName: "startRecordTime"
+      dartType: "int"
+      required: false
+      description: "开始记录新位置时间戳（秒级Unix时间戳）"
+      verified: true
+    - standardName: "updateRecordTime"
+      dartType: "int"
+      required: false
+      description: "更新在当前位置时间戳（秒级Unix时间戳），新位置首次上报时，传值与startRecordTime一样"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

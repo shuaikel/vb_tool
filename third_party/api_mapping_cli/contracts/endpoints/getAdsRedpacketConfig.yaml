@@ -1,0 +1,238 @@
+schemaVersion: 2
+endpoint: "getAdsRedpacketConfig"
+description: "POST /api/getAdsRedpacketConfig；获取红包广告配置；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "abTest"
+    dartType: "String"
+    required: false
+    description: "abTest标记"
+    verified: true
+  - standardName: "adAccountId"
+    dartType: "String"
+    required: false
+    description: "广告主帐号ID"
+    verified: true
+  - standardName: "adCampaignId"
+    dartType: "String"
+    required: false
+    description: "广告渠道campaignId"
+    verified: true
+  - standardName: "adGroupId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adGroupId"
+    verified: true
+  - standardName: "adGroupName"
+    dartType: "String"
+    required: false
+    description: "广告组"
+    verified: true
+  - standardName: "adKeywordId"
+    dartType: "String"
+    required: false
+    description: "关键词ID"
+    verified: true
+  - standardName: "adPlanId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adPlanId"
+    verified: true
+  - standardName: "afCountry"
+    dartType: "String"
+    required: false
+    description: "AF获取到的国家代码"
+    verified: true
+  - standardName: "afId"
+    dartType: "String"
+    required: false
+    description: "appsflyer ID"
+    verified: true
+  - standardName: "androidID"
+    dartType: "String"
+    required: false
+    description: "安卓id/IDFV"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "appUserId"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "caid"
+    dartType: "String"
+    required: false
+    description: "caid"
+    verified: true
+  - standardName: "campaignId"
+    dartType: "String"
+    required: false
+    description: "和adCampaignId相同(兼容没有传adCampaignId的情况)"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "creativeId"
+    dartType: "String"
+    required: false
+    description: "广告渠道创意ID"
+    verified: true
+  - standardName: "fingerprintTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-旧"
+    verified: true
+  - standardName: "imei"
+    dartType: "String"
+    required: false
+    description: "安卓是imei值,iOS是idfa"
+    verified: true
+  - standardName: "installReferrer"
+    dartType: "String"
+    required: false
+    description: "Google Play Install Referrer"
+    verified: true
+  - standardName: "ksFpTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-新"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "materialId"
+    dartType: "String"
+    required: false
+    description: "素材ID"
+    verified: true
+  - standardName: "materialType"
+    dartType: "String"
+    required: false
+    description: "素材类型"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "trackInfo"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "CAID归因参数"
+    verified: true
+  - standardName: "unionSite"
+    dartType: "String"
+    required: false
+    description: "广告渠道流量位"
+    verified: true
+  - standardName: "userAgent"
+    dartType: "String"
+    required: false
+    description: "userAgent"
+    verified: true
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "currentRedPacketSeq"
+      dartType: "int"
+      required: false
+      description: "当前现金红包已领取序号"
+      verified: true
+    - standardName: "documents"
+      dartType: "String"
+      required: false
+      description: "低于时间间隙提示文案"
+      verified: true
+    - standardName: "five"
+      dartType: "int"
+      required: false
+      description: "第5次是否出广告 0=不出,1=出"
+      verified: true
+    - standardName: "four"
+      dartType: "int"
+      required: false
+      description: "第4次是否出广告 0=不出,1=出"
+      verified: true
+    - standardName: "gap"
+      dartType: "int"
+      required: false
+      description: "红包点击时间间隙秒数单位"
+      verified: true
+    - standardName: "once"
+      dartType: "int"
+      required: false
+      description: "第1次是否出广告 0=不出,1=出"
+      verified: true
+    - standardName: "probability"
+      dartType: "int"
+      required: false
+      description: "红包次数>5出广告概率"
+      verified: true
+    - standardName: "there"
+      dartType: "int"
+      required: false
+      description: "第3次是否出广告 0=不出,1=出"
+      verified: true
+    - standardName: "two"
+      dartType: "int"
+      required: false
+      description: "第2次是否出广告 0=不出,1=出"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

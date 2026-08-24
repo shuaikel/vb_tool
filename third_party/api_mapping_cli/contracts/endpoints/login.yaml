@@ -1,0 +1,253 @@
+schemaVersion: 2
+endpoint: "login"
+description: "POST /user/login；帐号密码登录；标签：用户接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "pwd"
+    dartType: "String"
+    required: false
+    description: "密码"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "username"
+    dartType: "String"
+    required: false
+    description: "帐号"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "accountId"
+      dartType: "int"
+      required: false
+      description: "用户id"
+      verified: true
+    - standardName: "addVipType"
+      dartType: "String"
+      required: false
+      description: "增加vip的方式 sub:订阅 ad:广告"
+      verified: true
+    - standardName: "address"
+      dartType: "String"
+      required: false
+      description: "地址"
+      verified: true
+    - standardName: "avatarUrl"
+      dartType: "String"
+      required: false
+      description: "头像url"
+      verified: true
+    - standardName: "bindDoubleVipAccId"
+      dartType: "int"
+      required: false
+      description: "授予双人vip的账户id"
+      verified: true
+    - standardName: "doingLabelIconName"
+      dartType: "String"
+      required: false
+      description: "doing标签icon名"
+      verified: true
+    - standardName: "doingLabelId"
+      dartType: "int"
+      required: false
+      description: "doing标签id"
+      verified: true
+    - standardName: "doingLabelName"
+      dartType: "String"
+      required: false
+      description: "doing标签名"
+      verified: true
+    - standardName: "edSleepTime"
+      dartType: "int"
+      required: false
+      description: "睡觉结束时间,时间戳(秒)"
+      verified: true
+    - standardName: "gender"
+      dartType: "String"
+      required: false
+      description: "性别"
+      verified: true
+    - standardName: "geoPoint"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "geo坐标"
+      verified: true
+    - standardName: "latitude"
+      dartType: "dynamic"
+      required: false
+      description: "纬度"
+      verified: true
+    - standardName: "longitude"
+      dartType: "dynamic"
+      required: false
+      description: "经度"
+      verified: true
+    - standardName: "geoUpdateTime"
+      dartType: "String"
+      required: false
+      description: "geo更新时间"
+      verified: true
+    - standardName: "inviteCode"
+      dartType: "String"
+      required: false
+      description: "添加好友的邀请码"
+      verified: true
+    - standardName: "isAutoAddFriend"
+      dartType: "bool"
+      required: false
+      description: "否自动添加好友"
+      verified: true
+    - standardName: "isSubDoubleVip"
+      dartType: "int"
+      required: false
+      description: "是否订阅双人vip 1=是 0:否"
+      verified: true
+    - standardName: "isTrialCancel"
+      dartType: "int"
+      required: false
+      description: "是否试用期取消"
+      verified: true
+    - standardName: "isTrialPeriod"
+      dartType: "int"
+      required: false
+      description: "是否试用期"
+      verified: true
+    - standardName: "isVip"
+      dartType: "int"
+      required: false
+      description: "是否vip 1=vip 0=普通用户"
+      verified: true
+    - standardName: "localDoingLabelId"
+      dartType: "int"
+      required: false
+      description: "客户端doing标签id"
+      verified: true
+    - standardName: "locationPermission"
+      dartType: "int"
+      required: false
+      description: "定位权限 0=关闭 1=开启"
+      verified: true
+    - standardName: "loginToken"
+      dartType: "String"
+      required: false
+      description: "登录loginToken，用于识别用户身份"
+      verified: true
+    - standardName: "maxPhoneRecordTime"
+      dartType: "int"
+      required: false
+      description: "最大通话录音时长"
+      verified: true
+    - standardName: "maxStorageSize"
+      dartType: "int"
+      required: false
+      description: "最大存储空间"
+      verified: true
+    - standardName: "nickName"
+      dartType: "String"
+      required: false
+      description: "昵称"
+      verified: true
+    - standardName: "openId"
+      dartType: "String"
+      required: false
+      description: "openId"
+      verified: true
+    - standardName: "phoneRecordTime"
+      dartType: "int"
+      required: false
+      description: "通话录音时长"
+      verified: true
+    - standardName: "sleepTime"
+      dartType: "String"
+      required: false
+      description: "睡觉时间"
+      verified: true
+    - standardName: "stSleepTime"
+      dartType: "int"
+      required: false
+      description: "睡觉开始时间,时间戳(秒)"
+      verified: true
+    - standardName: "storageSize"
+      dartType: "int"
+      required: false
+      description: "存储空间"
+      verified: true
+    - standardName: "tokenExpiration"
+      dartType: "int"
+      required: false
+      description: "loginToken过期时间戳"
+      verified: true
+    - standardName: "username"
+      dartType: "String"
+      required: false
+      description: "用户名"
+      verified: true
+    - standardName: "vipEndTs"
+      dartType: "int"
+      required: false
+      description: "vip结束时间的时间戳"
+      verified: true
+    - standardName: "vipType"
+      dartType: "String"
+      required: false
+      description: "会员身份类型:no(非会员), month(月费会员),quarter(季费会员),year(年费会员)"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

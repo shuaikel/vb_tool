@@ -1,0 +1,38 @@
+schemaVersion: 2
+endpoint: "batchDoDotAction"
+description: "POST /api/batchDoDotAction；统一打点接口-批量；标签：打点接口聚合"
+verified: true
+parameters:
+  - standardName: "eventList"
+    dartType: "List<Map<String, dynamic>>"
+    required: false
+    description: "事件列表"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "idList"
+      dartType: "List<int>"
+      required: false
+      description: "保存后id列表"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,78 @@
+schemaVersion: 2
+endpoint: "qwCallbackUsingGET"
+description: "GET /api/qwCallback；企微-效果转发回调；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "ad_id"
+    dartType: "String"
+    required: false
+    description: "创意id"
+    verified: true
+  - standardName: "add_channel"
+    dartType: "String"
+    required: false
+    description: "归因类型"
+    verified: true
+  - standardName: "add_way"
+    dartType: "String"
+    required: false
+    description: "添加渠道"
+    verified: true
+  - standardName: "adgroup_id"
+    dartType: "String"
+    required: false
+    description: "广告id"
+    verified: true
+  - standardName: "advertiser_id"
+    dartType: "String"
+    required: false
+    description: "广告主id"
+    verified: true
+  - standardName: "campaign_id"
+    dartType: "String"
+    required: false
+    description: "推广计划id"
+    verified: true
+  - standardName: "canvas_id"
+    dartType: "String"
+    required: false
+    description: "微信广告原生页id"
+    verified: true
+  - standardName: "click_time"
+    dartType: "String"
+    required: false
+    description: "点击时间"
+    verified: true
+  - standardName: "keyword_id"
+    dartType: "String"
+    required: false
+    description: "关键词id"
+    verified: true
+  - standardName: "keyword_text"
+    dartType: "String"
+    required: false
+    description: "关键词词页"
+    verified: true
+  - standardName: "qywx_corp_id"
+    dartType: "String"
+    required: false
+    description: "企业微信主体信息"
+    verified: true
+  - standardName: "qywx_userid"
+    dartType: "String"
+    required: false
+    description: "客服id"
+    verified: true
+  - standardName: "trace_id"
+    dartType: "String"
+    required: false
+    description: "traceId"
+    verified: true
+  - standardName: "wechat_unionid"
+    dartType: "String"
+    required: false
+    description: "unionid"
+    verified: true
+response:
+  dartType: "String"
+  parameters: []

@@ -1,0 +1,153 @@
+schemaVersion: 2
+endpoint: "getDataList"
+description: "POST /app/sleep/getDataList；获取睡眠数据列表；标签：app-睡眠"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "endDate"
+    dartType: "String"
+    required: false
+    description: "结束日期-格式:yyyy-MM-dd"
+    verified: true
+  - standardName: "friendId"
+    dartType: "int"
+    required: false
+    description: "朋友id-获取朋友数据时使用"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "startDate"
+    dartType: "String"
+    required: false
+    description: "开始日期-格式:yyyy-MM-dd"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "dataList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "awakeList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "醒来时间列表"
+      verified: true
+    - standardName: "awakeTime"
+      dartType: "String"
+      required: false
+      description: "起床时间-格式:yyyy-MM-dd HH:mm:ss"
+      verified: true
+    - standardName: "durRestSecond"
+      dartType: "int"
+      required: false
+      description: "实际睡眠分钟数-余秒"
+      verified: true
+    - standardName: "durationMin"
+      dartType: "int"
+      required: false
+      description: "醒来分钟数"
+      verified: true
+    - standardName: "sleepPointRate"
+      dartType: "double"
+      required: false
+      description: "睡眠点比例-按百分比"
+      verified: true
+    - standardName: "sleepRate"
+      dartType: "double"
+      required: false
+      description: "睡眠比例-按百分比"
+      verified: true
+    - standardName: "sleepTime"
+      dartType: "String"
+      required: false
+      description: "入睡时间-格式:yyyy-MM-dd HH:mm:ss"
+      verified: true
+    - standardName: "cDate"
+      dartType: "String"
+      required: false
+      description: "当前日期"
+      verified: true
+    - standardName: "goalDurationMin"
+      dartType: "int"
+      required: false
+      description: "目标睡眠分钟数"
+      verified: true
+    - standardName: "realDurRestSecond"
+      dartType: "int"
+      required: false
+      description: "实际睡眠分钟数-余秒"
+      verified: true
+    - standardName: "realDurationMin"
+      dartType: "int"
+      required: false
+      description: "实际睡眠分钟数"
+      verified: true
+    - standardName: "sleepType"
+      dartType: "String"
+      required: false
+      description: "睡觉类型 sleep=入睡 awake=起床"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

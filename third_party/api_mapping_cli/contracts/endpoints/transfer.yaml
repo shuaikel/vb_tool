@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "transfer"
+description: "POST /alipay/transfer；transfer；标签：transfer-controller"
+verified: true
+parameters: []
+response:
+  dartType: "dynamic"
+  parameters: []

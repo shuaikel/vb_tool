@@ -1,0 +1,38 @@
+schemaVersion: 2
+endpoint: "getUserById"
+description: "POST /sdk/users/getUserById；根据id获得用户信息；标签：users-controller"
+verified: true
+parameters:
+  - standardName: "userId"
+    dartType: "String"
+    required: false
+    description: "id标识值"
+    verified: true
+  - standardName: "userName"
+    dartType: "String"
+    required: false
+    description: "用户名"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

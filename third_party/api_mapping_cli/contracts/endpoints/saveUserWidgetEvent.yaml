@@ -1,0 +1,138 @@
+schemaVersion: 2
+endpoint: "saveUserWidgetEvent"
+description: "POST /social/saveUserWidgetEvent；上报用户小组件事件；标签：社交模块接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "appUserId"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "categoryId"
+    dartType: "int"
+    required: false
+    description: "分类id,本地组件传 -1"
+    verified: true
+  - standardName: "categoryTitle"
+    dartType: "String"
+    required: false
+    description: "分类名"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "extra"
+    dartType: "String"
+    required: false
+    description: "自定义拓展字段：其他"
+    verified: true
+  - standardName: "fid"
+    dartType: "int"
+    required: false
+    description: "小组件默认选中的好友id"
+    verified: true
+  - standardName: "fname"
+    dartType: "String"
+    required: false
+    description: "小组件默认选中的好友名称"
+    verified: true
+  - standardName: "identifier"
+    dartType: "String"
+    required: false
+    description: "组件标识符,用于区分功能"
+    verified: true
+  - standardName: "isReportSa"
+    dartType: "int"
+    required: false
+    description: "是否需要上报神策"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "msg"
+    dartType: "String"
+    required: false
+    description: "自定义拓展字段：附带消息"
+    verified: true
+  - standardName: "position"
+    dartType: "String"
+    required: false
+    description: "小组件在设备上的安装位置"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "widgetEvent"
+    dartType: "String"
+    required: false
+    description: "组件事件"
+    verified: true
+  - standardName: "widgetFamily"
+    dartType: "String"
+    required: false
+    description: "组件规格"
+    verified: true
+  - standardName: "widgetId"
+    dartType: "int"
+    required: false
+    description: "组件id"
+    verified: true
+  - standardName: "widgetName"
+    dartType: "String"
+    required: false
+    description: "组件名称"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

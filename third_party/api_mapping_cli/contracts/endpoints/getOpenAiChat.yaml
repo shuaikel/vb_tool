@@ -1,0 +1,93 @@
+schemaVersion: 2
+endpoint: "getOpenAiChat"
+description: "POST /ai/getOpenAiChat；openAi格式的文生文；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "apiPlatform"
+    dartType: "String"
+    required: false
+    description: "api平台 ali=阿里云"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "enableThinking"
+    dartType: "int"
+    required: false
+    description: "是否开启思考模式 1=开启 0=关闭(默认)"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "messageList"
+    dartType: "List<Map<String, dynamic>>"
+    required: false
+    description: "对话列表"
+    verified: true
+  - standardName: "model"
+    dartType: "String"
+    required: false
+    description: "模型"
+    verified: true
+  - standardName: "responseFormat"
+    dartType: "String"
+    required: false
+    description: "返回格式 text(默认)、json_object"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "thinkingBudget"
+    dartType: "int"
+    required: false
+    description: "思考过程的最大 Token 数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true

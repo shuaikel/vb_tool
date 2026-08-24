@@ -1,0 +1,263 @@
+schemaVersion: 2
+endpoint: "getStoryMsg"
+description: "POST /ai/getStoryMsg；AI-查询我的故事列表；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "aiMsgId"
+    dartType: "int"
+    required: false
+    description: "消息id，用于重新提交视频、图片任务"
+    verified: true
+  - standardName: "aiMsgIdList"
+    dartType: "List<int>"
+    required: false
+    description: "消息id列表，用于删除故事Id"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "bgmUrl"
+    dartType: "String"
+    required: false
+    description: "背景音乐链接,仅适用文生视频时使用"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "chatText"
+    dartType: "String"
+    required: false
+    description: "本次问题文本"
+    verified: true
+  - standardName: "contextCnt"
+    dartType: "int"
+    required: false
+    description: "服务端默认查3条历史记录传入（这三条之中包含一条是新问题，故此处是一组历史对话+本次新问题，聊天记录数量为2n+1，n代表对话轮次）"
+    verified: true
+  - standardName: "contextList"
+    dartType: "List<Map<String, dynamic>>"
+    required: false
+    description: "上下文"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "fakeFileUrl"
+    dartType: "String"
+    required: false
+    description: "伪造生成的链接"
+    verified: true
+  - standardName: "genFileName"
+    dartType: "String"
+    required: false
+    description: "生成文件简称,仅适用于文生视频时使用、以及保存我的故事时使用"
+    verified: true
+  - standardName: "genType"
+    dartType: "String"
+    required: false
+    description: "文生类型，仅适用文生图、文生视频时使用，百度文生图：bdGenGraphics，百度文生视频：bdText2video"
+    verified: true
+  - standardName: "groupReq"
+    dartType: "int"
+    required: false
+    description: "groupReq：是否分组请求，新版对接时传1，"
+    verified: true
+  - standardName: "height"
+    dartType: "int"
+    required: false
+    description: "图片高度，仅在百度文生图使用"
+    verified: true
+  - standardName: "imgUrl"
+    dartType: "String"
+    required: false
+    description: "携带图片链接聊天"
+    verified: true
+  - standardName: "isFake"
+    dartType: "bool"
+    required: false
+    description: "是否伪造用户生成记录"
+    verified: true
+  - standardName: "isMixMsgType"
+    dartType: "int"
+    required: false
+    description: "是否混合聊天模型上下文？默许 混合，特殊功能如历史单聊天接口内部已做限制"
+    verified: true
+  - standardName: "isNeedContextFlag"
+    dartType: "int"
+    required: false
+    description: "是否需要服务端历史记录上下文。1、需要携带历史记录时设置为1；2、对属于系统帮忙询问的，如相似问题的延伸场景，请求时直接传0；3、客户端本地上传上下文列表参数contextList时，是否需要服务端历史记录上下文参数设置为0"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "lastMsgId"
+    dartType: "int"
+    required: false
+    description: "lastMsgId：分组请求时传新拿到的最小id"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "model"
+    dartType: "String"
+    required: false
+    description: "模型名称。字节文生文模型：【传 seed-2.0-lite（支持带图）】未来规划接入新模型时提供厂商大版本号，忽略小版本号，这样子在厂商下线时服务的同步替换即可。）"
+    verified: true
+  - standardName: "msgDirection"
+    dartType: "String"
+    required: false
+    description: "msgDirection,消息方向，往前(默认)：forward，往后：backward"
+    verified: true
+  - standardName: "msgType"
+    dartType: "String"
+    required: false
+    description: "服务厂商类型：百度的模型传：bdChatMsg(默认)，deepseek传dsChatMsg"
+    verified: true
+  - standardName: "needWatermark"
+    dartType: "int"
+    required: false
+    description: "是否需要水印：默认传0 不需要"
+    verified: true
+  - standardName: "offset"
+    dartType: "int"
+    required: false
+    description: "偏移量：去除最新的记录数，防止客户端本地记录重复"
+    verified: true
+  - standardName: "pageSize"
+    dartType: "int"
+    required: false
+    description: "每组数量：默认每次每页15组30条"
+    verified: true
+  - standardName: "role"
+    dartType: "String"
+    required: false
+    description: "对属于用户提问的，传值user，对于系统帮忙询问或客户端帮助用户拓展的问答如问题列表中的延伸问题等场景，传sdkAssistant"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "subMsgType"
+    dartType: "String"
+    required: false
+    description: "消息子类型，用于区分延伸问题、文章分镜、取关键词等不同消息类型"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "template"
+    dartType: "String"
+    required: false
+    description: "template"
+    verified: true
+  - standardName: "thinkingType"
+    dartType: "String"
+    required: false
+    description: "是否开启推理（disabled：强制关闭深度思考能力，模型不输出思维链内容。\n默认：enabled：强制开启深度思考能力，模型强制输出思维链内容。\nauto：模型自行判断是否需要进行深度思考。）"
+    verified: true
+  - standardName: "topicId"
+    dartType: "int"
+    required: false
+    description: "topicId"
+    verified: true
+  - standardName: "ttsPer"
+    dartType: "String"
+    required: false
+    description: "百度配音库码,仅适用文生视频时使用"
+    verified: true
+  - standardName: "videoDuration"
+    dartType: "int"
+    required: false
+    description: "伪造视频时长"
+    verified: true
+  - standardName: "width"
+    dartType: "int"
+    required: false
+    description: "图片宽度，目前仅在百度文生图使用"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "aiMsgId"
+      dartType: "int"
+      required: false
+      description: "消息ID"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "genFileName"
+      dartType: "String"
+      required: false
+      description: "生成文件简称,仅适用于文生视频时使用、以及保存我的故事时使用"
+      verified: true
+    - standardName: "isAi"
+      dartType: "bool"
+      required: false
+      description: "是否AI的消息"
+      verified: true
+    - standardName: "model"
+      dartType: "String"
+      required: false
+      description: "模型"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "消息"
+      verified: true
+    - standardName: "reasoningMsg"
+      dartType: "String"
+      required: false
+      description: "消息"
+      verified: true
+    - standardName: "template"
+      dartType: "String"
+      required: false
+      description: "template"
+      verified: true
+    - standardName: "topicId"
+      dartType: "int"
+      required: false
+      description: "topicId：客户端自定义页面跳转id"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

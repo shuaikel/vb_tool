@@ -1,0 +1,478 @@
+schemaVersion: 2
+endpoint: "getEditMaterials"
+description: "POST /face/getEditMaterials；动态下发编辑页素材；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "adAccountId"
+    dartType: "String"
+    required: false
+    description: "广告主帐号ID"
+    verified: true
+  - standardName: "adCampaignId"
+    dartType: "String"
+    required: false
+    description: "广告渠道campaignId"
+    verified: true
+  - standardName: "adGroupId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adGroupId"
+    verified: true
+  - standardName: "adGroupName"
+    dartType: "String"
+    required: false
+    description: "广告组"
+    verified: true
+  - standardName: "adKeywordId"
+    dartType: "String"
+    required: false
+    description: "关键词ID"
+    verified: true
+  - standardName: "adPlanId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adPlanId"
+    verified: true
+  - standardName: "afCountry"
+    dartType: "String"
+    required: false
+    description: "AF获取到的国家代码"
+    verified: true
+  - standardName: "afId"
+    dartType: "String"
+    required: false
+    description: "appsflyer ID"
+    verified: true
+  - standardName: "androidID"
+    dartType: "String"
+    required: false
+    description: "安卓id/IDFV"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "caid"
+    dartType: "String"
+    required: false
+    description: "caid"
+    verified: true
+  - standardName: "campaignId"
+    dartType: "String"
+    required: false
+    description: "和adCampaignId相同(兼容没有传adCampaignId的情况)"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "creativeId"
+    dartType: "String"
+    required: false
+    description: "广告渠道创意ID"
+    verified: true
+  - standardName: "fingerprintTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-旧"
+    verified: true
+  - standardName: "imei"
+    dartType: "String"
+    required: false
+    description: "安卓是imei值,iOS是idfa"
+    verified: true
+  - standardName: "installReferrer"
+    dartType: "String"
+    required: false
+    description: "Google Play Install Referrer"
+    verified: true
+  - standardName: "ksFpTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-新"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "materialId"
+    dartType: "String"
+    required: false
+    description: "素材ID"
+    verified: true
+  - standardName: "materialType"
+    dartType: "String"
+    required: false
+    description: "素材类型"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "position"
+    dartType: "String"
+    required: false
+    description: "位置"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "trackInfo"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "CAID归因参数"
+    verified: true
+  - standardName: "unionSite"
+    dartType: "String"
+    required: false
+    description: "广告渠道流量位"
+    verified: true
+  - standardName: "userAgent"
+    dartType: "String"
+    required: false
+    description: "userAgent"
+    verified: true
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "firstCategoryConf"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "categoryId"
+      dartType: "dynamic"
+      required: false
+      description: "分类id"
+      verified: true
+    - standardName: "categoryName"
+      dartType: "String"
+      required: false
+      description: "分类名称:wallpaper,imageSegment"
+      verified: true
+    - standardName: "country"
+      dartType: "String"
+      required: false
+      description: "国家"
+      verified: true
+    - standardName: "fatherCategoryId"
+      dartType: "int"
+      required: false
+      description: "父分类id"
+      verified: true
+    - standardName: "firstId"
+      dartType: "int"
+      required: false
+      description: "一级分类id"
+      verified: true
+    - standardName: "iconUrl"
+      dartType: "String"
+      required: false
+      description: "分类icon网址"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "自增ID"
+      verified: true
+    - standardName: "imageList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "age"
+      dartType: "int"
+      required: false
+      description: "年龄"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "应用id"
+      verified: true
+    - standardName: "exoticName"
+      dartType: "String"
+      required: false
+      description: "异域风情类型:ancient_egyptian:古埃及,qing_dynasty:清朝,japanese_geisha:日本艺伎,native_american:美洲土著印第安人,indian:印度,ancient_costume:古装脸"
+      verified: true
+    - standardName: "followTransformTypes"
+      dartType: "String"
+      required: false
+      description: "后续变换类型，可选值同transformType"
+      verified: true
+    - standardName: "gender"
+      dartType: "String"
+      required: false
+      description: "性别:male,female"
+      verified: true
+    - standardName: "imgUrl"
+      dartType: "String"
+      required: false
+      description: "图片网址"
+      verified: true
+    - standardName: "isShow"
+      dartType: "int"
+      required: false
+      description: "是否显示到客户端"
+      verified: true
+    - standardName: "language"
+      dartType: "String"
+      required: false
+      description: "语言"
+      verified: true
+    - standardName: "layerList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "layerList,图层列表"
+      verified: true
+    - standardName: "height"
+      dartType: "double"
+      required: false
+      description: "高度"
+      verified: true
+    - standardName: "imageConfId"
+      dartType: "int"
+      required: false
+      description: "sdk_face_image_conf表的id"
+      verified: true
+    - standardName: "layerImageUrl"
+      dartType: "String"
+      required: false
+      description: "图层图片链接"
+      verified: true
+    - standardName: "layerType"
+      dartType: "int"
+      required: false
+      description: "图层类型，1：固定元素，2：可移动元素，3：真人，4：漫画脸"
+      verified: true
+    - standardName: "pointX"
+      dartType: "double"
+      required: false
+      description: "坐标参数X"
+      verified: true
+    - standardName: "pointY"
+      dartType: "double"
+      required: false
+      description: "坐标参数Y"
+      verified: true
+    - standardName: "sortKey"
+      dartType: "int"
+      required: false
+      description: "用于手动排序，0为最高优先级，数字越大顺序越后"
+      verified: true
+    - standardName: "width"
+      dartType: "double"
+      required: false
+      description: "宽度"
+      verified: true
+    - standardName: "modelId"
+      dartType: "String"
+      required: false
+      description: "人脸驱动"
+      verified: true
+    - standardName: "pointOfY"
+      dartType: "double"
+      required: false
+      description: "y轴坐标返回值"
+      verified: true
+    - standardName: "previewUrl"
+      dartType: "String"
+      required: false
+      description: "预览图网址"
+      verified: true
+    - standardName: "projectId"
+      dartType: "String"
+      required: false
+      description: "人脸驱动"
+      verified: true
+    - standardName: "secondId"
+      dartType: "int"
+      required: false
+      description: "二级分类id"
+      verified: true
+    - standardName: "subImgUrl"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "templateId"
+      dartType: "String"
+      required: false
+      description: "人脸驱动"
+      verified: true
+    - standardName: "title"
+      dartType: "String"
+      required: false
+      description: "标题"
+      verified: true
+    - standardName: "transformType"
+      dartType: "String"
+      required: false
+      description: "变换类型:baby, old, hair, gender, ancient, unknown, hair"
+      verified: true
+    - standardName: "materialList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "addLock"
+      dartType: "int"
+      required: false
+      description: "锁定"
+      verified: true
+    - standardName: "clickNum"
+      dartType: "int"
+      required: false
+      description: "点击数"
+      verified: true
+    - standardName: "colour"
+      dartType: "String"
+      required: false
+      description: "颜色"
+      verified: true
+    - standardName: "description"
+      dartType: "String"
+      required: false
+      description: "描述"
+      verified: true
+    - standardName: "gifUrl"
+      dartType: "String"
+      required: false
+      description: "git url"
+      verified: true
+    - standardName: "imgPreviewUrl"
+      dartType: "String"
+      required: false
+      description: "缩略图url"
+      verified: true
+    - standardName: "location"
+      dartType: "String"
+      required: false
+      description: "类型，"
+      verified: true
+    - standardName: "lottieUrl"
+      dartType: "String"
+      required: false
+      description: "lottie压缩包url"
+      verified: true
+    - standardName: "nextPageCid"
+      dartType: "int"
+      required: false
+      description: "跳转页分类id"
+      verified: true
+    - standardName: "nextPageCtype"
+      dartType: "String"
+      required: false
+      description: "功能类型 type可选值transform,imageSegment"
+      verified: true
+    - standardName: "nextPageResId"
+      dartType: "int"
+      required: false
+      description: "跳转页资源表的id"
+      verified: true
+    - standardName: "nextPageResTitle"
+      dartType: "String"
+      required: false
+      description: "跳转页资源表的title"
+      verified: true
+    - standardName: "packageUrl"
+      dartType: "String"
+      required: false
+      description: "压缩包url"
+      verified: true
+    - standardName: "showType"
+      dartType: "String"
+      required: false
+      description: "安卓壁纸展示效果"
+      verified: true
+    - standardName: "toPreview"
+      dartType: "int"
+      required: false
+      description: "是否预览"
+      verified: true
+    - standardName: "videoUrl"
+      dartType: "String"
+      required: false
+      description: "视频url"
+      verified: true
+    - standardName: "titleEn"
+      dartType: "String"
+      required: false
+      description: "分类名称-英文"
+      verified: true
+    - standardName: "titleValue"
+      dartType: "String"
+      required: false
+      description: "分类名称-英文"
+      verified: true
+    - standardName: "transformSubType"
+      dartType: "String"
+      required: false
+      description: "变换子类型"
+      verified: true
+    - standardName: "secondMaterialBOList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "secondCategoryConf"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

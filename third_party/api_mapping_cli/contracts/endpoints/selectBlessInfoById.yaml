@@ -1,0 +1,58 @@
+schemaVersion: 2
+endpoint: "selectBlessInfoById"
+description: "POST /sdkUserBless/getBless；用户祝福-获取完整祝福数据；标签：用户祝福"
+verified: true
+parameters: []
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "bless"
+      dartType: "String"
+      required: false
+      description: "祝福语"
+      verified: true
+    - standardName: "entryDate"
+      dartType: "String"
+      required: false
+      description: "入职日期"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "id，用于成图的存储到数据库"
+      verified: true
+    - standardName: "type"
+      dartType: "int"
+      required: false
+      description: "类型，0：生日祝福，1：周年祝福"
+      verified: true
+    - standardName: "username"
+      dartType: "String"
+      required: false
+      description: "员工"
+      verified: true
+    - standardName: "yearDiff"
+      dartType: "int"
+      required: false
+      description: "年限"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

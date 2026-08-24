@@ -1,0 +1,98 @@
+schemaVersion: 2
+endpoint: "getPayWithdrawDetails"
+description: "POST /api/getPayWithdrawDetails；获取订单状态详情；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "orderId"
+    dartType: "String"
+    required: false
+    description: "订单id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "AppID"
+      verified: true
+    - standardName: "applyTime"
+      dartType: "String"
+      required: false
+      description: "提现申请时间"
+      verified: true
+    - standardName: "createdDate"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "failErrorMsg"
+      dartType: "String"
+      required: false
+      description: "提现失败原因"
+      verified: true
+    - standardName: "finishedTime"
+      dartType: "String"
+      required: false
+      description: "提现完成时间"
+      verified: true
+    - standardName: "gold"
+      dartType: "String"
+      required: false
+      description: "兑换金币值"
+      verified: true
+    - standardName: "income"
+      dartType: "String"
+      required: false
+      description: "提现金额"
+      verified: true
+    - standardName: "orderId"
+      dartType: "String"
+      required: false
+      description: "订单流水号"
+      verified: true
+    - standardName: "orderStatus"
+      dartType: "int"
+      required: false
+      description: "订单状态类型值"
+      verified: true
+    - standardName: "orderStatusName"
+      dartType: "String"
+      required: false
+      description: "订单状态类型名"
+      verified: true
+    - standardName: "payType"
+      dartType: "String"
+      required: false
+      description: "支付方式"
+      verified: true
+    - standardName: "sysUserId"
+      dartType: "String"
+      required: false
+      description: "系统用户ID"
+      verified: true
+    - standardName: "wechatOpenId"
+      dartType: "String"
+      required: false
+      description: "微信openID"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

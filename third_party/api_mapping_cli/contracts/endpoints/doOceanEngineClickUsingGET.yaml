@@ -1,0 +1,158 @@
+schemaVersion: 2
+endpoint: "doOceanEngineClickUsingGET"
+description: "GET /api/doOceanEngineClick；巨量点击检测；标签：头条巨量引擎平台监测链接"
+verified: true
+parameters:
+  - standardName: "advertisingPromotion"
+    dartType: "String"
+    required: false
+    description: "advertisingPromotion"
+    verified: true
+  - standardName: "aid"
+    dartType: "int"
+    required: false
+    description: "aid"
+    verified: true
+  - standardName: "aidName"
+    dartType: "String"
+    required: false
+    description: "aidName"
+    verified: true
+  - standardName: "androidid"
+    dartType: "String"
+    required: false
+    description: "androidid"
+    verified: true
+  - standardName: "callbackParam"
+    dartType: "String"
+    required: false
+    description: "callbackParam"
+    verified: true
+  - standardName: "callbackUrl"
+    dartType: "String"
+    required: false
+    description: "callbackUrl"
+    verified: true
+  - standardName: "campaignId"
+    dartType: "int"
+    required: false
+    description: "campaignId"
+    verified: true
+  - standardName: "campaignName"
+    dartType: "String"
+    required: false
+    description: "campaignName"
+    verified: true
+  - standardName: "cid"
+    dartType: "int"
+    required: false
+    description: "cid"
+    verified: true
+  - standardName: "cidName"
+    dartType: "String"
+    required: false
+    description: "cidName"
+    verified: true
+  - standardName: "convertId"
+    dartType: "int"
+    required: false
+    description: "convertId"
+    verified: true
+  - standardName: "csite"
+    dartType: "String"
+    required: false
+    description: "csite"
+    verified: true
+  - standardName: "ctype"
+    dartType: "String"
+    required: false
+    description: "ctype"
+    verified: true
+  - standardName: "geo"
+    dartType: "String"
+    required: false
+    description: "geo"
+    verified: true
+  - standardName: "idfa"
+    dartType: "String"
+    required: false
+    description: "idfa"
+    verified: true
+  - standardName: "imei"
+    dartType: "String"
+    required: false
+    description: "imei"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "ip"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "mac1"
+    dartType: "String"
+    required: false
+    description: "mac1"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "oaidMd5"
+    dartType: "String"
+    required: false
+    description: "oaidMd5"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "os"
+    verified: true
+  - standardName: "requestId"
+    dartType: "String"
+    required: false
+    description: "requestId"
+    verified: true
+  - standardName: "sl"
+    dartType: "String"
+    required: false
+    description: "sl"
+    verified: true
+  - standardName: "ts"
+    dartType: "String"
+    required: false
+    description: "ts"
+    verified: true
+  - standardName: "ua"
+    dartType: "String"
+    required: false
+    description: "ua"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

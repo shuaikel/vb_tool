@@ -1,0 +1,98 @@
+schemaVersion: 2
+endpoint: "reportAdvertiserInfo"
+description: "POST /api/reportAdvertiserInfo；上报广告主信息；标签：受理接口聚合"
+verified: true
+parameters:
+  - standardName: "adPlaceId"
+    dartType: "String"
+    required: false
+    description: "广告源的广告位ID（b8)"
+    verified: true
+  - standardName: "adScene"
+    dartType: "String"
+    required: false
+    description: "广告使用场景（b4)"
+    verified: true
+  - standardName: "adSceneId"
+    dartType: "String"
+    required: false
+    description: "广告使用场景Id（b4)"
+    verified: true
+  - standardName: "adSource"
+    dartType: "String"
+    required: false
+    description: "广告源（b1）"
+    verified: true
+  - standardName: "adType"
+    dartType: "String"
+    required: false
+    description: "广告类型（b2)"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "产品id（b5）"
+    verified: true
+  - standardName: "appName"
+    dartType: "String"
+    required: false
+    description: "应用名"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "用户id"
+    verified: true
+  - standardName: "description"
+    dartType: "String"
+    required: false
+    description: "描述"
+    verified: true
+  - standardName: "packageName"
+    dartType: "String"
+    required: false
+    description: "包名"
+    verified: true
+  - standardName: "pageUrl"
+    dartType: "String"
+    required: false
+    description: "落地页url"
+    verified: true
+  - standardName: "picUrl"
+    dartType: "String"
+    required: false
+    description: "图片url"
+    verified: true
+  - standardName: "source"
+    dartType: "String"
+    required: false
+    description: "源"
+    verified: true
+  - standardName: "title"
+    dartType: "String"
+    required: false
+    description: "标题"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

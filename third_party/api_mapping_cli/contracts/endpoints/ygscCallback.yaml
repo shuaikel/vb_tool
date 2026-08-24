@@ -1,0 +1,33 @@
+schemaVersion: 2
+endpoint: "ygscCallback"
+description: "POST /api/ygscCallback；阳光书城回传；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "path"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "taskId"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "type"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "code"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true

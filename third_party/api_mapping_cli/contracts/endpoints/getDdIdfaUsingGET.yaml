@@ -1,0 +1,18 @@
+schemaVersion: 2
+endpoint: "getDdIdfaUsingGET"
+description: "GET /aso/dd/query；多点idfa设备查询；标签：aso数据查询接口"
+verified: true
+parameters:
+  - standardName: "appid"
+    dartType: "String"
+    required: false
+    description: "苹果应用 appid"
+    verified: true
+  - standardName: "idfa"
+    dartType: "String"
+    required: false
+    description: "idfa-选IDFA格式一(D8C262D6-5B18-4289-BB28-CFE6DE1EDAAD)"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters: []

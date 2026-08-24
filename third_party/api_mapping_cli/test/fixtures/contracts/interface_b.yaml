@@ -1,0 +1,15 @@
+schemaVersion: 1
+endpoint: "interfaceB"
+description: "Paged application data endpoint"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: true
+    description: "Application identifier"
+    verified: true
+  - standardName: "page"
+    dartType: "int"
+    required: false
+    description: "Page number"
+    verified: true

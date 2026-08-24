@@ -1,0 +1,39 @@
+schemaVersion: 1
+app: "consumer_app_a"
+appVersion: "1.0.0"
+
+# 同一项目的应用 appKey；神策和后台埋点共用。
+# init 后必须由开发者填写，不能为空。
+appKey: "app_a"
+
+namingSeed: "consumer-a-seed"
+template: "tool/api_mapping/parameter_template.csv"
+generation:
+  dartOutput: "lib/generated/api_parameters.g.dart"
+  classPrefix: "ConsumerA"
+  classSuffix: "RequestParameters"
+  mappedNameMember: "apiName"
+
+sensorMapping:
+# 自动生成的神策本地命名前缀，必须能组成合法 Dart 标识符。
+  localNamePrefix: "s_"
+# 神策常量类的生成文件位置，必须是项目内的 .dart 文件。
+  dartOutput: "lib/api_mapping/generated/sensor_mapping.g.dart"
+# 元事件对应的常量类名。
+  eventClassName: "ConsumerASensorEvents"
+# 事件属性对应的常量类名。
+  eventPropertyClassName: "ConsumerASensorEventProperties"
+# 用户属性对应的常量类名。
+  userPropertyClassName: "ConsumerASensorUserProperties"
+
+backendTrackMapping:
+# 自动生成的后台埋点本地命名前缀，必须能组成合法 Dart 标识符。
+  localNamePrefix: "t_"
+# 后台埋点常量类的生成文件位置，必须是项目内的 .dart 文件。
+  dartOutput: "lib/api_mapping/generated/backend_track_mapping.g.dart"
+# 后台埋点事件对应的常量类名。
+  eventClassName: "ConsumerABackendTrackEvents"
+endpoints:
+  - contract: "interface_a.yaml"
+    mappedName: "login"
+legacySharedAliases: {}

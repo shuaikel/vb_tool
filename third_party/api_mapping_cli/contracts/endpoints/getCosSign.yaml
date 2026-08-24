@@ -1,0 +1,53 @@
+schemaVersion: 2
+endpoint: "getCosSign"
+description: "POST /api/getCosSign；获取cos临时秘钥；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "bucket"
+    dartType: "String"
+    required: false
+    description: "bucket"
+    verified: true
+  - standardName: "region"
+    dartType: "String"
+    required: false
+    description: "region"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "sessionToken"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "tmpSecretId"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "tmpSecretKey"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

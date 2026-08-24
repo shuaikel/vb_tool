@@ -1,0 +1,98 @@
+schemaVersion: 2
+endpoint: "chat"
+description: "POST /pet/chat；多轮对话；标签：宠物app"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "chatHistoryList"
+    dartType: "List<Map<String, dynamic>>"
+    required: false
+    description: "聊天历史"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "isHaveProfile"
+    dartType: "int"
+    required: false
+    description: "是否有宠物档案 1=有 0=无"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "latestAction"
+    dartType: "int"
+    required: false
+    description: "最新行为 1=常规追问 2=api返回json字符串"
+    verified: true
+  - standardName: "latestMsg"
+    dartType: "String"
+    required: false
+    description: "最新行为的数据 1=聊天追问 2=结果json字符串"
+    verified: true
+  - standardName: "petMsg"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "宠物信息"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "chatResponse"
+      dartType: "String"
+      required: false
+      description: "聊天回答"
+      verified: true
+    - standardName: "hidePrompt"
+      dartType: "String"
+      required: false
+      description: "隐藏提示语"
+      verified: true

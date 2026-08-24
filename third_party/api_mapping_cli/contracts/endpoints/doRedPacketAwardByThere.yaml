@@ -1,0 +1,173 @@
+schemaVersion: 2
+endpoint: "doRedPacketAwardByThere"
+description: "POST /api/doRedPacketAwardByThere；3.0领取现金红包；标签：受理接口聚合"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID-openId"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "awardValue"
+    dartType: "String"
+    required: false
+    description: "奖励值"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "AppID"
+      verified: true
+    - standardName: "appUserId"
+      dartType: "String"
+      required: false
+      description: "App自己的用户ID"
+      verified: true
+    - standardName: "awardValue"
+      dartType: "double"
+      required: false
+      description: "最终奖励值"
+      verified: true
+    - standardName: "coinAwardValue"
+      dartType: "double"
+      required: false
+      description: "新最终奖励值"
+      verified: true
+    - standardName: "continuousChekcinDays"
+      dartType: "int"
+      required: false
+      description: "已连续签到天数"
+      verified: true
+    - standardName: "currentRedPacketSeq"
+      dartType: "int"
+      required: false
+      description: "当前现金红包已领取序号"
+      verified: true
+    - standardName: "currentRedpacket"
+      dartType: "String"
+      required: false
+      description: "当前领取的红包余额"
+      verified: true
+    - standardName: "isNewUserGold"
+      dartType: "int"
+      required: false
+      description: "是否领取新手金币：0=否，1=是"
+      verified: true
+    - standardName: "isNewUserRedPacket"
+      dartType: "int"
+      required: false
+      description: "是否领取新手现金红包：0=要领取，1=已领取"
+      verified: true
+    - standardName: "isNewUserWithdraw"
+      dartType: "int"
+      required: false
+      description: "是否完成新手提现：0=否，1=是"
+      verified: true
+    - standardName: "isTodayChekcin"
+      dartType: "int"
+      required: false
+      description: "今日是否已签到：0=否，1=是"
+      verified: true
+    - standardName: "leftCoin"
+      dartType: "int"
+      required: false
+      description: "新金币余额"
+      verified: true
+    - standardName: "leftCost"
+      dartType: "double"
+      required: false
+      description: "话费余额"
+      verified: true
+    - standardName: "leftGold"
+      dartType: "String"
+      required: false
+      description: "金币余额"
+      verified: true
+    - standardName: "leftRedpacket"
+      dartType: "String"
+      required: false
+      description: "红包余额"
+      verified: true
+    - standardName: "newLeftRedpacket"
+      dartType: "String"
+      required: false
+      description: "提现3.0当前红包余额"
+      verified: true
+    - standardName: "newSumRedpacket"
+      dartType: "String"
+      required: false
+      description: "提现3.0累积红包金额"
+      verified: true
+    - standardName: "sysUserId"
+      dartType: "String"
+      required: false
+      description: "系统用户ID"
+      verified: true
+    - standardName: "todaySumGold"
+      dartType: "double"
+      required: false
+      description: "今日获取总金币"
+      verified: true
+    - standardName: "todaySumRedPacket"
+      dartType: "double"
+      required: false
+      description: "今日获取总红包"
+      verified: true
+    - standardName: "totalCheckinDays"
+      dartType: "int"
+      required: false
+      description: "累计签到天数"
+      verified: true
+    - standardName: "totalLoginDays"
+      dartType: "int"
+      required: false
+      description: "累计登录天数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

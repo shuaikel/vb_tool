@@ -1,0 +1,143 @@
+schemaVersion: 2
+endpoint: "doTencentClickUsingGET"
+description: "GET /api/doTencentClick；腾讯点击检测；标签：头条巨量引擎平台监测链接"
+verified: true
+parameters:
+  - standardName: "adgroup_id"
+    dartType: "int"
+    required: false
+    description: "adgroup_id"
+    verified: true
+  - standardName: "adgroup_name"
+    dartType: "String"
+    required: false
+    description: "adgroup_name"
+    verified: true
+  - standardName: "advertiser_id"
+    dartType: "int"
+    required: false
+    description: "advertiser_id"
+    verified: true
+  - standardName: "advertisingPromotion"
+    dartType: "String"
+    required: false
+    description: "advertisingPromotion"
+    verified: true
+  - standardName: "agent_id"
+    dartType: "int"
+    required: false
+    description: "agent_id"
+    verified: true
+  - standardName: "android_id"
+    dartType: "String"
+    required: false
+    description: "android_id"
+    verified: true
+  - standardName: "app_type"
+    dartType: "String"
+    required: false
+    description: "app_type"
+    verified: true
+  - standardName: "appid"
+    dartType: "int"
+    required: false
+    description: "appid"
+    verified: true
+  - standardName: "campaign_id"
+    dartType: "int"
+    required: false
+    description: "campaign_id"
+    verified: true
+  - standardName: "click_id"
+    dartType: "String"
+    required: false
+    description: "click_id"
+    verified: true
+  - standardName: "click_sku_id"
+    dartType: "String"
+    required: false
+    description: "click_sku_id"
+    verified: true
+  - standardName: "click_time"
+    dartType: "String"
+    required: false
+    description: "click_time"
+    verified: true
+  - standardName: "creative_id"
+    dartType: "int"
+    required: false
+    description: "creative_id"
+    verified: true
+  - standardName: "deeplink_url"
+    dartType: "String"
+    required: false
+    description: "deeplink_url"
+    verified: true
+  - standardName: "dest_url"
+    dartType: "String"
+    required: false
+    description: "dest_url"
+    verified: true
+  - standardName: "device_os_type"
+    dartType: "String"
+    required: false
+    description: "device_os_type"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "ip"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "muid"
+    dartType: "String"
+    required: false
+    description: "muid"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "process_time"
+    dartType: "int"
+    required: false
+    description: "process_time"
+    verified: true
+  - standardName: "product_type"
+    dartType: "int"
+    required: false
+    description: "product_type"
+    verified: true
+  - standardName: "request_id"
+    dartType: "String"
+    required: false
+    description: "request_id"
+    verified: true
+  - standardName: "site_set"
+    dartType: "int"
+    required: false
+    description: "site_set"
+    verified: true
+  - standardName: "user_agent"
+    dartType: "String"
+    required: false
+    description: "user_agent"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "ret"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true

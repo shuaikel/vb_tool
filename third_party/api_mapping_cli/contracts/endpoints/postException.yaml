@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "postException"
+description: "POST /postEexception；异常测试；标签：init"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

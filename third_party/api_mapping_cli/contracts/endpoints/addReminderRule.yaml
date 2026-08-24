@@ -1,0 +1,118 @@
+schemaVersion: 2
+endpoint: "addReminderRule"
+description: "POST /location/addRule；提醒规则-添加；标签：定位app"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "isUserMsg"
+    dartType: "int"
+    required: false
+    description: "是否使用不同提醒文字"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "latitude"
+    dartType: "double"
+    required: false
+    description: "位置-纬度"
+    verified: true
+  - standardName: "locationName"
+    dartType: "String"
+    required: false
+    description: "位置名"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "longitude"
+    dartType: "double"
+    required: false
+    description: "位置-经度"
+    verified: true
+  - standardName: "ownAccId"
+    dartType: "int"
+    required: false
+    description: "规则拥有者-即who选项"
+    verified: true
+  - standardName: "remindAccIdList"
+    dartType: "List<int>"
+    required: false
+    description: "提醒用户id列表"
+    verified: true
+  - standardName: "remindMsg"
+    dartType: "String"
+    required: false
+    description: "提醒文字"
+    verified: true
+  - standardName: "remindMsgList"
+    dartType: "List<Map<String, dynamic>>"
+    required: false
+    description: "提醒文字列表"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "triggerType"
+    dartType: "int"
+    required: false
+    description: "触发类型 1=arrive 2=leave"
+    verified: true
+  - standardName: "userLocationName"
+    dartType: "String"
+    required: false
+    description: "位置名-用户自定义"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "bool"
+      required: false
+      description: "响应中的数据"
+      verified: true

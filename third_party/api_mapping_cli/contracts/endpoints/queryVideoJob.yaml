@@ -1,0 +1,113 @@
+schemaVersion: 2
+endpoint: "queryVideoJob"
+description: "POST /face/queryVideoJob；获取人脸驱动任务的结果；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "header"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "jobId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "skipSign"
+    dartType: "bool"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "stream"
+    dartType: "bool"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "header"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "jobStatus"
+      dartType: "String"
+      required: false
+      description: "当前任务状态"
+      verified: true
+    - standardName: "requestId"
+      dartType: "String"
+      required: false
+      description: "唯一请求ID"
+      verified: true
+    - standardName: "skipSign"
+      dartType: "bool"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "stream"
+      dartType: "bool"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "videoJobOutput"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "视频任务输出的结果信息"
+      verified: true
+    - standardName: "durationInSec"
+      dartType: "double"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "fps"
+      dartType: "double"
+      required: false
+      description: "帧数"
+      verified: true
+    - standardName: "frame"
+      dartType: "double"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "height"
+      dartType: "double"
+      required: false
+      description: "长度"
+      verified: true
+    - standardName: "videoMD5"
+      dartType: "String"
+      required: false
+      description: "视频md5"
+      verified: true
+    - standardName: "videoUrl"
+      dartType: "String"
+      required: false
+      description: "视频url"
+      verified: true
+    - standardName: "width"
+      dartType: "double"
+      required: false
+      description: "宽度"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

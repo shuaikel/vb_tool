@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "cbContractEndWeixin"
+description: "POST /pay/cbContractEndWeixin；微信支付解约-服务端回调接口；标签：充值接口"
+verified: true
+parameters: []
+response:
+  dartType: "dynamic"
+  parameters: []

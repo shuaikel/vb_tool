@@ -1,0 +1,88 @@
+schemaVersion: 2
+endpoint: "getIpInfoList"
+description: "POST /tools/getIpInfoList；获取ipLocation区域数据；标签：tools"
+verified: true
+parameters:
+  - standardName: "ipList"
+    dartType: "List<String>"
+    required: false
+    description: "ip"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "city"
+      dartType: "String"
+      required: false
+      description: "城市"
+      verified: true
+    - standardName: "country"
+      dartType: "String"
+      required: false
+      description: "国家"
+      verified: true
+    - standardName: "createdDate"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "ip"
+      dartType: "String"
+      required: false
+      description: "ip"
+      verified: true
+    - standardName: "ipInfoId"
+      dartType: "int"
+      required: false
+      description: "自增ID"
+      verified: true
+    - standardName: "isApple"
+      dartType: "bool"
+      required: false
+      description: "否苹果公司的ip"
+      verified: true
+    - standardName: "isGoogle"
+      dartType: "bool"
+      required: false
+      description: "是否谷歌公司的ip"
+      verified: true
+    - standardName: "isp"
+      dartType: "String"
+      required: false
+      description: "ip的isp"
+      verified: true
+    - standardName: "platType"
+      dartType: "String"
+      required: false
+      description: "平台类型:iOS, Android, MiniProgram"
+      verified: true
+    - standardName: "province"
+      dartType: "String"
+      required: false
+      description: "省份,自治区或直辖市"
+      verified: true
+    - standardName: "showRight"
+      dartType: "bool"
+      required: false
+      description: "是否展示合规内容(审核人员为1)"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

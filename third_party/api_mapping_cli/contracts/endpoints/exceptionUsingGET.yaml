@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "exceptionUsingGET"
+description: "GET /exception；异常测试；标签：init"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

@@ -1,0 +1,128 @@
+schemaVersion: 2
+endpoint: "aiTts"
+description: "POST /ai/aiTts；ai-tts；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "compressMp3"
+    dartType: "int"
+    required: false
+    description: "默认 0，不压缩"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "docLanguage"
+    dartType: "String"
+    required: false
+    description: "文档语言"
+    verified: true
+  - standardName: "importType"
+    dartType: "String"
+    required: false
+    description: "导入类型"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "languageCode"
+    dartType: "String"
+    required: false
+    description: "语言代码，如 zh-CN, en-US 等"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "text"
+    dartType: "String"
+    required: false
+    description: "故事文本"
+    verified: true
+  - standardName: "uploadOos"
+    dartType: "int"
+    required: false
+    description: "默认 0，不转存存储桶生成链接"
+    verified: true
+  - standardName: "voiceName"
+    dartType: "String"
+    required: false
+    description: "默认 Callirrhoe # 可选: Achird, Algenib, Algieba, Achernar, Aoede, Callirrhoe, Despina, Gacrux"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "audioTokens"
+      dartType: "int"
+      required: false
+      description: "音频输出消耗Token"
+      verified: true
+    - standardName: "errMsg"
+      dartType: "String"
+      required: false
+      description: "错误信息"
+      verified: true
+    - standardName: "fileBase64"
+      dartType: "String"
+      required: false
+      description: "结果音频文件base64"
+      verified: true
+    - standardName: "promptTokens"
+      dartType: "int"
+      required: false
+      description: "原文字消耗Token"
+      verified: true
+    - standardName: "resUrl"
+      dartType: "String"
+      required: false
+      description: "结果音频链接"
+      verified: true
+    - standardName: "totalTokens"
+      dartType: "int"
+      required: false
+      description: "总消耗Token"
+      verified: true

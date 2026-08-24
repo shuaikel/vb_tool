@@ -1,0 +1,53 @@
+schemaVersion: 2
+endpoint: "getByteEncode"
+description: "POST /tools/getByteEncode；获取快银接口隔离字段加解密-仅测试用；标签：tools"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "加密网址"
+    verified: true
+  - standardName: "param"
+    dartType: "String"
+    required: false
+    description: "原参数"
+    verified: true
+  - standardName: "paramEncode"
+    dartType: "String"
+    required: false
+    description: "加密后参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "decode"
+      dartType: "String"
+      required: false
+      description: "解密后url"
+      verified: true
+    - standardName: "encode"
+      dartType: "String"
+      required: false
+      description: "解密后参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

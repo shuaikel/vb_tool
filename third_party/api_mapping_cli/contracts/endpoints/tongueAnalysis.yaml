@@ -1,0 +1,158 @@
+schemaVersion: 2
+endpoint: "tongueAnalysis"
+description: "POST /app/tongueAnalysis；舌苔分析；标签：app通用"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "imgUrl"
+    dartType: "String"
+    required: false
+    description: "图片url"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "taskId"
+    dartType: "String"
+    required: false
+    description: "任务id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "coatingColorList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "苔色详情"
+      verified: true
+    - standardName: "explain"
+      dartType: "String"
+      required: false
+      description: "对应意义"
+      verified: true
+    - standardName: "situation"
+      dartType: "String"
+      required: false
+      description: "状况"
+      verified: true
+    - standardName: "situationDesc"
+      dartType: "String"
+      required: false
+      description: "状况-描述"
+      verified: true
+    - standardName: "title"
+      dartType: "String"
+      required: false
+      description: "标题"
+      verified: true
+    - standardName: "coatingQualityList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "苔质详情"
+      verified: true
+    - standardName: "errorMsg"
+      dartType: "String"
+      required: false
+      description: "错误信息-taskStatus=FAIL时返回"
+      verified: true
+    - standardName: "physiqueDesc"
+      dartType: "String"
+      required: false
+      description: "体质说明"
+      verified: true
+    - standardName: "physiqueName"
+      dartType: "String"
+      required: false
+      description: "体质名称"
+      verified: true
+    - standardName: "suggestionList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "建议列表"
+      verified: true
+    - standardName: "desc"
+      dartType: "String"
+      required: false
+      description: "文案"
+      verified: true
+    - standardName: "taskStatus"
+      dartType: "String"
+      required: false
+      description: "任务状态"
+      verified: true
+    - standardName: "tongueCoatingColor"
+      dartType: "String"
+      required: false
+      description: "舌苔色"
+      verified: true
+    - standardName: "tongueColor"
+      dartType: "String"
+      required: false
+      description: "舌色"
+      verified: true
+    - standardName: "tongueColorList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "舌色详情"
+      verified: true
+    - standardName: "tongueShapeList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "舌形详情"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

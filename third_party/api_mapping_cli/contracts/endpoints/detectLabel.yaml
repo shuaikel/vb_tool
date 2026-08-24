@@ -1,0 +1,138 @@
+schemaVersion: 2
+endpoint: "detectLabel"
+description: "POST /face/detectLabel；图像分析-贴标签；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "imageBase64"
+    dartType: "String"
+    required: false
+    description: "图片base64"
+    verified: true
+  - standardName: "imageBase64List"
+    dartType: "List<String>"
+    required: false
+    description: "图片base64 list"
+    verified: true
+  - standardName: "imageUrl"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "imageUrlList"
+    dartType: "List<String>"
+    required: false
+    description: "测试用"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "scenes"
+    dartType: "List<String>"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "albumFirstLabel"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "confidence"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "firstCategory"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "firstCategoryEn"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "name"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "nameEn"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "secondCategory"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "secondCategoryEn"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "albumLabels"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "header"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "skipSign"
+      dartType: "bool"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "stream"
+      dartType: "bool"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "cameraLabels"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "labels"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "newsLabels"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "requestId"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

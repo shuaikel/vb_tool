@@ -1,0 +1,188 @@
+schemaVersion: 2
+endpoint: "getGenRecords"
+description: "POST /ai/getGenRecords；AI-生成文件记录,v1.2后启用；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "aiMsgId"
+    dartType: "int"
+    required: false
+    description: "消息ID"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "genType"
+    dartType: "String"
+    required: false
+    description: "全部生成图片类型：allText2image，全部生成视频类型：allText2video"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "aiGenFileBOList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "AI生成文件列表"
+      verified: true
+    - standardName: "aiMsgId"
+      dartType: "int"
+      required: false
+      description: "消息ID"
+      verified: true
+    - standardName: "fileGenStatus"
+      dartType: "String"
+      required: false
+      description: "生成状态"
+      verified: true
+    - standardName: "fileIndex"
+      dartType: "int"
+      required: false
+      description: "序号"
+      verified: true
+    - standardName: "fileType"
+      dartType: "String"
+      required: false
+      description: "文件类型"
+      verified: true
+    - standardName: "fileUrl"
+      dartType: "String"
+      required: false
+      description: "文件url"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "提问词或错误消息"
+      verified: true
+    - standardName: "taskProgress"
+      dartType: "double"
+      required: false
+      description: "生成进度"
+      verified: true
+    - standardName: "taskStartTime"
+      dartType: "String"
+      required: false
+      description: "任务开始执行时间，场景：绘画转执行"
+      verified: true
+    - standardName: "videoDuration"
+      dartType: "int"
+      required: false
+      description: "视频时长"
+      verified: true
+    - standardName: "bgmUrl"
+      dartType: "String"
+      required: false
+      description: "背景音乐链接"
+      verified: true
+    - standardName: "genFileApplyTime"
+      dartType: "String"
+      required: false
+      description: "AI绘画、生成视频提交时间"
+      verified: true
+    - standardName: "genFileName"
+      dartType: "String"
+      required: false
+      description: "生成文件简称,仅适用于文生视频时使用、以及保存我的故事时使用"
+      verified: true
+    - standardName: "genFileStatus"
+      dartType: "String"
+      required: false
+      description: "AI绘画、生成视频状态: 'submit','subtasks','generating','fail','success'，注意'subtasks','generating'这两个状态都为生成中"
+      verified: true
+    - standardName: "genType"
+      dartType: "String"
+      required: false
+      description: "生成类型"
+      verified: true
+    - standardName: "height"
+      dartType: "int"
+      required: false
+      description: "图片高度，仅在百度文生图使用"
+      verified: true
+    - standardName: "logInfo"
+      dartType: "String"
+      required: false
+      description: "日志信息"
+      verified: true
+    - standardName: "model"
+      dartType: "String"
+      required: false
+      description: "模型"
+      verified: true
+    - standardName: "template"
+      dartType: "String"
+      required: false
+      description: "template"
+      verified: true
+    - standardName: "topicId"
+      dartType: "int"
+      required: false
+      description: "topicId：客户端自定义页面跳转id"
+      verified: true
+    - standardName: "ttsPer"
+      dartType: "String"
+      required: false
+      description: "百度配音库码"
+      verified: true
+    - standardName: "width"
+      dartType: "int"
+      required: false
+      description: "图片宽度，目前仅在百度文生图使用"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

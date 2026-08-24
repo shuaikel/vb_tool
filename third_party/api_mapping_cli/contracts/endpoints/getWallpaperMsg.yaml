@@ -1,0 +1,123 @@
+schemaVersion: 2
+endpoint: "getWallpaperMsg"
+description: "POST /location/getWallpaperMsg；位置-获取壁纸信息；标签：定位app"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "friendId"
+    dartType: "int"
+    required: false
+    description: "朋友id-获取朋友数据才传"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "addedDate"
+      dartType: "String"
+      required: false
+      description: "客户端添加时间"
+      verified: true
+    - standardName: "avatarUrl"
+      dartType: "String"
+      required: false
+      description: "头像url"
+      verified: true
+    - standardName: "distance"
+      dartType: "int"
+      required: false
+      description: "距离-单位米"
+      verified: true
+    - standardName: "friendId"
+      dartType: "int"
+      required: false
+      description: "好友id"
+      verified: true
+    - standardName: "latitude"
+      dartType: "String"
+      required: false
+      description: "纬度"
+      verified: true
+    - standardName: "locationName"
+      dartType: "String"
+      required: false
+      description: "位置名"
+      verified: true
+    - standardName: "longitude"
+      dartType: "String"
+      required: false
+      description: "经度"
+      verified: true
+    - standardName: "nickName"
+      dartType: "String"
+      required: false
+      description: "昵称"
+      verified: true
+    - standardName: "url"
+      dartType: "String"
+      required: false
+      description: "壁纸url"
+      verified: true
+    - standardName: "userLocationName"
+      dartType: "String"
+      required: false
+      description: "位置名-用户输入"
+      verified: true

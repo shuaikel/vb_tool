@@ -1,0 +1,138 @@
+# API mapping change report
+
+## New parameter mappings
+- `appId` → `p_p6whrsy6hfz6`
+- `userId` → `p_33nojezpdzdl`
+
+## New Sensors Analytics mappings
+- `事件属性:DownloadChannel` → `s_bkcpprgqppow`
+- `事件属性:Fail_reason` → `s_wlppub7j4vom`
+- `事件属性:activity` → `s_42ugdysfg7kd`
+- `事件属性:ad_channel` → `s_is6buagmvk22`
+- `事件属性:ad_id` → `s_rz7yoakmeop4`
+- `事件属性:ad_id_third` → `s_7nzetik4z6nb`
+- `事件属性:ad_index` → `s_g3mfzniiunbh`
+- `事件属性:ad_is_matched` → `s_epxcfch72om7`
+- `事件属性:ad_media` → `s_nn632dxdacsv`
+- `事件属性:ad_plan_id` → `s_hs4ywqdpe32i`
+- `事件属性:ad_platform` → `s_henqx2yhwdri`
+- `事件属性:ad_pos_plan` → `s_bbqcceia6iex`
+- `事件属性:ad_pos_plan_result` → `s_f4mtrkcu6hrn`
+- `事件属性:ad_pos_scene_name` → `s_zwn7dqvulziz`
+- `事件属性:ad_pos_type` → `s_palljb2tjhi6`
+- `事件属性:ad_price` → `s_jkekhm2ykpbu`
+- `事件属性:ad_price_currency` → `s_wk4ziopfbdrz`
+- `事件属性:ad_trace_id` → `s_j4pzxwmso6ee`
+- `事件属性:api_type` → `s_auykafpn3nvg`
+- `事件属性:app_crashed_reason` → `s_upyscwz73wk6`
+- `事件属性:app_id` → `s_f6ms3oszrohi`
+- `事件属性:attributiontype` → `s_65ms3bcw5z35`
+- `事件属性:charge_id` → `s_vlgoydbin5vv`
+- `事件属性:creative_id` → `s_yvaly4j2fzgv`
+- `事件属性:currency` → `s_lc53ku3lnrmd`
+- `事件属性:detail` → `s_rcsffat2bqbm`
+- `事件属性:element_title` → `s_hhzrw2nsafcg`
+- `事件属性:error_detail` → `s_2u5swqkunyal`
+- `事件属性:idfa` → `s_omerw6ucfs33`
+- `事件属性:is_first_day_utc0` → `s_nx6cnke3itb5`
+- `事件属性:is_repeated` → `s_eu67jpczy4jm`
+- `事件属性:is_subscription` → `s_mfltt6yjktc6`
+- `事件属性:is_succeed` → `s_5psequyequjz`
+- `事件属性:keyword_id` → `s_cl6mx6d6m2jv`
+- `事件属性:language` → `s_yfspqxjb3gfw`
+- `事件属性:macaddress` → `s_gpecmxoippbv`
+- `事件属性:material_category_id` → `s_iomoqzdcvxxc`
+- `事件属性:material_category_name` → `s_4fssjlk6v6ov`
+- `事件属性:material_name` → `s_wmriezduvg2y`
+- `事件属性:mobile_country` → `s_h7irbm6jza5i`
+- `事件属性:open_times` → `s_qt7lew2gcwot`
+- `事件属性:order_id` → `s_yufy4avyo7b6`
+- `事件属性:page_title` → `s_hu4gal6eb2uj`
+- `事件属性:positionid` → `s_elrh537k5gdl`
+- `事件属性:revenue_platform` → `s_n3rrjk4ejykh`
+- `事件属性:sdk_version` → `s_364loy3rxiez`
+- `事件属性:sub_pattern` → `s_fah6am2h5zx6`
+- `事件属性:sub_plan_id` → `s_uygyjerwpv6h`
+- `事件属性:sub_product_id` → `s_qczem2dbcaup`
+- `事件属性:sub_scene` → `s_hwv7olpotypa`
+- `事件属性:sub_strategy_name` → `s_l7v6yxbfgvea`
+- `事件属性:subscription_period` → `s_prszzpas7qig`
+- `事件属性:subscription_price` → `s_mswbkawdsui7`
+- `事件属性:subscription_type` → `s_rm4ifn6grbqd`
+- `事件属性:take_time` → `s_eecil7ez46d2`
+- `事件属性:times` → `s_blq73rqbqbxy`
+- `元事件:AFStart` → `s_wql53xqxme4z`
+- `元事件:AFStartResult` → `s_ibhme4dnbyug`
+- `元事件:AppCrashed` → `s_5kl75pkkcegh`
+- `元事件:Attribution` → `s_oprihxry2zec`
+- `元事件:AttributionRequest` → `s_xv65geqmzvyg`
+- `元事件:SubscriptionClick` → `s_5xvxnhb4w5le`
+- `元事件:SubscriptionFail` → `s_e3er7qfe36lt`
+- `元事件:SubscriptionOtherClick` → `s_gbib2ksqipmx`
+- `元事件:SubscriptionShow` → `s_n3zw6dotb2vd`
+- `元事件:SubscriptionSuccess` → `s_72yidmn2hvpq`
+- `元事件:adClick` → `s_mt5pjogxkii3`
+- `元事件:adExposure` → `s_6l4o6fsigc37`
+- `元事件:adRequest` → `s_j6dbldnl3ukz`
+- `元事件:adResponse` → `s_ccevt6dojgdh`
+- `元事件:apiDelay` → `s_dao2n7lzdj6e`
+- `元事件:apiRequest` → `s_jvqjgxwkauzo`
+- `元事件:elementClick` → `s_zf5kaofuofx7`
+- `元事件:materialClick` → `s_6leoazepyr6w`
+- `元事件:materialShow` → `s_bmjykfu5u6mo`
+- `元事件:pageExposure` → `s_it2auyfivd74`
+- `用户属性:ad_channel` → `s_w2ou5phl4xh5`
+- `用户属性:ad_is_matched` → `s_27wu7ifj5h3g`
+- `用户属性:ad_matched_time` → `s_ahfq2qwjtk22`
+- `用户属性:ad_matched_type` → `s_frzaj7u3gudi`
+- `用户属性:ad_media` → `s_mndu77xe6d6p`
+- `用户属性:ad_plan_id` → `s_i2x7l7sqkbqv`
+- `用户属性:app_id` → `s_bii4a6i5jcoj`
+- `用户属性:app_user_id` → `s_snnvwwjx2mdy`
+- `用户属性:app_version` → `s_7337mprvmc5q`
+- `用户属性:creative_id` → `s_fxhmkrrh5ap6`
+- `用户属性:firstchannel` → `s_4tcb2riah7tc`
+- `用户属性:idfa` → `s_2ifca5nv7h6z`
+- `用户属性:is_emulator` → `s_kukwle5oedwj`
+- `用户属性:is_vpn` → `s_j4rocji7r4op`
+- `用户属性:is_wifi_proxy` → `s_urwikxwcc6ms`
+- `用户属性:keyword_id` → `s_i5zmvqhivaii`
+- `用户属性:language` → `s_ktt23umzic6e`
+- `用户属性:last_enter` → `s_njs62jqhasac`
+- `用户属性:macaddress` → `s_uwebk6ojxhcy`
+- `用户属性:media_union_site` → `s_lmqoezo2jn5t`
+- `用户属性:mobile_country` → `s_3kmvdv2gmzjq`
+- `用户属性:new_user_cost` → `s_gqdgp4ks4gym`
+- `用户属性:sdk_version` → `s_3wglscajk2w5`
+- `用户属性:sim_country` → `s_c4q6bwymzia4`
+- `用户属性:source_material_tag` → `s_lqkavg2he4m7`
+- `用户属性:sub_plan_id` → `s_covv334dw3ae`
+- `用户属性:sub_strategy_name` → `s_t4sxj75wfn7b`
+- `用户属性:subscription_sku` → `s_z7rayakqnlah`
+- `用户属性:topone_activate_time` → `s_3yvgimuswxja`
+- `用户属性:topone_country` → `s_ow7xum5urskr`
+- `用户属性:transaction_status` → `s_rqscf2tkfz2p`
+- `用户属性:transaction_sub_status` → `s_a6bo45gxfdd7`
+- `用户属性:usertype` → `s_2oyim23ujjxk`
+
+## New backend tracking mappings
+- `2000000008` → `t_34vwgmpvsauu`
+- `2000000009` → `t_kv3kjnoa5eom`
+- `9000000135` → `t_arrqg2vm2nyl`
+- `9000000136` → `t_2jrwjfghrj5a`
+
+## Generated file paths
+- `lib/api_mapping/generated/backend_track_mapping.g.dart`
+- `lib/api_mapping/generated/sensor_mapping.g.dart`
+- `lib/generated/api_parameters.g.dart`
+- `tool/api_mapping/backend_track_mapping.lock.yaml`
+- `tool/api_mapping/change_report.md`
+- `tool/api_mapping/full_backend_track_mapping.xlsx`
+- `tool/api_mapping/full_parameter_mapping.csv`
+- `tool/api_mapping/full_sensor_mapping.xlsx`
+- `tool/api_mapping/generated_backend_track_docs.md`
+- `tool/api_mapping/generated_docs.md`
+- `tool/api_mapping/generated_output.lock.yaml`
+- `tool/api_mapping/generated_sensor_docs.md`
+- `tool/api_mapping/parameter_alias.lock.yaml`
+- `tool/api_mapping/sensor_mapping.lock.yaml`

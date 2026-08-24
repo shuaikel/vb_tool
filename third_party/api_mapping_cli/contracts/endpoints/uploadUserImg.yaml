@@ -1,0 +1,58 @@
+schemaVersion: 2
+endpoint: "uploadUserImg"
+description: "POST /file/uploadUserImg；上传用户图片-生成永久图片链接；标签：文件操作"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "fileB64"
+    dartType: "String"
+    required: false
+    description: "上传时必填：图片文件Base64编码字符串"
+    verified: true
+  - standardName: "toDelUrl"
+    dartType: "String"
+    required: false
+    description: "删除时必填：需要删除的永久图片链接"
+    verified: true
+  - standardName: "usage"
+    dartType: "String"
+    required: false
+    description: "用途，头像传 avatar"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "fileUrl"
+      dartType: "String"
+      required: false
+      description: "文件URL"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

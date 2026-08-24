@@ -1,0 +1,93 @@
+schemaVersion: 2
+endpoint: "getConfig_3"
+description: "POST /app/sleep/getConfig；获取配置；标签：app-睡眠"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "durationMin"
+      dartType: "int"
+      required: false
+      description: "目标睡眠分钟数"
+      verified: true
+    - standardName: "friendAwakeNotify"
+      dartType: "int"
+      required: false
+      description: "好友起床提醒 1:开启 0:关闭"
+      verified: true
+    - standardName: "friendSleepNotify"
+      dartType: "int"
+      required: false
+      description: "好友入睡提醒 1:开启 0:关闭"
+      verified: true
+    - standardName: "startTime"
+      dartType: "String"
+      required: false
+      description: "开始睡眠时间-格式:yyyy-MM-dd HH:mm:ss"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

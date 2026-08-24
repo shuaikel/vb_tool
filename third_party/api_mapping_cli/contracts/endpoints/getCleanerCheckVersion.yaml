@@ -1,0 +1,63 @@
+schemaVersion: 2
+endpoint: "getCleanerCheckVersion"
+description: "POST /api/getCleanerCheckVersion；获取清理大师审核配置；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "String"
+    required: false
+    description: "appVersion"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "应用id"
+      verified: true
+    - standardName: "checkAppVersion"
+      dartType: "String"
+      required: false
+      description: "审核版本号"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "应用状态 1:等待审核 2:审核中 3:审核成功 4:审核失败 5:撤销审核"
+      verified: true
+    - standardName: "updateTime"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

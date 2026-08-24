@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "gdtRewardVideoAdCallbackUsingGET"
+description: "GET /api/gdtRewardVideoAdCallback；广点通激励视频广告回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

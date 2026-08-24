@@ -1,0 +1,48 @@
+schemaVersion: 2
+endpoint: "getAdsConsumeHis"
+description: "POST /api/getAdsConsumeHis；获取广告数据；标签：对外接口聚合"
+verified: true
+parameters:
+  - standardName: "appid"
+    dartType: "String"
+    required: false
+    description: "appid"
+    verified: true
+  - standardName: "endDay"
+    dartType: "String"
+    required: false
+    description: "结束时间格式yyyy-MM-dd"
+    verified: true
+  - standardName: "sign"
+    dartType: "String"
+    required: false
+    description: "签名:userid+秒级时间戳+秘钥keyMD5加密"
+    verified: true
+  - standardName: "timestamp"
+    dartType: "String"
+    required: false
+    description: "timestamp秒级时间戳"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

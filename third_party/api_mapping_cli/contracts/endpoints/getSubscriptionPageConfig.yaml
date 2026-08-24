@@ -1,0 +1,368 @@
+schemaVersion: 2
+endpoint: "getSubscriptionPageConfig"
+description: "POST /api/getSubscriptionPageConfig；获取订阅页配置；标签：查询接口聚合"
+verified: true
+parameters:
+  - standardName: "adAccountId"
+    dartType: "String"
+    required: false
+    description: "广告主帐号ID"
+    verified: true
+  - standardName: "adCampaignId"
+    dartType: "String"
+    required: false
+    description: "广告渠道campaignId"
+    verified: true
+  - standardName: "adGroupId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adGroupId"
+    verified: true
+  - standardName: "adGroupName"
+    dartType: "String"
+    required: false
+    description: "广告组"
+    verified: true
+  - standardName: "adKeywordId"
+    dartType: "String"
+    required: false
+    description: "关键词ID"
+    verified: true
+  - standardName: "adPlanId"
+    dartType: "String"
+    required: false
+    description: "广告渠道adPlanId"
+    verified: true
+  - standardName: "afCountry"
+    dartType: "String"
+    required: false
+    description: "AF获取到的国家代码"
+    verified: true
+  - standardName: "afId"
+    dartType: "String"
+    required: false
+    description: "appsflyer ID"
+    verified: true
+  - standardName: "androidID"
+    dartType: "String"
+    required: false
+    description: "安卓id/IDFV"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "caid"
+    dartType: "String"
+    required: false
+    description: "caid"
+    verified: true
+  - standardName: "campaignId"
+    dartType: "String"
+    required: false
+    description: "和adCampaignId相同(兼容没有传adCampaignId的情况)"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "creativeId"
+    dartType: "String"
+    required: false
+    description: "广告渠道创意ID"
+    verified: true
+  - standardName: "fingerprintTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-旧"
+    verified: true
+  - standardName: "imei"
+    dartType: "String"
+    required: false
+    description: "安卓是imei值,iOS是idfa"
+    verified: true
+  - standardName: "installReferrer"
+    dartType: "String"
+    required: false
+    description: "Google Play Install Referrer"
+    verified: true
+  - standardName: "isSimulator"
+    dartType: "int"
+    required: false
+    description: "是否模拟器环境：0=不是，1=是"
+    verified: true
+  - standardName: "isVpn"
+    dartType: "int"
+    required: false
+    description: "是否开启vpn：0=不是，1=是"
+    verified: true
+  - standardName: "ksFpTime"
+    dartType: "String"
+    required: false
+    description: "快手指纹归因字段-新"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "materialId"
+    dartType: "String"
+    required: false
+    description: "素材ID"
+    verified: true
+  - standardName: "materialType"
+    dartType: "String"
+    required: false
+    description: "素材类型"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "系统类型：android,ios"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "trackInfo"
+    dartType: "Map<String, dynamic>"
+    required: false
+    description: "CAID归因参数"
+    verified: true
+  - standardName: "unionSite"
+    dartType: "String"
+    required: false
+    description: "广告渠道流量位"
+    verified: true
+  - standardName: "userAgent"
+    dartType: "String"
+    required: false
+    description: "userAgent"
+    verified: true
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "应用id"
+      verified: true
+    - standardName: "autoPopupPayFrameSecond"
+      dartType: "int"
+      required: false
+      description: "自动弹起付费框 -1未未配置"
+      verified: true
+    - standardName: "closeButtonStyle"
+      dartType: "int"
+      required: false
+      description: "关闭按钮样式 1=弱化 2=隐藏 3=显示"
+      verified: true
+    - standardName: "extra"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "额外json配置"
+      verified: true
+    - standardName: "i18nConfig"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "buttonText"
+      dartType: "String"
+      required: false
+      description: "订阅按钮文案"
+      verified: true
+    - standardName: "descUrlConfigList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "功能介绍url"
+      verified: true
+    - standardName: "desc"
+      dartType: "String"
+      required: false
+      description: "描述"
+      verified: true
+    - standardName: "url"
+      dartType: "String"
+      required: false
+      description: "url"
+      verified: true
+    - standardName: "urlType"
+      dartType: "int"
+      required: false
+      description: "url类型 1:图片 2:视频"
+      verified: true
+    - standardName: "firstGuideUrl"
+      dartType: "String"
+      required: false
+      description: "首次引导页url"
+      verified: true
+    - standardName: "firstGuideUrlType"
+      dartType: "int"
+      required: false
+      description: "首次引导页url类型 1:图片 2:视频"
+      verified: true
+    - standardName: "language"
+      dartType: "String"
+      required: false
+      description: "语言"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "配置id"
+      verified: true
+    - standardName: "isClickBlankShowPayFrame"
+      dartType: "int"
+      required: false
+      description: "点空白区域是否调起付费半框"
+      verified: true
+    - standardName: "isFirstEditPageSub"
+      dartType: "int"
+      required: false
+      description: "首次展示编辑页是否弹订阅页"
+      verified: true
+    - standardName: "isGuideLastSub"
+      dartType: "int"
+      required: false
+      description: "引导页最后触发订阅支付"
+      verified: true
+    - standardName: "isPopupRetain"
+      dartType: "int"
+      required: false
+      description: "是否触发挽留弹窗"
+      verified: true
+    - standardName: "isPriceSub"
+      dartType: "int"
+      required: false
+      description: "价格框是否触发订阅支付"
+      verified: true
+    - standardName: "isShowAgreement"
+      dartType: "int"
+      required: false
+      description: "是否展示订阅页的相关协议"
+      verified: true
+    - standardName: "isShowDesc"
+      dartType: "int"
+      required: false
+      description: "是否显示说明文案"
+      verified: true
+    - standardName: "isShowPrice"
+      dartType: "int"
+      required: false
+      description: "是否显示价格 1:是 0:否"
+      verified: true
+    - standardName: "isShowSub"
+      dartType: "int"
+      required: false
+      description: "是否展示订阅页"
+      verified: true
+    - standardName: "isStartSceneSub"
+      dartType: "int"
+      required: false
+      description: "启动应用场景是否弹出订阅页"
+      verified: true
+    - standardName: "planId"
+      dartType: "int"
+      required: false
+      description: "app_plan_config表id"
+      verified: true
+    - standardName: "productList"
+      dartType: "List<String>"
+      required: false
+      description: "套餐列表"
+      verified: true
+    - standardName: "productMsgList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "套餐信息列表"
+      verified: true
+    - standardName: "productId"
+      dartType: "String"
+      required: false
+      description: "套餐id"
+      verified: true
+    - standardName: "productType"
+      dartType: "int"
+      required: false
+      description: "套餐类型 内购类型 0:配置不存在 1:自动续订 2:非自动续订 3:消耗型内购 4:非消耗型内购"
+      verified: true
+    - standardName: "timeNum"
+      dartType: "int"
+      required: false
+      description: "产品时长"
+      verified: true
+    - standardName: "timeUnit"
+      dartType: "String"
+      required: false
+      description: "产品时长单位(week=周,month=月,quarter=季,year=年,unlimit=终身)"
+      verified: true
+    - standardName: "sceneId"
+      dartType: "int"
+      required: false
+      description: "场景id"
+      verified: true
+    - standardName: "strategyName"
+      dartType: "String"
+      required: false
+      description: "app_plan_strategy的name"
+      verified: true
+    - standardName: "style"
+      dartType: "String"
+      required: false
+      description: "订阅样式标识"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

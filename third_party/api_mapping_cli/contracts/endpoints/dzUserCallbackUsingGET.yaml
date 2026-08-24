@@ -1,0 +1,98 @@
+schemaVersion: 2
+endpoint: "dzUserCallbackUsingGET"
+description: "GET /api/dzUserCallback；点众用户回传；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "bookId"
+    dartType: "String"
+    required: false
+    description: "书籍id"
+    verified: true
+  - standardName: "bookName"
+    dartType: "String"
+    required: false
+    description: "书籍名称"
+    verified: true
+  - standardName: "brand"
+    dartType: "String"
+    required: false
+    description: "手机品牌 如：vivo"
+    verified: true
+  - standardName: "channelBindTime"
+    dartType: "String"
+    required: false
+    description: "用户渠道号绑定时间"
+    verified: true
+  - standardName: "channelCode"
+    dartType: "String"
+    required: false
+    description: "渠道号"
+    verified: true
+  - standardName: "channelName"
+    dartType: "String"
+    required: false
+    description: "渠道名称"
+    verified: true
+  - standardName: "channelctime"
+    dartType: "String"
+    required: false
+    description: "渠道创建时间"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "客户端地址，Ipv4地址"
+    verified: true
+  - standardName: "media"
+    dartType: "String"
+    required: false
+    description: "媒体类别"
+    verified: true
+  - standardName: "model"
+    dartType: "String"
+    required: false
+    description: "手机机型 如：V2121A"
+    verified: true
+  - standardName: "optNickname"
+    dartType: "String"
+    required: false
+    description: "创建渠道号的优化师昵称"
+    verified: true
+  - standardName: "optUsername"
+    dartType: "String"
+    required: false
+    description: "创建渠道号的优化师账号"
+    verified: true
+  - standardName: "regTime"
+    dartType: "String"
+    required: false
+    description: "时间戳  秒级 如：1662533564"
+    verified: true
+  - standardName: "userId"
+    dartType: "String"
+    required: false
+    description: "用户id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

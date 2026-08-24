@@ -1,0 +1,43 @@
+schemaVersion: 2
+endpoint: "pagSmileCallback"
+description: "POST /api/pagSmileCallback；pagSmile支付回调；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "customCode"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "msg"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "payoutId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "refundedAmount"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "refundedId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "status"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "timestamp"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "String"
+  parameters: []

@@ -73,6 +73,13 @@ const _features = <FeatureEntry>[
     accent: Color(0xFFF9AB00),
     builder: _buildVideoBlurOverlayPage,
   ),
+  FeatureEntry(
+    title: '接口映射生成',
+    subtitle: 'API/埋点映射工具',
+    icon: Icons.account_tree_rounded,
+    accent: Color(0xFF5E35B1),
+    builder: _buildApiMappingPage,
+  ),
 ];
 
 Widget _buildTtsPage(BuildContext context) => const TtsPage();
@@ -92,6 +99,8 @@ Widget _buildImageDeskewPage(BuildContext context) => const ImageDeskewPage();
 
 Widget _buildVideoBlurOverlayPage(BuildContext context) =>
     const VideoBlurOverlayPage();
+
+Widget _buildApiMappingPage(BuildContext context) => const ApiMappingPage();
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

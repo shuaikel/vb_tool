@@ -1,0 +1,13 @@
+schemaVersion: 2
+endpoint: "ksRewardVideoAdCallbackUsingGET"
+description: "GET /api/ksRewardVideoAdCallback/{adSlotId}；快手激励视频广告回调；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "adSlotId"
+    dartType: "String"
+    required: false
+    description: "adSlotId"
+    verified: true
+response:
+  dartType: "String"
+  parameters: []

@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "helloTimeOutUsingGET"
+description: "GET /helloTimeOut；欢迎入口；标签：init"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

@@ -1,0 +1,13 @@
+schemaVersion: 2
+endpoint: "bdChatStreamingResponTest"
+description: "POST /ai/bdChatStreamingResponTest；百度-AI-测试sprinmvc-效果可以；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "chatText"
+    dartType: "String"
+    required: false
+    description: "问题文本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters: []

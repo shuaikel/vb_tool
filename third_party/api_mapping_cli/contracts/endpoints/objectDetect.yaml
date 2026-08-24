@@ -1,0 +1,103 @@
+schemaVersion: 2
+endpoint: "objectDetect"
+description: "POST /ai/objectDetect；检测图片里的物体；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "imageUrl"
+    dartType: "String"
+    required: false
+    description: "图片URL"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "objectType"
+    dartType: "String"
+    required: false
+    description: "物体类型：round_pipe(圆管), square_pipe(方管), round_wood(圆木), brick(砖块)"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "objectList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "检测到的物体列表"
+      verified: true
+    - standardName: "x1"
+      dartType: "double"
+      required: false
+      description: "左上角x坐标"
+      verified: true
+    - standardName: "x2"
+      dartType: "double"
+      required: false
+      description: "右下角x坐标"
+      verified: true
+    - standardName: "y1"
+      dartType: "double"
+      required: false
+      description: "左上角y坐标"
+      verified: true
+    - standardName: "y2"
+      dartType: "double"
+      required: false
+      description: "右下角x坐标"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,198 @@
+schemaVersion: 2
+endpoint: "getNotifyTaskConfList"
+description: "POST /app/notifyTask/getConfList；用户推送任务配置下拉接口；标签：app通用"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "cirecleId"
+    dartType: "int"
+    required: false
+    description: "好友圈ID"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "friendInviteCode"
+    dartType: "String"
+    required: false
+    description: "好友邀请码"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "openId"
+    dartType: "String"
+    required: false
+    description: "openId，传苹果账户标识"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "userType"
+    dartType: "String"
+    required: false
+    description: "用户类型：APPLE"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "AppID"
+      verified: true
+    - standardName: "appUserId"
+      dartType: "String"
+      required: false
+      description: "App自己的用户ID"
+      verified: true
+    - standardName: "appVersion"
+      dartType: "int"
+      required: false
+      description: "app版本号"
+      verified: true
+    - standardName: "area"
+      dartType: "String"
+      required: false
+      description: "区"
+      verified: true
+    - standardName: "areaCode"
+      dartType: "String"
+      required: false
+      description: "区码"
+      verified: true
+    - standardName: "channel"
+      dartType: "String"
+      required: false
+      description: "渠道"
+      verified: true
+    - standardName: "city"
+      dartType: "String"
+      required: false
+      description: "城市"
+      verified: true
+    - standardName: "country"
+      dartType: "String"
+      required: false
+      description: "国家"
+      verified: true
+    - standardName: "createdByVip"
+      dartType: "int"
+      required: false
+      description: "免费推送次数，默认值0，表示,非订阅期创建"
+      verified: true
+    - standardName: "cycleType"
+      dartType: "String"
+      required: false
+      description: "每天循环(默认方式)：everyday，仅下一次：nextTime"
+      verified: true
+    - standardName: "freeSendLimit"
+      dartType: "int"
+      required: false
+      description: "免费推送次数，默认值-1表示不限制"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "配置ID，新增时不传，修改时必传"
+      verified: true
+    - standardName: "language"
+      dartType: "String"
+      required: false
+      description: "语言"
+      verified: true
+    - standardName: "phoneInfoList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "手机号码以及个性化配置列表，仅在sendType选择phone时必填"
+      verified: true
+    - standardName: "customizedAppellation"
+      dartType: "String"
+      required: false
+      description: "称谓"
+      verified: true
+    - standardName: "customizedSignature"
+      dartType: "String"
+      required: false
+      description: "署名"
+      verified: true
+    - standardName: "phoneNumber"
+      dartType: "String"
+      required: false
+      description: "手机号码"
+      verified: true
+    - standardName: "pushTime"
+      dartType: "String"
+      required: false
+      description: "指定推送时间，分钟级别，如11:10"
+      verified: true
+    - standardName: "sdkVersionCode"
+      dartType: "int"
+      required: false
+      description: "sdk版本号"
+      verified: true
+    - standardName: "sendType"
+      dartType: "String"
+      required: false
+      description: "发送方式，app:通知，phone:手机短信通知"
+      verified: true
+    - standardName: "systemVersion"
+      dartType: "String"
+      required: false
+      description: "系统版本"
+      verified: true
+    - standardName: "type"
+      dartType: "String"
+      required: false
+      description: "任务类型：明日天气：tomorrowWeather，今日天气：todayWeather，预警天气：alarmWeather"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

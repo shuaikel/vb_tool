@@ -1,0 +1,7 @@
+.dart_tool/
+.packages
+build/
+coverage/
+.api_mapping_stage_*/
+.api_mapping_backup_*/
+pubspec.lock

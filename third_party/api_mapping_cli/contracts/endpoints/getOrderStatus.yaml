@@ -1,0 +1,98 @@
+schemaVersion: 2
+endpoint: "getOrderStatus"
+description: "POST /pay/getOrderStatus；获取订单状态信息；标签：充值接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "orderNum"
+    dartType: "String"
+    required: false
+    description: "订单号"
+    verified: true
+  - standardName: "productId"
+    dartType: "String"
+    required: false
+    description: "产品id"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "failReason"
+      dartType: "String"
+      required: false
+      description: "订单失败原因"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "0为待支付,1为成功,2为失败，3为取消"
+      verified: true
+    - standardName: "vipEndTs"
+      dartType: "int"
+      required: false
+      description: "vip结束时间的时间戳"
+      verified: true
+    - standardName: "vipType"
+      dartType: "String"
+      required: false
+      description: "会员身份类型:no(非会员), month(月费会员),quarter(季费会员),year(年费会员)"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

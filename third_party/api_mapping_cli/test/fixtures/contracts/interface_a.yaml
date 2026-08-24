@@ -1,0 +1,15 @@
+schemaVersion: 1
+endpoint: "interfaceA"
+description: "Application account context endpoint"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: true
+    description: "Application identifier"
+    verified: true
+  - standardName: "userId"
+    dartType: "String"
+    required: false
+    description: "Current user identifier"
+    verified: true

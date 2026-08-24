@@ -1,0 +1,108 @@
+schemaVersion: 2
+endpoint: "addLocation"
+description: "POST /location/addLocation；位置-上报；标签：定位app"
+verified: true
+parameters:
+  - standardName: "addType"
+    dartType: "String"
+    required: false
+    description: "添加类型"
+    verified: true
+  - standardName: "addedDate"
+    dartType: "String"
+    required: false
+    description: "客户端添加时间"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "latitude"
+    dartType: "double"
+    required: false
+    description: "纬度"
+    verified: true
+  - standardName: "locationName"
+    dartType: "String"
+    required: false
+    description: "位置名"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "longitude"
+    dartType: "double"
+    required: false
+    description: "经度"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "timezone"
+    dartType: "String"
+    required: false
+    description: "时区"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "addResult"
+      dartType: "bool"
+      required: false
+      description: "添加结果"
+      verified: true
+    - standardName: "isTriggerEvent"
+      dartType: "bool"
+      required: false
+      description: "是否触发事件"
+      verified: true

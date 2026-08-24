@@ -8,12 +8,16 @@ import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:api_mapping_cli/api_mapping_cli.dart' as api_mapping;
 import 'package:archive/archive.dart' as archive;
 import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as path;
 import 'package:xml/xml.dart' as xml;
 
+part 'src/api_mapping_page.dart';
+part 'src/api_mapping_service.dart';
 part 'src/apple_sku_lookup_page.dart';
 part 'src/apple_sku_lookup_service.dart';
 part 'src/app_shell.dart';
@@ -41,5 +45,6 @@ part 'src/weekly_report_page.dart';
 part 'src/weekly_report_service.dart';
 
 void main() {
+  ErrorWidget.builder = (details) => _ReadableFlutterError(details: details);
   runApp(const XwToolApp());
 }

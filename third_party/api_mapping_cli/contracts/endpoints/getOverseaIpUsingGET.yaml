@@ -1,0 +1,53 @@
+schemaVersion: 2
+endpoint: "getOverseaIpUsingGET"
+description: "GET /global/getOverseaIp；获取海外ip信息；标签：海外接口"
+verified: true
+parameters:
+  - standardName: "userIp"
+    dartType: "String"
+    required: false
+    description: "用户IP"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "isAppleIp"
+      dartType: "int"
+      required: false
+      description: "是否苹果ip"
+      verified: true
+    - standardName: "isGoogleIp"
+      dartType: "int"
+      required: false
+      description: "是否谷歌ip"
+      verified: true
+    - standardName: "isRiskIp"
+      dartType: "int"
+      required: false
+      description: "是否违规ip"
+      verified: true
+    - standardName: "isSamsungIp"
+      dartType: "int"
+      required: false
+      description: "是否三星ip"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

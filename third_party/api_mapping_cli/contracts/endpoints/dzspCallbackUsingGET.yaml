@@ -1,0 +1,18 @@
+schemaVersion: 2
+endpoint: "dzspCallbackUsingGET"
+description: "GET /api/dzspCallback；点众短剧回传；标签：回调接口聚合"
+verified: true
+parameters:
+  - standardName: "taskId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "xurl"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "String"
+  parameters: []

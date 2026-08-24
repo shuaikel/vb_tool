@@ -1,0 +1,123 @@
+schemaVersion: 2
+endpoint: "getBabyPhoto"
+description: "POST /face/getBabyPhoto；获取宝宝写真；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "age"
+    dartType: "int"
+    required: false
+    description: "年龄 默认=6"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "fatherImgBase64"
+    dartType: "String"
+    required: false
+    description: "父亲图片base64 与motherImgBase64二选一"
+    verified: true
+  - standardName: "fatherWeight"
+    dartType: "double"
+    required: false
+    description: "与父亲相似度权重 默认=0.5"
+    verified: true
+  - standardName: "gender"
+    dartType: "int"
+    required: false
+    description: "性别 0=女 1=男 默认=0"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "motherImgBase64"
+    dartType: "String"
+    required: false
+    description: "母亲图片base64 与fatherImgBase64二选一"
+    verified: true
+  - standardName: "motherWeight"
+    dartType: "double"
+    required: false
+    description: "与母亲相似度权重 默认=0.5"
+    verified: true
+  - standardName: "resultImgHeight"
+    dartType: "int"
+    required: false
+    description: "生成图片高度 默认=1024"
+    verified: true
+  - standardName: "resultImgWidth"
+    dartType: "int"
+    required: false
+    description: "生成图片宽度 默认=1024"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "templateBase64"
+    dartType: "String"
+    required: false
+    description: "模版base64"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "imageUrl"
+      dartType: "String"
+      required: false
+      description: "图片网址"
+      verified: true
+    - standardName: "taskId"
+      dartType: "int"
+      required: false
+      description: "任务id"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

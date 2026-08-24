@@ -1,0 +1,158 @@
+schemaVersion: 2
+endpoint: "getTogetherLocation"
+description: "POST /user/getTogetherLocation；在一起-获取位置信息；标签：用户接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "togetherId"
+    dartType: "int"
+    required: false
+    description: "在一起关系id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "msgList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "悄悄话列表信息"
+      verified: true
+    - standardName: "addAccountId"
+      dartType: "int"
+      required: false
+      description: "添加悄悄话的账户id"
+      verified: true
+    - standardName: "addNickName"
+      dartType: "String"
+      required: false
+      description: "添加悄悄话的昵称"
+      verified: true
+    - standardName: "city"
+      dartType: "String"
+      required: false
+      description: "市"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "geoFenceId"
+      dartType: "String"
+      required: false
+      description: "地理围栏ID-悄悄话"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "id"
+      verified: true
+    - standardName: "img"
+      dartType: "String"
+      required: false
+      description: "当前位置图片"
+      verified: true
+    - standardName: "isNotify"
+      dartType: "int"
+      required: false
+      description: "悄悄话是否提醒 1=提醒 0=不提醒"
+      verified: true
+    - standardName: "latitude"
+      dartType: "String"
+      required: false
+      description: "纬度"
+      verified: true
+    - standardName: "longitude"
+      dartType: "String"
+      required: false
+      description: "经度"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "悄悄话内容"
+      verified: true
+    - standardName: "name"
+      dartType: "String"
+      required: false
+      description: "当前位置名字"
+      verified: true
+    - standardName: "updateTime"
+      dartType: "String"
+      required: false
+      description: "更新时间"
+      verified: true
+    - standardName: "togetherList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "红心列表信息"
+      verified: true
+    - standardName: "addType"
+      dartType: "int"
+      required: false
+      description: "新增方式 1:自动创建 2:手动创建"
+      verified: true
+    - standardName: "togetherMin"
+      dartType: "int"
+      required: false
+      description: "在一起时间"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

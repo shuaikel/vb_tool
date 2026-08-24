@@ -1,0 +1,43 @@
+schemaVersion: 2
+endpoint: "getIosOrderMsg"
+description: "POST /tools/getIosOrderMsg；获取ios订单信息-后台用；标签：tools"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "应用id"
+    verified: true
+  - standardName: "orderId"
+    dartType: "String"
+    required: false
+    description: "订单id"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "order"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "订单信息"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "解密后url"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

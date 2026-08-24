@@ -1,0 +1,153 @@
+schemaVersion: 2
+endpoint: "getAppGoldConfigDetail"
+description: "POST /api/getAppGoldConfigDetail；获取应用金币配置详情；标签：应用"
+verified: true
+parameters:
+  - standardName: "abTest"
+    dartType: "String"
+    required: false
+    description: "abTest"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标识"
+    verified: true
+  - standardName: "configId"
+    dartType: "int"
+    required: false
+    description: "配置id"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "addCountDayLimit"
+      dartType: "int"
+      required: false
+      description: "每日参与次数的最大值"
+      verified: true
+    - standardName: "baseConfigId"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "batchAddValue"
+      dartType: "int"
+      required: false
+      description: "批量添加值"
+      verified: true
+    - standardName: "cumulativeGoldLimit"
+      dartType: "int"
+      required: false
+      description: "累计金币可达最大值"
+      verified: true
+    - standardName: "cumulativeLimit"
+      dartType: "int"
+      required: false
+      description: "累计可达最大值"
+      verified: true
+    - standardName: "goldDayLimitValue"
+      dartType: "int"
+      required: false
+      description: "每天最大金币数"
+      verified: true
+    - standardName: "goldDayLimitValueRest"
+      dartType: "int"
+      required: false
+      description: "每天最大金币数剩余金币"
+      verified: true
+    - standardName: "goldGranularity"
+      dartType: "String"
+      required: false
+      description: "金币粒度"
+      verified: true
+    - standardName: "goldGranularityEndValue"
+      dartType: "double"
+      required: false
+      description: "金币区间粒度结束值"
+      verified: true
+    - standardName: "goldGranularityStartValue"
+      dartType: "double"
+      required: false
+      description: "金币区间粒度开始值"
+      verified: true
+    - standardName: "goldGranularityValue"
+      dartType: "double"
+      required: false
+      description: "金币固定粒度值"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "mobileNetworkTimeGranularityValue"
+      dartType: "double"
+      required: false
+      description: "移动网络的时间粒度值"
+      verified: true
+    - standardName: "timeGranularity"
+      dartType: "String"
+      required: false
+      description: "时间粒度"
+      verified: true
+    - standardName: "timeGranularityCount"
+      dartType: "int"
+      required: false
+      description: "时间粒度次数"
+      verified: true
+    - standardName: "timeGranularityRestCount"
+      dartType: "int"
+      required: false
+      description: "时间粒度剩余次数"
+      verified: true
+    - standardName: "timeGranularityValue"
+      dartType: "int"
+      required: false
+      description: "时间粒度值"
+      verified: true
+    - standardName: "type"
+      dartType: "int"
+      required: false
+      description: "配置类型 1:气泡金币 2:一件加速 3:链接wifi时 4:网络测试 5:强力加速 6:手机瘦身 7:领取现金红包任务 8:新手奖励 9:应用时长"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

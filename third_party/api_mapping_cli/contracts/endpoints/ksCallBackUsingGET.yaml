@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "ksCallBackUsingGET"
+description: "GET /api/ksCallback；快手授权回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

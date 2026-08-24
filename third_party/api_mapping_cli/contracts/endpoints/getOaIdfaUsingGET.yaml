@@ -1,0 +1,73 @@
+schemaVersion: 2
+endpoint: "getOaIdfaUsingGET"
+description: "GET /aso/oa/query；欧爱idfa设备查询；标签：aso数据查询接口"
+verified: true
+parameters:
+  - standardName: "appid"
+    dartType: "String"
+    required: false
+    description: "苹果应用 appid"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道标志号"
+    verified: true
+  - standardName: "device"
+    dartType: "String"
+    required: false
+    description: "手机型号"
+    verified: true
+  - standardName: "idfa"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "用户请求的 ip 地址"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "用户的 mac 地址"
+    verified: true
+  - standardName: "number"
+    dartType: "String"
+    required: false
+    description: "当前订单投放量"
+    verified: true
+  - standardName: "os"
+    dartType: "String"
+    required: false
+    description: "用户手机系统版本"
+    verified: true
+  - standardName: "udid"
+    dartType: "String"
+    required: false
+    description: "用户 udid"
+    verified: true
+  - standardName: "word"
+    dartType: "String"
+    required: false
+    description: "当前订单搜索词"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "code"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "installed"
+      dartType: "int"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "message"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true

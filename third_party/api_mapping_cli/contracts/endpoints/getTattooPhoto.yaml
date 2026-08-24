@@ -1,0 +1,138 @@
+schemaVersion: 2
+endpoint: "getTattooPhoto"
+description: "POST /face/getTattooPhoto；获取纹身写真；标签：相机app人脸接口"
+verified: true
+parameters:
+  - standardName: "age"
+    dartType: "int"
+    required: false
+    description: "年龄 默认=6"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "bodyPart"
+    dartType: "String"
+    required: false
+    description: "身体部位"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "controlImgBase64"
+    dartType: "String"
+    required: false
+    description: "control图base64-对贴图+局部重绘这类的风格，此参数必传"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "gender"
+    dartType: "int"
+    required: false
+    description: "性别 0=不限 1=女 2=男 默认=0"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "maskImgBase64"
+    dartType: "String"
+    required: false
+    description: "重绘掩码图base64"
+    verified: true
+  - standardName: "prompt"
+    dartType: "String"
+    required: false
+    description: "提示词"
+    verified: true
+  - standardName: "resultImgHeight"
+    dartType: "int"
+    required: false
+    description: "生成图片高度 默认=1024"
+    verified: true
+  - standardName: "resultImgWidth"
+    dartType: "int"
+    required: false
+    description: "生成图片宽度 默认=1024"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "style"
+    dartType: "String"
+    required: false
+    description: "风格"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "userImgBase64"
+    dartType: "String"
+    required: false
+    description: "用户图片base64"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "imageUrlList"
+      dartType: "List<String>"
+      required: false
+      description: "图片网址"
+      verified: true
+    - standardName: "requestJsonParam"
+      dartType: "String"
+      required: false
+      description: "请求的json参数"
+      verified: true
+    - standardName: "taskId"
+      dartType: "int"
+      required: false
+      description: "任务id"
+      verified: true
+    - standardName: "taskStatus"
+      dartType: "String"
+      required: false
+      description: "任务状态"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

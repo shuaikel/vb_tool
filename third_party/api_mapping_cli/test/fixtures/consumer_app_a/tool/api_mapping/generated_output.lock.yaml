@@ -1,0 +1,5 @@
+schemaVersion: 1
+outputs:
+  api: "lib/generated/api_parameters.g.dart"
+  sensor: "lib/api_mapping/generated/sensor_mapping.g.dart"
+  backendTrack: "lib/api_mapping/generated/backend_track_mapping.g.dart"

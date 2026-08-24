@@ -1,0 +1,148 @@
+schemaVersion: 2
+endpoint: "getFenceList"
+description: "POST /user/getFenceList；查找本人创建的围栏列表；标签：用户接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "openId"
+    dartType: "String"
+    required: false
+    description: "openId，传苹果账户标识"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "userType"
+    dartType: "String"
+    required: false
+    description: "用户类型：APPLE"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "address"
+      dartType: "String"
+      required: false
+      description: "围栏所在地名"
+      verified: true
+    - standardName: "arrivalNotify"
+      dartType: "int"
+      required: false
+      description: "到达通知"
+      verified: true
+    - standardName: "createTime"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "fenceIconType"
+      dartType: "String"
+      required: false
+      description: "围栏图标类型标记"
+      verified: true
+    - standardName: "fenceName"
+      dartType: "String"
+      required: false
+      description: "围栏名称"
+      verified: true
+    - standardName: "friendCount"
+      dartType: "int"
+      required: false
+      description: "绑定好友数量"
+      verified: true
+    - standardName: "id"
+      dartType: "int"
+      required: false
+      description: "围栏ID"
+      verified: true
+    - standardName: "latitude"
+      dartType: "String"
+      required: false
+      description: "围栏中心点纬度"
+      verified: true
+    - standardName: "leaveNotify"
+      dartType: "int"
+      required: false
+      description: "离开通知"
+      verified: true
+    - standardName: "longitude"
+      dartType: "String"
+      required: false
+      description: "围栏中心点经度"
+      verified: true
+    - standardName: "members"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "绑定好友列表"
+      verified: true
+    - standardName: "friendInviteCode"
+      dartType: "String"
+      required: false
+      description: "好友邀请码"
+      verified: true
+    - standardName: "friendUserName"
+      dartType: "String"
+      required: false
+      description: "好友用户名"
+      verified: true
+    - standardName: "radiusRange"
+      dartType: "int"
+      required: false
+      description: "围栏半径，默认500米"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

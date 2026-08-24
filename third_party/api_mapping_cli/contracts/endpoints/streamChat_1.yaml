@@ -1,0 +1,73 @@
+schemaVersion: 2
+endpoint: "streamChat_1"
+description: "POST /hw/streamChat；AI-流式聊天-融合版接口,需要传 msgType、model，此接口接收AI信息后不需要调 /ai/saveAiMsgInfo接口 回传AI消息给服务器。；标签：自定义接口-手动添加"
+verified: true
+parameters:
+  - standardName: "hwAppXId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwAppXUserId"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwAppXVersion"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwChatXText"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwCountry"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwIsNeedXContextFlag"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwLanguage"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwLoginXToken"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwModel"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwMsgXType"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwRole"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwSdkXVersionCode"
+    dartType: "int"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+  - standardName: "hwSystemXVersion"
+    dartType: "String"
+    required: false
+    description: "Swagger请求参数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters: []

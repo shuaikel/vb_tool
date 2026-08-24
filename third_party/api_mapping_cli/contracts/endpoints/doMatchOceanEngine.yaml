@@ -1,0 +1,53 @@
+schemaVersion: 2
+endpoint: "doMatchOceanEngine"
+description: "POST /api/doMatchOceanEngine；ios点击回传各平台激活用户 返回1=头条，2=快手，3=广点通；标签：头条巨量引擎平台监测链接"
+verified: true
+parameters:
+  - standardName: "idfa"
+    dartType: "String"
+    required: false
+    description: "IOS 6+的设备 id 字段，32位;如果用户关闭里读取 idfa 的权限，会导致 idfa 全部是 0"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "媒体投放系统获取的用户终端的公共IP地址"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "移动设备 mac 地址,转换成大写字母,去掉“:”，并且取 md5 摘要后的结果;会存在部分无法获取mac的情况，重复的mac地址（mac=e3f5536a141811db40efd6400f1d0a4e）代表着没有获取到设备的mac值"
+    verified: true
+  - standardName: "mac1"
+    dartType: "String"
+    required: false
+    description: "移动设备 mac 地址,转换成大写字母,并且取 md5 摘要后的结果，32位"
+    verified: true
+  - standardName: "ua"
+    dartType: "String"
+    required: false
+    description: "用户代理(User Agent)"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

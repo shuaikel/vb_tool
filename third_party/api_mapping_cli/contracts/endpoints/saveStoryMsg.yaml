@@ -1,0 +1,128 @@
+schemaVersion: 2
+endpoint: "saveStoryMsg"
+description: "POST /ai/saveStoryMsg；AI-上报保存故事消息；标签：AI接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "chatText"
+    dartType: "String"
+    required: false
+    description: "接收到组装好的AI回答"
+    verified: true
+  - standardName: "completionTokens"
+    dartType: "int"
+    required: false
+    description: "回答token数"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "genFileName"
+    dartType: "String"
+    required: false
+    description: "生成文件简称,仅适用于文生视频时使用、以及保存我的故事时使用"
+    verified: true
+  - standardName: "isAi"
+    dartType: "bool"
+    required: false
+    description: "传递AI回答时传：true"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "loginToken"
+    dartType: "String"
+    required: false
+    description: "登录接口返回的loginToken"
+    verified: true
+  - standardName: "model"
+    dartType: "String"
+    required: false
+    description: "model"
+    verified: true
+  - standardName: "promptTokens"
+    dartType: "int"
+    required: false
+    description: "提问token数"
+    verified: true
+  - standardName: "questionText"
+    dartType: "String"
+    required: false
+    description: "被回答的问题"
+    verified: true
+  - standardName: "role"
+    dartType: "String"
+    required: false
+    description: "固定传值：user"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "template"
+    dartType: "String"
+    required: false
+    description: "template"
+    verified: true
+  - standardName: "topicId"
+    dartType: "int"
+    required: false
+    description: "topicId"
+    verified: true
+  - standardName: "totalokens"
+    dartType: "int"
+    required: false
+    description: "总token数"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "bool"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

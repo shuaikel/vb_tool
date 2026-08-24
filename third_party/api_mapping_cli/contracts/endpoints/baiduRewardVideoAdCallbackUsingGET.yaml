@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "baiduRewardVideoAdCallbackUsingGET"
+description: "GET /api/baiduRewardVideoAdCallback；百度激励视频广告回调；标签：回调接口聚合"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []

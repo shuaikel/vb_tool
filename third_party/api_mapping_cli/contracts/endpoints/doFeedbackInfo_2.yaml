@@ -1,0 +1,133 @@
+schemaVersion: 2
+endpoint: "doFeedbackInfo_2"
+description: "POST /wechat/doFeedbackInfo；用户反馈信息；标签：微信小游戏"
+verified: true
+parameters:
+  - standardName: "answerStr"
+    dartType: "String"
+    required: false
+    description: "回复内容-自动回复内容"
+    verified: true
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appUserName"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "String"
+    required: false
+    description: "客户端版本"
+    verified: true
+  - standardName: "clientVersion"
+    dartType: "String"
+    required: false
+    description: "客户端版本(废弃)"
+    verified: true
+  - standardName: "contactMsg"
+    dartType: "String"
+    required: false
+    description: "联系方式2"
+    verified: true
+  - standardName: "deviceBrand"
+    dartType: "String"
+    required: false
+    description: "手机品牌"
+    verified: true
+  - standardName: "deviceModel"
+    dartType: "String"
+    required: false
+    description: "手机机型"
+    verified: true
+  - standardName: "feedBackType"
+    dartType: "String"
+    required: false
+    description: "反馈类型：1=产品建议，2=反馈内容"
+    verified: true
+  - standardName: "imgUrl"
+    dartType: "String"
+    required: false
+    description: "图片地址"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "用户app使用的语言版本"
+    verified: true
+  - standardName: "needReply"
+    dartType: "int"
+    required: false
+    description: "是否需要自动回复-安卓网赚"
+    verified: true
+  - standardName: "phoneMsg"
+    dartType: "String"
+    required: false
+    description: "联系方式"
+    verified: true
+  - standardName: "questionStr"
+    dartType: "String"
+    required: false
+    description: "反馈内容"
+    verified: true
+  - standardName: "sdkVersion"
+    dartType: "String"
+    required: false
+    description: "sdk版本(废弃)"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "sdkVersionName"
+    dartType: "String"
+    required: false
+    description: "sdk版本"
+    verified: true
+  - standardName: "subTypeName"
+    dartType: "String"
+    required: false
+    description: "回复内容-自动回复内容"
+    verified: true
+  - standardName: "sysUserId"
+    dartType: "String"
+    required: false
+    description: "系统用户ID"
+    verified: true
+  - standardName: "weChatMsg"
+    dartType: "String"
+    required: false
+    description: "微信"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

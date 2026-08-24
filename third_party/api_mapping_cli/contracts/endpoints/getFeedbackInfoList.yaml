@@ -1,0 +1,138 @@
+schemaVersion: 2
+endpoint: "getFeedbackInfoList"
+description: "POST /api/getFeedbackInfoList；用户反馈信息列表；标签：用户反馈"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "feedBackType"
+    dartType: "int"
+    required: false
+    description: "反馈类型：1=产品建议；2=反馈内容"
+    verified: true
+  - standardName: "onlyIsAnswer"
+    dartType: "int"
+    required: false
+    description: "是否仅返回已回复的反馈 默认=1"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "answerStr"
+      dartType: "String"
+      required: false
+      description: "回复内容"
+      verified: true
+    - standardName: "appId"
+      dartType: "String"
+      required: false
+      description: "AppID"
+      verified: true
+    - standardName: "appUserId"
+      dartType: "String"
+      required: false
+      description: "App自己的用户ID"
+      verified: true
+    - standardName: "createdDate"
+      dartType: "String"
+      required: false
+      description: "创建时间"
+      verified: true
+    - standardName: "date"
+      dartType: "String"
+      required: false
+      description: "日期"
+      verified: true
+    - standardName: "deviceBrand"
+      dartType: "String"
+      required: false
+      description: "手机品牌"
+      verified: true
+    - standardName: "deviceModel"
+      dartType: "String"
+      required: false
+      description: "设备机型"
+      verified: true
+    - standardName: "feedBackType"
+      dartType: "int"
+      required: false
+      description: "反馈类型：1=产品建议，2=反馈内容"
+      verified: true
+    - standardName: "handleType"
+      dartType: "int"
+      required: false
+      description: "反馈处理状态 -1:默认值-无含义 0:未解决 1:已解决"
+      verified: true
+    - standardName: "id"
+      dartType: "String"
+      required: false
+      description: "反馈id"
+      verified: true
+    - standardName: "imgUrl"
+      dartType: "String"
+      required: false
+      description: "图片地址"
+      verified: true
+    - standardName: "isAnswer"
+      dartType: "int"
+      required: false
+      description: "是否已回复：0=否，1=是"
+      verified: true
+    - standardName: "isRead"
+      dartType: "int"
+      required: false
+      description: "是否已读 0:否 1:是"
+      verified: true
+    - standardName: "isRichTextAnswer"
+      dartType: "int"
+      required: false
+      description: "是否富文本回复"
+      verified: true
+    - standardName: "phoneMsg"
+      dartType: "String"
+      required: false
+      description: "联系方式"
+      verified: true
+    - standardName: "processingStatusType"
+      dartType: "int"
+      required: false
+      description: "处理状态编号 0=待处理、1=处理中、2=待确认、3=已解决、4=关闭"
+      verified: true
+    - standardName: "questionStr"
+      dartType: "String"
+      required: false
+      description: "反馈内容"
+      verified: true
+    - standardName: "subTypeName"
+      dartType: "String"
+      required: false
+      description: "子类型名字"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

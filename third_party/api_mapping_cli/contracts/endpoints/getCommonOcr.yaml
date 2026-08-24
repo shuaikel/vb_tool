@@ -1,0 +1,143 @@
+schemaVersion: 2
+endpoint: "getCommonOcr"
+description: "POST /app/getCommonOcr；获取Ocr翻译-通用；标签：翻译app"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "fromLang"
+    dartType: "String"
+    required: false
+    description: "源语言"
+    verified: true
+  - standardName: "imgUrl"
+    dartType: "String"
+    required: false
+    description: "图片url"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sceneType"
+    dartType: "String"
+    required: false
+    description: "场景"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+  - standardName: "toLang"
+    dartType: "String"
+    required: false
+    description: "目标语言"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "lineList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "翻译列表"
+      verified: true
+    - standardName: "height"
+      dartType: "int"
+      required: false
+      description: "区域的的高"
+      verified: true
+    - standardName: "originLine"
+      dartType: "String"
+      required: false
+      description: "识别出来的文字"
+      verified: true
+    - standardName: "transLine"
+      dartType: "String"
+      required: false
+      description: "翻译后的问题"
+      verified: true
+    - standardName: "width"
+      dartType: "int"
+      required: false
+      description: "区域的的宽"
+      verified: true
+    - standardName: "x"
+      dartType: "int"
+      required: false
+      description: "左上角的x值"
+      verified: true
+    - standardName: "y"
+      dartType: "int"
+      required: false
+      description: "左上角的y值"
+      verified: true
+    - standardName: "orientation"
+      dartType: "String"
+      required: false
+      description: "图片所对应的方向"
+      verified: true
+    - standardName: "originUrl"
+      dartType: "String"
+      required: false
+      description: "原链接"
+      verified: true
+    - standardName: "renderImgBase64"
+      dartType: "String"
+      required: false
+      description: "渲染图片base64"
+      verified: true
+    - standardName: "textAngle"
+      dartType: "double"
+      required: false
+      description: "拍照仰角"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

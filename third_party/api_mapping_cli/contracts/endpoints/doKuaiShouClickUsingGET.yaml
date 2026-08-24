@@ -1,0 +1,123 @@
+schemaVersion: 2
+endpoint: "doKuaiShouClickUsingGET"
+description: "GET /api/doKuaiShouClick；快手点击检测；标签：头条巨量引擎平台监测链接"
+verified: true
+parameters:
+  - standardName: "advertisingPromotion"
+    dartType: "String"
+    required: false
+    description: "advertisingPromotion"
+    verified: true
+  - standardName: "aid"
+    dartType: "String"
+    required: false
+    description: "aid"
+    verified: true
+  - standardName: "android2"
+    dartType: "String"
+    required: false
+    description: "android2"
+    verified: true
+  - standardName: "android3"
+    dartType: "String"
+    required: false
+    description: "android3"
+    verified: true
+  - standardName: "cb"
+    dartType: "String"
+    required: false
+    description: "cb"
+    verified: true
+  - standardName: "cid"
+    dartType: "String"
+    required: false
+    description: "cid"
+    verified: true
+  - standardName: "csite"
+    dartType: "String"
+    required: false
+    description: "csite"
+    verified: true
+  - standardName: "did"
+    dartType: "String"
+    required: false
+    description: "did"
+    verified: true
+  - standardName: "dname"
+    dartType: "String"
+    required: false
+    description: "dname"
+    verified: true
+  - standardName: "idfa2"
+    dartType: "String"
+    required: false
+    description: "idfa2"
+    verified: true
+  - standardName: "idfa3"
+    dartType: "String"
+    required: false
+    description: "idfa3"
+    verified: true
+  - standardName: "imei2"
+    dartType: "String"
+    required: false
+    description: "imei2"
+    verified: true
+  - standardName: "imei3"
+    dartType: "String"
+    required: false
+    description: "imei3"
+    verified: true
+  - standardName: "ip"
+    dartType: "String"
+    required: false
+    description: "ip"
+    verified: true
+  - standardName: "mac"
+    dartType: "String"
+    required: false
+    description: "mac"
+    verified: true
+  - standardName: "mac2"
+    dartType: "String"
+    required: false
+    description: "mac2"
+    verified: true
+  - standardName: "mac3"
+    dartType: "String"
+    required: false
+    description: "mac3"
+    verified: true
+  - standardName: "oaid"
+    dartType: "String"
+    required: false
+    description: "oaid"
+    verified: true
+  - standardName: "ts"
+    dartType: "String"
+    required: false
+    description: "ts"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,173 @@
+schemaVersion: 2
+endpoint: "dramaInfo"
+description: "POST /drama/dramaInfo；短剧信息；标签：短剧接口"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "dramaId"
+    dartType: "int"
+    required: false
+    description: "短剧ID"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "maxChapterOrder"
+    dartType: "int"
+    required: false
+    description: "客户端获取到的最大的章节序号，分页用"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "drama"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "短剧信息"
+      verified: true
+    - standardName: "category"
+      dartType: "String"
+      required: false
+      description: "分类"
+      verified: true
+    - standardName: "chapterNum"
+      dartType: "int"
+      required: false
+      description: "短剧集数"
+      verified: true
+    - standardName: "coverUrl"
+      dartType: "String"
+      required: false
+      description: "短剧封面URL"
+      verified: true
+    - standardName: "dramaId"
+      dartType: "int"
+      required: false
+      description: "短剧ID"
+      verified: true
+    - standardName: "dramaName"
+      dartType: "String"
+      required: false
+      description: "短剧名称"
+      verified: true
+    - standardName: "dramaUrl"
+      dartType: "String"
+      required: false
+      description: "第一节的播放地址"
+      verified: true
+    - standardName: "finishedChapterNum"
+      dartType: "int"
+      required: false
+      description: "已完成的集数"
+      verified: true
+    - standardName: "introduce"
+      dartType: "String"
+      required: false
+      description: "简介"
+      verified: true
+    - standardName: "isCompleted"
+      dartType: "bool"
+      required: false
+      description: "更新状态(0->连载,1->完结)"
+      verified: true
+    - standardName: "isRecommended"
+      dartType: "bool"
+      required: false
+      description: "是否推荐"
+      verified: true
+    - standardName: "recordNumber"
+      dartType: "String"
+      required: false
+      description: "备案号"
+      verified: true
+    - standardName: "sortKey"
+      dartType: "int"
+      required: false
+      description: "排序key"
+      verified: true
+    - standardName: "dramaChapterList"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "短剧章节列表"
+      verified: true
+    - standardName: "chapterName"
+      dartType: "String"
+      required: false
+      description: "章节名称"
+      verified: true
+    - standardName: "chapterOrder"
+      dartType: "int"
+      required: false
+      description: "章节排序"
+      verified: true
+    - standardName: "fdDramaUrl"
+      dartType: "String"
+      required: false
+      description: "流程视频URL"
+      verified: true
+    - standardName: "ldDramaUrl"
+      dartType: "String"
+      required: false
+      description: "标清视频URL"
+      verified: true
+    - standardName: "seconds"
+      dartType: "int"
+      required: false
+      description: "时长(秒)"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

@@ -1,0 +1,73 @@
+schemaVersion: 2
+endpoint: "getIpAreaList"
+description: "POST /tools/getIpAreaList；获取ip区域数据-仅测试用；标签：tools"
+verified: true
+parameters:
+  - standardName: "ipList"
+    dartType: "List<String>"
+    required: false
+    description: "ip"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "dataType"
+      dartType: "List<Map<String, dynamic>>"
+      required: false
+      description: "响应数据类型"
+      verified: true
+    - standardName: "addTime"
+      dartType: "int"
+      required: false
+      description: "添加时间"
+      verified: true
+    - standardName: "area"
+      dartType: "String"
+      required: false
+      description: "地区"
+      verified: true
+    - standardName: "city"
+      dartType: "String"
+      required: false
+      description: "城市"
+      verified: true
+    - standardName: "country"
+      dartType: "String"
+      required: false
+      description: "国家"
+      verified: true
+    - standardName: "countryCode"
+      dartType: "String"
+      required: false
+      description: "国家代码"
+      verified: true
+    - standardName: "ip"
+      dartType: "String"
+      required: false
+      description: "Swagger响应参数"
+      verified: true
+    - standardName: "province"
+      dartType: "String"
+      required: false
+      description: "省份,自治区或直辖市"
+      verified: true
+    - standardName: "type"
+      dartType: "String"
+      required: false
+      description: "类型"
+      verified: true
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的加密数据"
+      verified: true

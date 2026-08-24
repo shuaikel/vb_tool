@@ -1,0 +1,103 @@
+schemaVersion: 2
+endpoint: "deleteByOrgFileUrl"
+description: "POST /usrshare/deleteByOrgFileUrl；根据源文件链接删除分享记录；标签：分享链接功能"
+verified: true
+parameters:
+  - standardName: "appId"
+    dartType: "String"
+    required: false
+    description: "AppID"
+    verified: true
+  - standardName: "appUserId"
+    dartType: "String"
+    required: false
+    description: "App自己的用户ID"
+    verified: true
+  - standardName: "appVersion"
+    dartType: "int"
+    required: false
+    description: "app版本号"
+    verified: true
+  - standardName: "channel"
+    dartType: "String"
+    required: false
+    description: "渠道"
+    verified: true
+  - standardName: "country"
+    dartType: "String"
+    required: false
+    description: "国家"
+    verified: true
+  - standardName: "documentId"
+    dartType: "String"
+    required: false
+    description: "文档ID"
+    verified: true
+  - standardName: "language"
+    dartType: "String"
+    required: false
+    description: "语言"
+    verified: true
+  - standardName: "sdkVersionCode"
+    dartType: "int"
+    required: false
+    description: "sdk版本号"
+    verified: true
+  - standardName: "systemVersion"
+    dartType: "String"
+    required: false
+    description: "系统版本"
+    verified: true
+response:
+  dartType: "Map<String, dynamic>"
+  parameters:
+    - standardName: "status"
+      dartType: "int"
+      required: false
+      description: "响应业务状态"
+      verified: true
+    - standardName: "msg"
+      dartType: "String"
+      required: false
+      description: "响应消息"
+      verified: true
+    - standardName: "data"
+      dartType: "Map<String, dynamic>"
+      required: false
+      description: "响应中的数据"
+      verified: true
+    - standardName: "documentId"
+      dartType: "String"
+      required: false
+      description: "文档ID"
+      verified: true
+    - standardName: "expireAtGmt8"
+      dartType: "String"
+      required: false
+      description: "过期时间"
+      verified: true
+    - standardName: "fileStatus"
+      dartType: "String"
+      required: false
+      description: "文件状态"
+      verified: true
+    - standardName: "manifestJson"
+      dartType: "String"
+      required: false
+      description: "manifestJson"
+      verified: true
+    - standardName: "newFielUrl"
+      dartType: "String"
+      required: false
+      description: "转存后文件链接"
+      verified: true
+    - standardName: "shareCode"
+      dartType: "String"
+      required: false
+      description: "分享码"
+      verified: true
+    - standardName: "shareLink"
+      dartType: "String"
+      required: false
+      description: "分享链接"
+      verified: true

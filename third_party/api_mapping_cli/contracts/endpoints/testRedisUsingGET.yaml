@@ -1,0 +1,8 @@
+schemaVersion: 2
+endpoint: "testRedisUsingGET"
+description: "GET /testRedis；redis监控；标签：init"
+verified: true
+parameters: []
+response:
+  dartType: "String"
+  parameters: []
