@@ -14,6 +14,7 @@ final class MappingPlanner {
     required MappingLock lock,
   }) {
     _validateLock(config, lock);
+    final legacySeedMode = _usesLegacySeedMode(config, lock);
     final warnings = _validateHistoricalWireNames(config, lock);
     final plannedEntries = <String, MappingEntry>{...lock.parameters};
     final reserved = <String>{
@@ -51,12 +52,18 @@ final class MappingPlanner {
         currentStandardNames.add(parameter.standardName);
         var entry = plannedEntries[parameter.standardName];
         if (entry == null) {
-          final wireName = const AliasGenerator().generate(
-            seed: config.namingSeed,
-            appKey: config.appKey,
-            standardName: parameter.standardName,
-            reserved: reserved,
-          );
+          final wireName = legacySeedMode && _usesLegacyAliasFormat(lock)
+              ? const AliasGenerator().generateLegacy(
+                  seed: config.namingSeed,
+                  standardName: parameter.standardName,
+                  reserved: reserved,
+                )
+              : const AliasGenerator().generate(
+                  seed: config.namingSeed,
+                  appKey: legacySeedMode ? '' : config.appKey,
+                  standardName: parameter.standardName,
+                  reserved: reserved,
+                );
           entry = MappingEntry(
             wireName: wireName,
             introducedIn: config.appVersion,
@@ -144,7 +151,7 @@ final class MappingPlanner {
         app: lock.app,
         seedFingerprint: const AliasGenerator().seedFingerprint(
           config.namingSeed,
-          appKey: config.appKey,
+          appKey: legacySeedMode ? '' : config.appKey,
         ),
         parameters: plannedEntries,
       ),
@@ -259,6 +266,20 @@ final class MappingPlanner {
         },
       );
     }
+  }
+
+  bool _usesLegacySeedMode(AppConfig config, MappingLock lock) {
+    if (config.appKey.trim().isEmpty) {
+      return true;
+    }
+    return lock.seedFingerprint ==
+        const AliasGenerator().seedFingerprint(config.namingSeed);
+  }
+
+  bool _usesLegacyAliasFormat(MappingLock lock) {
+    return lock.parameters.values.any(
+      (entry) => RegExp(r'^p_[a-z2-7]{12,64}$').hasMatch(entry.wireName),
+    );
   }
 
   List<String> _validateHistoricalWireNames(

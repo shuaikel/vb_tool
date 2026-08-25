@@ -86,6 +86,48 @@ class ApiMappingOperationResult {
   final String reportText;
 }
 
+class ApiMappingContractImportResult {
+  const ApiMappingContractImportResult({
+    required this.contractCount,
+    required this.sourceLabel,
+    this.revision,
+  });
+
+  final int contractCount;
+  final String sourceLabel;
+  final String? revision;
+}
+
+class ApiMappingLegacyMappingConflict {
+  const ApiMappingLegacyMappingConflict({
+    required this.standardName,
+    required this.lockWireName,
+    required this.legacyWireName,
+    required this.sourcePath,
+  });
+
+  final String standardName;
+  final String? lockWireName;
+  final String legacyWireName;
+  final String sourcePath;
+}
+
+class ApiMappingLegacyMappingProtectionResult {
+  const ApiMappingLegacyMappingProtectionResult({
+    required this.importedStandardNames,
+    required this.conflicts,
+    this.backupDirectory,
+  });
+
+  final List<String> importedStandardNames;
+  final List<ApiMappingLegacyMappingConflict> conflicts;
+  final String? backupDirectory;
+
+  bool get hasConflicts => conflicts.isNotEmpty;
+}
+
+enum ApiMappingLegacyConflictResolution { keepCurrent, useLegacyCsv }
+
 class ApiMappingFormInput {
   const ApiMappingFormInput({
     required this.projectRoot,
@@ -164,23 +206,34 @@ class ApiMappingFormInput {
 }
 
 class ApiMappingService {
+  ApiMappingService({Directory? localContractDirectory})
+    : _localContractDirectoryOverride = localContractDirectory;
+
   static const _assetRoot = 'third_party/api_mapping_cli';
   static const _contractsAssetRoot = '$_assetRoot/contracts/endpoints';
+  static const mappingRepositoryUrl =
+      'https://git.toponegames.cn/likangzhi/flutter_api_mapping_tool.git';
+  static const mappingRepositoryBranch = 'develop';
+
+  final Directory? _localContractDirectoryOverride;
 
   Future<List<ApiMappingContractOption>> listBundledContracts() async {
-    final sourceDirectory = await _sourceContractDirectoryOrNull();
+    final sourceDirectory = await _activeContractDirectoryOrNull();
     final loader = api_mapping.EndpointContractLoader();
     final options = <ApiMappingContractOption>[];
     if (sourceDirectory != null) {
       final files =
           sourceDirectory
-              .listSync()
+              .listSync(recursive: true)
               .whereType<File>()
-              .where((file) => path.extension(file.path) == '.yaml')
+              .where(_isContractFile)
               .toList()
             ..sort(
-              (left, right) =>
-                  path.basename(left.path).compareTo(path.basename(right.path)),
+              (left, right) => path
+                  .relative(left.path, from: sourceDirectory.path)
+                  .compareTo(
+                    path.relative(right.path, from: sourceDirectory.path),
+                  ),
             );
       for (final file in files) {
         try {
@@ -190,7 +243,7 @@ class ApiMappingService {
           );
           options.add(
             ApiMappingContractOption(
-              fileName: path.basename(file.path),
+              fileName: path.relative(file.path, from: sourceDirectory.path),
               endpoint: contract.endpoint,
               description: contract.description,
             ),
@@ -198,7 +251,7 @@ class ApiMappingService {
         } on Object {
           options.add(
             ApiMappingContractOption(
-              fileName: path.basename(file.path),
+              fileName: path.relative(file.path, from: sourceDirectory.path),
               endpoint: '',
               description: 'contract 解析失败',
             ),
@@ -456,8 +509,18 @@ class ApiMappingService {
     );
   }
 
-  Future<ApiMappingOperationResult> sync(ApiMappingFormInput input) async {
+  Future<ApiMappingOperationResult> sync(
+    ApiMappingFormInput input, {
+    ApiMappingLegacyConflictResolution? legacyConflictResolution,
+  }) async {
     final projectRoot = _normalizeProjectRoot(input.projectRoot);
+    final protection = await protectLegacyMappings(
+      projectRoot,
+      resolution: legacyConflictResolution,
+    );
+    if (protection.hasConflicts) {
+      throw StateError(_legacyMappingConflictMessage(protection.conflicts));
+    }
     await _updateConfig(projectRoot, input);
     final result = await api_mapping.SyncWorkflow().sync(
       api_mapping.SyncRequest(
@@ -469,13 +532,21 @@ class ApiMappingService {
       projectRoot,
       'tool/api_mapping/change_report.md',
     );
+    final protectionReport = protection.importedStandardNames.isEmpty
+        ? ''
+        : '历史映射保护：已写入 ${protection.importedStandardNames.length} 个已有字段映射。'
+              '${protection.backupDirectory == null ? '' : '\n备份目录：${protection.backupDirectory}'}';
+    final reportText = await _readOptionalText(reportPath);
     return ApiMappingOperationResult(
       title: '同步完成',
       message:
           '已生成 ${result.bundle.files.length} 个文件。新增接口参数 ${result.apiPlan.newStandardNames.length} 个。',
       projectRoot: projectRoot,
       generatedFiles: result.bundle.files.keys.toList()..sort(),
-      reportText: await _readOptionalText(reportPath),
+      reportText: <String>[
+        protectionReport,
+        reportText,
+      ].where((item) => item.trim().isNotEmpty).join('\n\n'),
     );
   }
 
@@ -659,6 +730,129 @@ class ApiMappingService {
     await _updateConfig(_normalizeProjectRoot(input.projectRoot), input);
   }
 
+  Future<ApiMappingLegacyMappingProtectionResult> protectLegacyMappings(
+    String projectRoot, {
+    bool apply = true,
+    ApiMappingLegacyConflictResolution? resolution,
+  }) async {
+    final normalizedRoot = _normalizeProjectRoot(projectRoot);
+    final mappingDirectory = path.join(normalizedRoot, 'tool/api_mapping');
+    final configPath = path.join(mappingDirectory, 'app_contract.yaml');
+    final configFile = File(configPath);
+    if (!await configFile.exists()) {
+      throw FileSystemException('未找到 app_contract.yaml，请先初始化', configPath);
+    }
+    final config = api_mapping.AppConfigCodec().parse(
+      await configFile.readAsString(),
+      sourceName: configPath,
+    );
+    final lockPath = path.join(mappingDirectory, 'parameter_alias.lock.yaml');
+    final lockFile = File(lockPath);
+    final lock = await lockFile.exists()
+        ? api_mapping.MappingLockCodec().parse(
+            await lockFile.readAsString(),
+            sourceName: lockPath,
+          )
+        : api_mapping.MappingLock(
+            schemaVersion: 1,
+            app: config.app,
+            seedFingerprint: api_mapping.AliasGenerator().seedFingerprint(
+              config.namingSeed,
+              appKey: config.appKey,
+            ),
+            parameters: const <String, api_mapping.MappingEntry>{},
+          );
+    final legacyMappings = await _readLegacyMappings(normalizedRoot, config);
+    final conflicts = <ApiMappingLegacyMappingConflict>[];
+    final additions = <String, api_mapping.MappingEntry>{};
+    final replacements = <String, api_mapping.MappingEntry>{};
+    for (final entry in legacyMappings.entries) {
+      final standardName = entry.key;
+      final legacy = entry.value;
+      final existing = lock.parameters[standardName];
+      if (existing == null) {
+        additions[standardName] = api_mapping.MappingEntry(
+          wireName: legacy.wireName,
+          introducedIn: config.appVersion,
+          source: api_mapping.MappingSource.imported,
+          retained: true,
+        );
+        continue;
+      }
+      if (existing.wireName != legacy.wireName) {
+        if (resolution == ApiMappingLegacyConflictResolution.useLegacyCsv) {
+          replacements[standardName] = api_mapping.MappingEntry(
+            wireName: legacy.wireName,
+            introducedIn: existing.introducedIn,
+            source: api_mapping.MappingSource.imported,
+            retained: true,
+          );
+        } else if (resolution !=
+            ApiMappingLegacyConflictResolution.keepCurrent) {
+          conflicts.add(
+            ApiMappingLegacyMappingConflict(
+              standardName: standardName,
+              lockWireName: existing.wireName,
+              legacyWireName: legacy.wireName,
+              sourcePath: legacy.sourcePath,
+            ),
+          );
+        }
+      }
+    }
+    if (conflicts.isNotEmpty) {
+      return ApiMappingLegacyMappingProtectionResult(
+        importedStandardNames: const <String>[],
+        conflicts: List<ApiMappingLegacyMappingConflict>.unmodifiable(
+          conflicts,
+        ),
+      );
+    }
+    final imported = <String>{...additions.keys, ...replacements.keys}.toList()
+      ..sort();
+    if (!apply || (additions.isEmpty && replacements.isEmpty)) {
+      return const ApiMappingLegacyMappingProtectionResult(
+        importedStandardNames: <String>[],
+        conflicts: <ApiMappingLegacyMappingConflict>[],
+      );
+    }
+
+    final mergedParameters = <String, api_mapping.MappingEntry>{
+      ...lock.parameters,
+      ...additions,
+      ...replacements,
+    };
+    final updatedConfig = _configWithLegacySharedAliases(
+      config,
+      mergedParameters,
+    );
+    final backupDirectory = await _backupLegacyMappingFiles(
+      mappingDirectory: mappingDirectory,
+      configFile: configFile,
+      lockFile: lockFile,
+    );
+    if (!identical(updatedConfig, config)) {
+      await configFile.writeAsString(
+        api_mapping.AppConfigCodec().encode(updatedConfig),
+      );
+    }
+    await lockFile.writeAsString(
+      api_mapping.MappingLockCodec().encode(
+        api_mapping.MappingLock(
+          schemaVersion: lock.schemaVersion,
+          app: lock.app,
+          seedFingerprint: lock.seedFingerprint,
+          parameters: mergedParameters,
+        ),
+      ),
+    );
+    return ApiMappingLegacyMappingProtectionResult(
+      importedStandardNames: List<String>.unmodifiable(imported),
+      conflicts: const <ApiMappingLegacyMappingConflict>[],
+      backupDirectory: backupDirectory,
+    );
+  }
+
   Future<void> _updateConfig(
     String projectRoot,
     ApiMappingFormInput input,
@@ -734,6 +928,124 @@ class ApiMappingService {
     );
   }
 
+  Future<Map<String, _LegacyMappingCandidate>> _readLegacyMappings(
+    String projectRoot,
+    api_mapping.AppConfig config,
+  ) async {
+    final sources = <String>[
+      _withinProject(projectRoot, config.templatePath),
+      path.join(projectRoot, 'tool/api_mapping/full_parameter_mapping.csv'),
+    ];
+    final mappings = <String, _LegacyMappingCandidate>{};
+    for (final sourcePath in sources) {
+      final file = File(sourcePath);
+      if (!await file.exists()) continue;
+      final template = api_mapping.TemplateCsv.parse(await file.readAsString());
+      for (final entry in template.existingMappings.entries) {
+        final existing = mappings[entry.key];
+        if (existing != null) {
+          // The editable template is authoritative. The full export is only a
+          // fallback for legacy projects that do not have a populated template.
+          continue;
+        }
+        mappings[entry.key] = _LegacyMappingCandidate(
+          wireName: entry.value,
+          sourcePath: sourcePath,
+        );
+      }
+    }
+    return mappings;
+  }
+
+  api_mapping.AppConfig _configWithLegacySharedAliases(
+    api_mapping.AppConfig config,
+    Map<String, api_mapping.MappingEntry> parameters,
+  ) {
+    final namesByAlias = <String, Set<String>>{};
+    for (final entry in parameters.entries) {
+      namesByAlias
+          .putIfAbsent(entry.value.wireName, () => <String>{})
+          .add(entry.key);
+    }
+    final mergedAliases = <String, Set<String>>{
+      for (final entry in config.legacySharedAliases.entries)
+        entry.key: <String>{...entry.value},
+    };
+    var changed = false;
+    for (final entry in namesByAlias.entries) {
+      if (entry.value.length < 2) continue;
+      final existing = mergedAliases[entry.key];
+      if (existing != null &&
+          existing.length == entry.value.length &&
+          existing.containsAll(entry.value)) {
+        continue;
+      }
+      mergedAliases[entry.key] = entry.value;
+      changed = true;
+    }
+    if (!changed) return config;
+    return api_mapping.AppConfig(
+      schemaVersion: config.schemaVersion,
+      app: config.app,
+      appVersion: config.appVersion,
+      appKey: config.appKey,
+      namingSeed: config.namingSeed,
+      templatePath: config.templatePath,
+      generation: config.generation,
+      sensorMapping: config.sensorMapping,
+      backendTrackMapping: config.backendTrackMapping,
+      endpoints: config.endpoints,
+      customParameters: config.customParameters,
+      legacySharedAliases: mergedAliases,
+    );
+  }
+
+  Future<String> _backupLegacyMappingFiles({
+    required String mappingDirectory,
+    required File configFile,
+    required File lockFile,
+  }) async {
+    final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
+    final directory = Directory(
+      path.join(mappingDirectory, 'xwtool_legacy_backups', timestamp),
+    );
+    await directory.create(recursive: true);
+    await configFile.copy(path.join(directory.path, 'app_contract.yaml'));
+    if (await lockFile.exists()) {
+      await lockFile.copy(
+        path.join(directory.path, 'parameter_alias.lock.yaml'),
+      );
+    }
+    return directory.path;
+  }
+
+  String _withinProject(String projectRoot, String value) {
+    final expanded = _expandHome(value);
+    return path.isAbsolute(expanded)
+        ? path.normalize(expanded)
+        : path.join(projectRoot, expanded);
+  }
+
+  String _legacyMappingConflictMessage(
+    List<ApiMappingLegacyMappingConflict> conflicts,
+  ) {
+    final preview = conflicts
+        .take(5)
+        .map(
+          (conflict) =>
+              '${conflict.standardName}: lock=${conflict.lockWireName}，'
+              '历史 CSV=${conflict.legacyWireName}',
+        )
+        .join('\n');
+    final suffix = conflicts.length > 5
+        ? '\n另有 ${conflicts.length - 5} 个冲突。'
+        : '';
+    return '检测到历史字段映射冲突，已停止同步且未写入任何映射。\n$preview$suffix';
+  }
+
   String _normalizeProjectRoot(String value) {
     final trimmed = _required(value, '项目目录');
     return path.normalize(_expandHome(trimmed));
@@ -796,7 +1108,7 @@ class ApiMappingService {
   }
 
   Future<String> _materializeContractDirectory() async {
-    final sourceDirectory = await _sourceContractDirectoryOrNull();
+    final sourceDirectory = await _activeContractDirectoryOrNull();
     if (sourceDirectory != null) return sourceDirectory.path;
     final directory = Directory(
       path.join(Directory.systemTemp.path, 'xwtool-api-mapping-contracts'),
@@ -805,7 +1117,10 @@ class ApiMappingService {
     final assets = await _contractAssetKeys();
     for (final asset in assets) {
       final data = await rootBundle.load(asset);
-      await File(path.join(directory.path, path.basename(asset))).writeAsBytes(
+      final relativePath = asset.substring('$_contractsAssetRoot/'.length);
+      final output = File(path.join(directory.path, relativePath));
+      await output.parent.create(recursive: true);
+      await output.writeAsBytes(
         data.buffer
             .asUint8List(data.offsetInBytes, data.lengthInBytes)
             .toList(growable: false),
@@ -817,7 +1132,7 @@ class ApiMappingService {
   Future<api_mapping.EndpointContract> _loadEndpointContract(
     String contractName,
   ) async {
-    final sourceDirectory = await _sourceContractDirectoryOrNull();
+    final sourceDirectory = await _activeContractDirectoryOrNull();
     final loader = api_mapping.EndpointContractLoader();
     if (sourceDirectory != null) {
       final file = File(path.join(sourceDirectory.path, contractName));
@@ -840,7 +1155,8 @@ class ApiMappingService {
     if (!await script.exists()) {
       throw FileSystemException('未找到 Swagger contract 同步脚本', script.path);
     }
-    final contractDirectory = path.join(cliRoot, 'contracts/endpoints');
+    final contractDirectory = (await _localContractDirectory()).path;
+    await Directory(contractDirectory).create(recursive: true);
     final templatePath = path.join(cliRoot, 'legacy_mapping.csv');
     final swaggerPath = await _prepareSwaggerFile(source);
     final dart = await _resolveDartExecutable();
@@ -869,6 +1185,144 @@ class ApiMappingService {
       '已刷新 Swagger contracts。',
       result.stdout.toString().trim(),
     ].where((value) => value.isNotEmpty).join('\n');
+  }
+
+  Future<ApiMappingContractImportResult> refreshContractsFromGitRepository({
+    String repositoryUrl = mappingRepositoryUrl,
+    String branch = mappingRepositoryBranch,
+  }) async {
+    final cloneDirectory = Directory(
+      path.join(
+        Directory.systemTemp.path,
+        'xwtool-api-mapping-git-${DateTime.now().microsecondsSinceEpoch}',
+      ),
+    );
+    try {
+      final clone = await Process.run('git', [
+        'clone',
+        '--depth',
+        '1',
+        '--branch',
+        branch,
+        repositoryUrl,
+        cloneDirectory.path,
+      ]);
+      if (clone.exitCode != 0) {
+        throw ProcessException(
+          'git',
+          const ['clone'],
+          [
+            clone.stdout.toString(),
+            clone.stderr.toString(),
+          ].where((value) => value.trim().isNotEmpty).join('\n'),
+          clone.exitCode,
+        );
+      }
+      final revisionResult = await Process.run('git', const [
+        'rev-parse',
+        '--short=8',
+        'HEAD',
+      ], workingDirectory: cloneDirectory.path);
+      final imported = await importContractsFromDirectory(
+        cloneDirectory,
+        sourceLabel: 'Git 仓库 $branch',
+      );
+      return ApiMappingContractImportResult(
+        contractCount: imported.contractCount,
+        sourceLabel: imported.sourceLabel,
+        revision: revisionResult.exitCode == 0
+            ? revisionResult.stdout.toString().trim()
+            : null,
+      );
+    } finally {
+      if (await cloneDirectory.exists()) {
+        await cloneDirectory.delete(recursive: true);
+      }
+    }
+  }
+
+  Future<ApiMappingContractImportResult> importContractsFromDirectory(
+    Directory repositoryDirectory, {
+    required String sourceLabel,
+  }) async {
+    final sourceDirectory = Directory(
+      path.join(repositoryDirectory.path, 'contracts', 'endpoints'),
+    );
+    if (!await sourceDirectory.exists()) {
+      throw FileSystemException(
+        '未找到 contracts/endpoints 接口契约目录',
+        sourceDirectory.path,
+      );
+    }
+    final files = await sourceDirectory
+        .list(recursive: true)
+        .where((entity) => entity is File && _isContractFile(entity))
+        .cast<File>()
+        .toList();
+    if (files.isEmpty) {
+      throw FileSystemException('接口契约目录中没有 YAML 文件', sourceDirectory.path);
+    }
+    final loader = api_mapping.EndpointContractLoader();
+    for (final file in files) {
+      loader.parse(await file.readAsString(), sourceName: file.path);
+    }
+
+    final destination = await _localContractDirectory();
+    await _replaceDirectoryContents(sourceDirectory, destination, files);
+    return ApiMappingContractImportResult(
+      contractCount: files.length,
+      sourceLabel: sourceLabel,
+    );
+  }
+
+  Future<void> _replaceDirectoryContents(
+    Directory source,
+    Directory destination,
+    List<File> sourceFiles,
+  ) async {
+    await destination.parent.create(recursive: true);
+    final stage = Directory(
+      path.join(
+        destination.parent.path,
+        '.xwtool-contract-stage-${DateTime.now().microsecondsSinceEpoch}',
+      ),
+    );
+    final backup = Directory(
+      path.join(
+        destination.parent.path,
+        '.xwtool-contract-backup-${DateTime.now().microsecondsSinceEpoch}',
+      ),
+    );
+    var movedExisting = false;
+    try {
+      await stage.create(recursive: true);
+      for (final sourceFile in sourceFiles) {
+        final relativePath = path.relative(sourceFile.path, from: source.path);
+        final target = File(path.join(stage.path, relativePath));
+        await target.parent.create(recursive: true);
+        await sourceFile.copy(target.path);
+      }
+      if (await destination.exists()) {
+        await destination.rename(backup.path);
+        movedExisting = true;
+      }
+      await stage.rename(destination.path);
+      if (movedExisting && await backup.exists()) {
+        await backup.delete(recursive: true);
+      }
+    } on Object {
+      if (movedExisting &&
+          !await destination.exists() &&
+          await backup.exists()) {
+        await backup.rename(destination.path);
+      }
+      rethrow;
+    } finally {
+      if (await stage.exists()) await stage.delete(recursive: true);
+      if (await backup.exists() && await destination.exists()) {
+        await backup.delete(recursive: true);
+      }
+    }
   }
 
   Future<String> _prepareSwaggerFile(String source) async {
@@ -936,6 +1390,53 @@ class ApiMappingService {
     return directory.existsSync() ? directory : null;
   }
 
+  Future<Directory?> _activeContractDirectoryOrNull() async {
+    final local = await _localContractDirectory();
+    if (await _containsContractFiles(local)) return local;
+    return _sourceContractDirectoryOrNull();
+  }
+
+  Future<Directory> _localContractDirectory() async {
+    final override = _localContractDirectoryOverride;
+    if (override != null) return override;
+    final home = Platform.environment['HOME'];
+    if (home == null || home.isEmpty) {
+      return Directory(
+        path.join(
+          Directory.systemTemp.path,
+          'xwtool',
+          'api_mapping',
+          'contracts',
+          'endpoints',
+        ),
+      );
+    }
+    return Directory(
+      path.join(
+        home,
+        'Library',
+        'Application Support',
+        'xw_tool',
+        'api_mapping',
+        'contracts',
+        'endpoints',
+      ),
+    );
+  }
+
+  Future<bool> _containsContractFiles(Directory directory) async {
+    if (!await directory.exists()) return false;
+    await for (final entity in directory.list(recursive: true)) {
+      if (entity is File && _isContractFile(entity)) return true;
+    }
+    return false;
+  }
+
+  static bool _isContractFile(File file) {
+    final extension = path.extension(file.path).toLowerCase();
+    return extension == '.yaml' || extension == '.yml';
+  }
+
   Future<String> _findToolProjectRoot() async {
     final root = await _findToolProjectRootOrNull();
     if (root != null) return root;
@@ -999,6 +1500,16 @@ class ApiMappingService {
       'tool/api_mapping/init_report.md',
     ];
   }
+}
+
+class _LegacyMappingCandidate {
+  const _LegacyMappingCandidate({
+    required this.wireName,
+    required this.sourcePath,
+  });
+
+  final String wireName;
+  final String sourcePath;
 }
 
 List<ApiMappingEndpointInput> parseApiMappingEndpoints(String input) {

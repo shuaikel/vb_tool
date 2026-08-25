@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import 'base32.dart';
 import 'seed_fingerprint.dart' as fingerprint;
 
 const _prefixFirstAlphabet =
@@ -47,6 +48,26 @@ final class AliasGenerator {
 
     throw StateError(
       'No available alias remains for identity "$identity".',
+    );
+  }
+
+  String generateLegacy({
+    required String seed,
+    required String standardName,
+    required Set<String> reserved,
+  }) {
+    final digest = Hmac(sha256, utf8.encode(seed)).convert(
+      utf8.encode(standardName),
+    );
+    final encodedDigest = base32Encode(digest.bytes);
+    for (var length = 12; length <= encodedDigest.length; length += 2) {
+      final candidate = 'p_${encodedDigest.substring(0, length)}';
+      if (!reserved.contains(candidate)) {
+        return candidate;
+      }
+    }
+    throw StateError(
+      'No legacy alias remains for standard name "$standardName".',
     );
   }
 

@@ -104,8 +104,7 @@ void main() {
       );
     });
 
-    test('upgrades a legacy seed-only lock fingerprint after appKey is set',
-        () {
+    test('keeps a legacy seed-only lock mode after appKey is set', () {
       final plan = const MappingPlanner().plan(
         config: _config(
           appKey: 'app-key',
@@ -117,12 +116,24 @@ void main() {
             <ParameterContract>[_parameter('appId')],
           ),
         },
-        lock: _lock(),
+        lock: _lock(
+          parameters: <String, MappingEntry>{
+            'legacyParameter': _entry('p_legacyparameter'),
+          },
+        ),
       );
 
       expect(
         plan.lock.seedFingerprint,
-        seedFingerprint('fixed-seed\nappKey:app-key'),
+        seedFingerprint('fixed-seed'),
+      );
+      expect(
+        plan.lock.parameters['appId']?.wireName,
+        const AliasGenerator().generateLegacy(
+          seed: 'fixed-seed',
+          standardName: 'appId',
+          reserved: const <String>{},
+        ),
       );
     });
 

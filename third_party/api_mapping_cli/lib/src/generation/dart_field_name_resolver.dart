@@ -30,6 +30,7 @@ final class DartFieldNameResolver {
   List<ResolvedDartField> resolve(
     List<ResolvedParameter> parameters, {
     Set<String> reservedNames = const <String>{},
+    bool preferWireNames = false,
   }) {
     final wireNames = <String>{};
     for (final parameter in parameters) {
@@ -42,9 +43,25 @@ final class DartFieldNameResolver {
       }
     }
 
-    final usedNames = <String>{...reservedNames};
+    final directNames = preferWireNames
+        ? parameters
+            .map((parameter) => parameter.wireName)
+            .where(
+              (wireName) =>
+                  _isDartIdentifier(wireName) &&
+                  !reservedNames.contains(wireName),
+            )
+            .toSet()
+        : const <String>{};
+    final usedNames = <String>{...directNames, ...reservedNames};
     final fields = <ResolvedDartField>[];
     for (final parameter in parameters) {
+      if (directNames.contains(parameter.wireName)) {
+        fields.add(
+          ResolvedDartField(parameter: parameter, name: parameter.wireName),
+        );
+        continue;
+      }
       var attempt = 0;
       var fieldName = _shortFieldName(parameter, attempt);
       while (!usedNames.add(fieldName)) {
@@ -54,6 +71,11 @@ final class DartFieldNameResolver {
       fields.add(ResolvedDartField(parameter: parameter, name: fieldName));
     }
     return List<ResolvedDartField>.unmodifiable(fields);
+  }
+
+  bool _isDartIdentifier(String value) {
+    return RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$').hasMatch(value) &&
+        !_dartKeywords.contains(value);
   }
 
   String _shortFieldName(ResolvedParameter parameter, int attempt) {

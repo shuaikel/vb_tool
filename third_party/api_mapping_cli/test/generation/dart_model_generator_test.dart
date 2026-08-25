@@ -20,6 +20,17 @@ void main() {
       expect(withoutDocumentation, isNot(contains('userId')));
     });
 
+    test('preserves direct Dart fields for legacy p_ aliases', () {
+      final source = _generate(_plan());
+
+      expect(source, contains('final String p_q7mce2nab4dk;'));
+      expect(source, contains('final String? p_q7mx7db2ef4a;'));
+      expect(
+        source,
+        contains("'p_q7mce2nab4dk': p_q7mce2nab4dk,"),
+      );
+    });
+
     test('creates a PascalCase class name for mapped endpoints', () {
       final source = _generate(
         _plan(mappedName: 'x7r2'),

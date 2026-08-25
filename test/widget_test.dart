@@ -739,6 +739,7 @@ void main() {
     expect(find.text('接口参数生成'), findsOneWidget);
     expect(find.text('埋点生成'), findsOneWidget);
     expect(find.text('本地接口库更新'), findsOneWidget);
+    expect(find.text('从 Git 仓库更新'), findsOneWidget);
     expect(find.text('导入 Swagger v2 JSON'), findsOneWidget);
     expect(find.text('目标项目接口依赖'), findsOneWidget);
     expect(find.text('依赖配置（高级）'), findsOneWidget);
@@ -897,6 +898,174 @@ doCommonUserInfo.yaml,/user/fetchInfo
     expect(config!.endpoints, hasLength(1));
     expect(config.endpoints.single.contract, 'doCommonUserInfo.yaml');
   });
+
+  test(
+    'api mapping imports legacy CSV aliases missing from the lock',
+    () async {
+      final project = await Directory.systemTemp.createTemp(
+        'xwtool_mapping_legacy_import_',
+      );
+      addTearDown(() => project.delete(recursive: true));
+      await _createApiMappingOutputDirectories(project);
+      final service = ApiMappingService();
+      await service.initialize(_legacyApiMappingInput(project.path));
+
+      final mappingDirectory = Directory('${project.path}/tool/api_mapping');
+      await File(
+        '${mappingDirectory.path}/parameter_template.csv',
+      ).writeAsString(
+        '标准字段英文名称,映射字段名\nexistingField,legacyExisting\nnewField,legacyNew\n',
+      );
+      final config = (await service.readConfig(project.path))!;
+      final lockPath = '${mappingDirectory.path}/parameter_alias.lock.yaml';
+      await File(lockPath).writeAsString(
+        api_mapping.MappingLockCodec().encode(
+          api_mapping.MappingLock(
+            schemaVersion: 1,
+            app: config.app,
+            seedFingerprint: api_mapping.AliasGenerator().seedFingerprint(
+              config.namingSeed,
+              appKey: config.appKey,
+            ),
+            parameters: const <String, api_mapping.MappingEntry>{
+              'existingField': api_mapping.MappingEntry(
+                wireName: 'legacyExisting',
+                introducedIn: '0.9.0',
+                source: api_mapping.MappingSource.imported,
+                retained: true,
+              ),
+            },
+          ),
+        ),
+      );
+
+      final protection = await service.protectLegacyMappings(project.path);
+      final lock = api_mapping.MappingLockCodec().parse(
+        await File(lockPath).readAsString(),
+        sourceName: lockPath,
+      );
+
+      expect(protection.conflicts, isEmpty);
+      expect(protection.importedStandardNames, <String>['newField']);
+      expect(lock.parameters['existingField']?.wireName, 'legacyExisting');
+      expect(lock.parameters['newField']?.wireName, 'legacyNew');
+      expect(
+        lock.parameters['newField']?.source,
+        api_mapping.MappingSource.imported,
+      );
+      expect(Directory(protection.backupDirectory!).existsSync(), isTrue);
+    },
+  );
+
+  test('api mapping does not overwrite conflicting legacy aliases', () async {
+    final project = await Directory.systemTemp.createTemp(
+      'xwtool_mapping_legacy_conflict_',
+    );
+    addTearDown(() => project.delete(recursive: true));
+    await _createApiMappingOutputDirectories(project);
+    final service = ApiMappingService();
+    await service.initialize(_legacyApiMappingInput(project.path));
+
+    final mappingDirectory = Directory('${project.path}/tool/api_mapping');
+    await File(
+      '${mappingDirectory.path}/parameter_template.csv',
+    ).writeAsString('标准字段英文名称,映射字段名\nexistingField,legacyCsvValue\n');
+    await File(
+      '${mappingDirectory.path}/full_parameter_mapping.csv',
+    ).writeAsString('标准字段英文名称,映射字段名\nexistingField,generatedExportValue\n');
+    final config = (await service.readConfig(project.path))!;
+    final lockPath = '${mappingDirectory.path}/parameter_alias.lock.yaml';
+    await File(lockPath).writeAsString(
+      api_mapping.MappingLockCodec().encode(
+        api_mapping.MappingLock(
+          schemaVersion: 1,
+          app: config.app,
+          seedFingerprint: api_mapping.AliasGenerator().seedFingerprint(
+            config.namingSeed,
+            appKey: config.appKey,
+          ),
+          parameters: const <String, api_mapping.MappingEntry>{
+            'existingField': api_mapping.MappingEntry(
+              wireName: 'lockValue',
+              introducedIn: '0.9.0',
+              source: api_mapping.MappingSource.imported,
+              retained: true,
+            ),
+          },
+        ),
+      ),
+    );
+
+    final protection = await service.protectLegacyMappings(project.path);
+    final lock = api_mapping.MappingLockCodec().parse(
+      await File(lockPath).readAsString(),
+      sourceName: lockPath,
+    );
+
+    expect(protection.importedStandardNames, isEmpty);
+    expect(protection.conflicts, hasLength(1));
+    expect(protection.conflicts.single.standardName, 'existingField');
+    expect(protection.conflicts.single.legacyWireName, 'legacyCsvValue');
+    expect(lock.parameters['existingField']?.wireName, 'lockValue');
+  });
+
+  test(
+    'api mapping updates a legacy alias only after explicit resolution',
+    () async {
+      final project = await Directory.systemTemp.createTemp(
+        'xwtool_mapping_legacy_resolution_',
+      );
+      addTearDown(() => project.delete(recursive: true));
+      await _createApiMappingOutputDirectories(project);
+      final service = ApiMappingService();
+      await service.initialize(_legacyApiMappingInput(project.path));
+
+      final mappingDirectory = Directory('${project.path}/tool/api_mapping');
+      await File(
+        '${mappingDirectory.path}/parameter_template.csv',
+      ).writeAsString('标准字段英文名称,映射字段名\nexistingField,legacyCsvValue\n');
+      final config = (await service.readConfig(project.path))!;
+      final lockPath = '${mappingDirectory.path}/parameter_alias.lock.yaml';
+      await File(lockPath).writeAsString(
+        api_mapping.MappingLockCodec().encode(
+          api_mapping.MappingLock(
+            schemaVersion: 1,
+            app: config.app,
+            seedFingerprint: api_mapping.AliasGenerator().seedFingerprint(
+              config.namingSeed,
+              appKey: config.appKey,
+            ),
+            parameters: const <String, api_mapping.MappingEntry>{
+              'existingField': api_mapping.MappingEntry(
+                wireName: 'lockValue',
+                introducedIn: '0.9.0',
+                source: api_mapping.MappingSource.generated,
+                retained: true,
+              ),
+            },
+          ),
+        ),
+      );
+
+      final protection = await service.protectLegacyMappings(
+        project.path,
+        resolution: ApiMappingLegacyConflictResolution.useLegacyCsv,
+      );
+      final lock = api_mapping.MappingLockCodec().parse(
+        await File(lockPath).readAsString(),
+        sourceName: lockPath,
+      );
+
+      expect(protection.conflicts, isEmpty);
+      expect(protection.importedStandardNames, <String>['existingField']);
+      expect(lock.parameters['existingField']?.wireName, 'legacyCsvValue');
+      expect(
+        lock.parameters['existingField']?.source,
+        api_mapping.MappingSource.imported,
+      );
+      expect(Directory(protection.backupDirectory!).existsSync(), isTrue);
+    },
+  );
 
   test('api mapping endpoint removal preserves selected custom fields', () {
     final input = ApiMappingFormInput(
@@ -1084,6 +1253,45 @@ doCommonUserInfo.yaml,/user/fetchInfo
       );
     },
   );
+
+  test('api mapping imports verified contracts into the local cache', () async {
+    final source = await Directory.systemTemp.createTemp(
+      'xwtool_mapping_contract_source_',
+    );
+    final cache = await Directory.systemTemp.createTemp(
+      'xwtool_mapping_contract_cache_',
+    );
+    addTearDown(() async {
+      await source.delete(recursive: true);
+      await cache.delete(recursive: true);
+    });
+    final contracts = Directory('${source.path}/contracts/endpoints');
+    await contracts.create(recursive: true);
+    await File('${contracts.path}/sample.yaml').writeAsString('''
+schemaVersion: 2
+endpoint: "sample"
+description: "sample contract"
+verified: true
+parameters: []
+response:
+  dartType: "Map<String, dynamic>"
+  parameters: []
+''');
+
+    final service = ApiMappingService(localContractDirectory: cache);
+    final result = await service.importContractsFromDirectory(
+      source,
+      sourceLabel: 'Git 仓库 develop',
+    );
+
+    expect(result.contractCount, 1);
+    expect(result.sourceLabel, 'Git 仓库 develop');
+    expect(await File('${cache.path}/sample.yaml').exists(), isTrue);
+    expect(
+      (await service.listBundledContracts()).map((item) => item.fileName),
+      contains('sample.yaml'),
+    );
+  });
 
   test(
     'api mapping exports all field mappings as template shaped csv',
@@ -1554,7 +1762,10 @@ class _SyncResultApiMappingService extends ApiMappingService {
   Future<bool> configExists(String projectRoot) async => false;
 
   @override
-  Future<ApiMappingOperationResult> sync(ApiMappingFormInput input) async {
+  Future<ApiMappingOperationResult> sync(
+    ApiMappingFormInput input, {
+    ApiMappingLegacyConflictResolution? legacyConflictResolution,
+  }) async {
     return const ApiMappingOperationResult(
       title: '同步完成',
       message: '已生成 14 个文件。新增接口参数 0 个。',
@@ -1566,6 +1777,38 @@ class _SyncResultApiMappingService extends ApiMappingService {
       reportText: '详细同步报告',
     );
   }
+}
+
+Future<void> _createApiMappingOutputDirectories(Directory project) async {
+  for (final directory in const <String>[
+    'lib/network',
+    'lib/sensor',
+    'lib/track',
+  ]) {
+    await Directory('${project.path}/$directory').create(recursive: true);
+  }
+}
+
+ApiMappingFormInput _legacyApiMappingInput(String projectRoot) {
+  return ApiMappingFormInput(
+    projectRoot: projectRoot,
+    app: 'legacy_app',
+    appVersion: '1.0.0',
+    appKey: 'legacy-app-key',
+    dartOutput: 'lib/network/networkDefine.g.dart',
+    classPrefix: 'LG',
+    classSuffix: 'Interface',
+    mappedNameMember: 'interfaceName',
+    sensorLocalNamePrefix: 'lg_',
+    sensorDartOutput: 'lib/sensor/sensorDefine.g.dart',
+    sensorEventClassName: 'LGSensorEvents',
+    sensorEventPropertyClassName: 'LGSensorEventProperties',
+    sensorUserPropertyClassName: 'LGSensorUserProperties',
+    backendLocalNamePrefix: 'lg_',
+    backendDartOutput: 'lib/track/backendTrackDefine.g.dart',
+    backendEventClassName: 'LGBackendTrackEvents',
+    endpoints: const <ApiMappingEndpointInput>[],
+  );
 }
 
 const voiceConfigJson = '''

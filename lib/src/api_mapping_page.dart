@@ -266,6 +266,39 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     }
   }
 
+  Future<void> _refreshContractsFromGitRepository() async {
+    if (_isWorking) return;
+    setState(() {
+      _isWorking = true;
+      _error = null;
+      _result = null;
+    });
+    try {
+      final update = await _service.refreshContractsFromGitRepository();
+      await _loadContracts();
+      await _loadEndpointDetailsFromText();
+      if (!mounted) return;
+      final revision = update.revision;
+      setState(() {
+        _result = ApiMappingOperationResult(
+          title: '本地接口库已更新',
+          message:
+              '已从 Git 仓库更新 ${update.contractCount} 个接口契约。'
+              '请确认目标项目依赖后再同步生成。',
+          projectRoot: _projectController.text.trim(),
+          reportText: [
+            '来源：${update.sourceLabel}',
+            if (revision != null && revision.isNotEmpty) '提交：$revision',
+          ].join('\n'),
+        );
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _isWorking = false);
+    }
+  }
+
   Future<String?> _pickPath(String script) async {
     try {
       final result = await Process.run('osascript', ['-e', script]);
@@ -383,15 +416,19 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
         await _readAndApplyProjectConfig(showMissingMessage: false);
       }
       final input = _buildInput();
-      final result = switch (action) {
-        ApiMappingAction.init => await _service.initialize(
-          input,
-          overwriteExisting: overwriteExisting,
-        ),
-        ApiMappingAction.sync => await _service.sync(input),
-        ApiMappingAction.exportMappings =>
-          await _service.exportParameterMappings(input),
-      };
+      final ApiMappingOperationResult? result;
+      switch (action) {
+        case ApiMappingAction.init:
+          result = await _service.initialize(
+            input,
+            overwriteExisting: overwriteExisting,
+          );
+        case ApiMappingAction.sync:
+          result = await _syncWithLegacyMappingProtection(input);
+        case ApiMappingAction.exportMappings:
+          result = await _service.exportParameterMappings(input);
+      }
+      if (result == null) return;
       if (!mounted) return;
       setState(() => _result = result);
     } on Object catch (error) {
@@ -402,6 +439,83 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
         setState(() => _isWorking = false);
       }
     }
+  }
+
+  Future<ApiMappingOperationResult?> _syncWithLegacyMappingProtection(
+    ApiMappingFormInput input,
+  ) async {
+    if (!await _service.configExists(input.projectRoot)) {
+      return _service.sync(input);
+    }
+    final inspection = await _service.protectLegacyMappings(
+      input.projectRoot,
+      apply: false,
+    );
+    ApiMappingLegacyConflictResolution? resolution;
+    if (inspection.hasConflicts) {
+      resolution = await _confirmLegacyMappingResolution(inspection.conflicts);
+      if (resolution == null) return null;
+    }
+    return _service.sync(input, legacyConflictResolution: resolution);
+  }
+
+  Future<ApiMappingLegacyConflictResolution?> _confirmLegacyMappingResolution(
+    List<ApiMappingLegacyMappingConflict> conflicts,
+  ) {
+    return showDialog<ApiMappingLegacyConflictResolution>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('发现历史字段映射冲突'),
+        content: SizedBox(
+          width: 540,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '当前 lock 与项目中已有 CSV 映射的字段名称不一致。同步前请选择保留哪一份映射；操作会先备份现有配置。',
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 260),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: conflicts.length,
+                  separatorBuilder: (_, _) => const Divider(height: 16),
+                  itemBuilder: (context, index) {
+                    final conflict = conflicts[index];
+                    return SelectableText(
+                      '${conflict.standardName}\n'
+                      '当前：${conflict.lockWireName}\n'
+                      '历史 CSV：${conflict.legacyWireName}\n'
+                      '来源：${path.basename(conflict.sourcePath)}',
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(
+              context,
+            ).pop(ApiMappingLegacyConflictResolution.keepCurrent),
+            child: const Text('保留当前映射'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(
+              context,
+            ).pop(ApiMappingLegacyConflictResolution.useLegacyCsv),
+            child: const Text('使用历史 CSV 映射'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<bool> _confirmReinitialize(String projectRoot) async {
@@ -1221,6 +1335,11 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
           spacing: 12,
           runSpacing: 10,
           children: [
+            MacButton(
+              onPressed: _isWorking ? null : _refreshContractsFromGitRepository,
+              icon: Icons.cloud_download_rounded,
+              label: '从 Git 仓库更新',
+            ),
             MacButton(
               onPressed: _isWorking ? null : _chooseSwaggerJson,
               icon: Icons.file_open_rounded,

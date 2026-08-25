@@ -110,9 +110,11 @@ final class DartModelGenerator {
       ...endpoint.parameters.where((parameter) => parameter.required),
       ...endpoint.parameters.where((parameter) => !parameter.required),
     ];
+    final preserveLegacyFieldNames = _usesLegacyDartFieldNames(endpoint);
     final fields = const DartFieldNameResolver().resolve(
       orderedParameters,
       reservedNames: <String>{generation.mappedNameMember},
+      preferWireNames: preserveLegacyFieldNames,
     );
     final output = StringBuffer()
       ..writeln('/// App 接口映射：${_documentation(endpoint.mappedName)}。')
@@ -196,6 +198,7 @@ final class DartModelGenerator {
         generation.mappedNameMember,
         'responseDartType',
       },
+      preferWireNames: _usesLegacyDartFieldNames(endpoint),
     );
     final output = StringBuffer()
       ..writeln('/// App 接口响应映射：${_documentation(endpoint.mappedName)}。')
@@ -228,6 +231,14 @@ final class DartModelGenerator {
     }
     output.write('}');
     return output.toString();
+  }
+
+  bool _usesLegacyDartFieldNames(ResolvedEndpoint endpoint) {
+    return endpoint.parameters.followedBy(endpoint.responseParameters).any(
+          (parameter) => RegExp(r'^p_[a-z2-7]{12,64}$').hasMatch(
+            parameter.wireName,
+          ),
+        );
   }
 
   String _documentation(String value) {
