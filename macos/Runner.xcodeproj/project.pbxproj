@@ -421,7 +421,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "FRAMEWORKS_DIR=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ]; then\n  SIGN_IDENTITY=\"${EXPANDED_CODE_SIGN_IDENTITY}\"\nelse\n  SIGN_IDENTITY=\"-\"\nfi\nif [ -d \"${FRAMEWORKS_DIR}\" ]; then\n  find \"${FRAMEWORKS_DIR}\" -name \"._*\" -type f -delete\n  /usr/bin/xattr -cr \"${FRAMEWORKS_DIR}\"\n  find \"${FRAMEWORKS_DIR}\" -maxdepth 1 -type d -name \"*.framework\" | while read -r framework; do\n    /usr/bin/codesign --force --sign \"${SIGN_IDENTITY}\" --timestamp=none \"${framework}\"\n  done\nfi\n";
+			shellScript = "FRAMEWORKS_DIR=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ]; then\n  SIGN_IDENTITY=\"${EXPANDED_CODE_SIGN_IDENTITY}\"\nelse\n  SIGN_IDENTITY=\"-\"\nfi\nif [ -d \"${FRAMEWORKS_DIR}\" ]; then\n  find \"${FRAMEWORKS_DIR}\" -name \"._*\" -type f -delete\n  /usr/bin/xattr -cr \"${FRAMEWORKS_DIR}\"\n  find \"${FRAMEWORKS_DIR}\" -maxdepth 1 -type d -name \"*.framework\" | while read -r framework; do\n    /usr/bin/codesign --force --sign \"${SIGN_IDENTITY}\" --timestamp=none \"${framework}\"\n  done\nfi\n/usr/bin/codesign --force --sign \"${SIGN_IDENTITY}\" --timestamp=none \"${TARGET_BUILD_DIR}/${WRAPPER_NAME}\"\n";
 			showEnvVarsInLog = 0;
 		};
 		E6CBCB546402B30118636F1F /* [CP] Check Pods Manifest.lock */ = {

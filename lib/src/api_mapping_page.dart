@@ -1,14 +1,16 @@
 part of '../main.dart';
 
 class ApiMappingPage extends StatefulWidget {
-  const ApiMappingPage({super.key});
+  const ApiMappingPage({super.key, this.service});
+
+  final ApiMappingService? service;
 
   @override
   State<ApiMappingPage> createState() => _ApiMappingPageState();
 }
 
 class _ApiMappingPageState extends State<ApiMappingPage> {
-  final _service = ApiMappingService();
+  late final ApiMappingService _service;
   final _projectController = TextEditingController();
   final _appController = TextEditingController(text: 'ailisten');
   final _versionController = TextEditingController(text: '1.0.0');
@@ -66,6 +68,7 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
   @override
   void initState() {
     super.initState();
+    _service = widget.service ?? ApiMappingService();
     _loadContracts();
     _classPrefixController.addListener(_syncDefaultClassNames);
     _projectController.addListener(_clearLoadedConfigWhenProjectChanges);
@@ -506,6 +509,29 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     );
     setState(() {
       _endpointController.text = formatApiMappingEndpoints(current);
+    });
+  }
+
+  Future<void> _addEndpointContract(ApiMappingContractOption contract) async {
+    List<ApiMappingEndpointInput> existing;
+    try {
+      existing = parseApiMappingEndpoints(_endpointController.text);
+    } on Object catch (error) {
+      setState(() => _endpointDetailError = error.toString());
+      return;
+    }
+    final mappedName = await showDialog<String>(
+      context: context,
+      builder: (context) => _EndpointMappingDialog(
+        contract: contract,
+        existingMappedNames: existing.map((item) => item.mappedName).toSet(),
+      ),
+    );
+    if (mappedName == null || !mounted) return;
+    final current = _endpointController.text.trimRight();
+    final line = '${contract.fileName} => $mappedName';
+    setState(() {
+      _endpointController.text = current.isEmpty ? line : '$current\n$line';
     });
   }
 
@@ -1275,15 +1301,7 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
         else
           _ContractList(
             contracts: visibleContracts,
-            onAppend: (contract) {
-              final current = _endpointController.text.trimRight();
-              final line = '${contract.fileName} => ${contract.endpoint}';
-              setState(() {
-                _endpointController.text = current.isEmpty
-                    ? line
-                    : '$current\n$line';
-              });
-            },
+            onAppend: _isWorking ? (_) {} : _addEndpointContract,
           ),
       ],
     );
@@ -1405,11 +1423,10 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
 
   Widget _buildResult(ApiMappingOperationResult result) {
     final detail = [
-      result.message,
       if (result.generatedFiles.isNotEmpty) result.generatedFiles.join('\n'),
       if (result.reportText.trim().isNotEmpty) result.reportText.trim(),
     ].join('\n\n');
-    return _StatusPanel(
+    return _OperationResultPanel(
       icon: result.title == '发现差异'
           ? Icons.warning_rounded
           : Icons.check_circle_rounded,
@@ -1417,7 +1434,8 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
           ? const Color(0xFFF29900)
           : const Color(0xFF188038),
       title: result.title,
-      message: detail,
+      summary: result.message,
+      detail: detail,
     );
   }
 }
@@ -1433,6 +1451,100 @@ typedef _CustomParameterDeleteRequested =
     void Function({required bool response, required String standardName});
 
 enum _CustomParameterDeleteScope { endpoint, project }
+
+class _OperationResultPanel extends StatefulWidget {
+  const _OperationResultPanel({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.summary,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String summary;
+  final String detail;
+
+  @override
+  State<_OperationResultPanel> createState() => _OperationResultPanelState();
+}
+
+class _OperationResultPanelState extends State<_OperationResultPanel> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasDetail = widget.detail.trim().isNotEmpty;
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: widget.color.withValues(alpha: 0.08),
+        border: Border.all(color: widget.color.withValues(alpha: 0.24)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(widget.icon, color: widget.color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: widget.color,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SelectableText(
+                  widget.summary,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF202124),
+                  ),
+                ),
+                if (hasDetail) ...[
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                    icon: Icon(
+                      _expanded
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 18,
+                    ),
+                    label: Text(_expanded ? '收起详情' : '展开详情'),
+                  ),
+                  if (_expanded)
+                    Container(
+                      key: const Key('api_mapping_result_details'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: SelectableText(
+                        widget.detail,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFF3C4043),
+                        ),
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _EndpointRemovalDecision {
   const _EndpointRemovalDecision({
@@ -1946,6 +2058,93 @@ class _ParameterRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _EndpointMappingDialog extends StatefulWidget {
+  const _EndpointMappingDialog({
+    required this.contract,
+    required this.existingMappedNames,
+  });
+
+  final ApiMappingContractOption contract;
+  final Set<String> existingMappedNames;
+
+  @override
+  State<_EndpointMappingDialog> createState() => _EndpointMappingDialogState();
+}
+
+class _EndpointMappingDialogState extends State<_EndpointMappingDialog> {
+  late final TextEditingController _mappedNameController;
+  String? _validationMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _mappedNameController = TextEditingController(
+      text: widget.contract.endpoint,
+    );
+  }
+
+  @override
+  void dispose() {
+    _mappedNameController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = _mappedNameController.text.trim();
+    final message = switch (value) {
+      '' => '请输入接口映射名称',
+      _ when widget.existingMappedNames.contains(value) => '该接口映射名称已被使用',
+      _ => null,
+    };
+    if (message != null) {
+      setState(() => _validationMessage = message);
+      return;
+    }
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('新增接口依赖'),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(widget.contract.fileName),
+            const SizedBox(height: 6),
+            Text(
+              '该名称会生成到接口模型的 interfaceName 常量。',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              key: const Key('api_mapping_endpoint_mapped_name'),
+              controller: _mappedNameController,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: '接口映射名称',
+                hintText: '/config/fetchNew',
+                errorText: _validationMessage,
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('添加接口')),
+      ],
     );
   }
 }

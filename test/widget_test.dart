@@ -750,6 +750,70 @@ void main() {
     expect(find.text('导出字段映射'), findsOneWidget);
   });
 
+  testWidgets('adding a contract asks for the interface mapping name', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(home: ApiMappingPage(service: _StubApiMappingService())),
+    );
+    await tester.pumpAndSettle();
+
+    final appendButton = find.byTooltip('追加到 Endpoint').first;
+    await tester.ensureVisible(appendButton);
+    await tester.tap(appendButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('新增接口依赖'), findsOneWidget);
+    expect(find.text('接口映射名称'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('api_mapping_endpoint_mapped_name')),
+      '/app/manualMapping',
+    );
+    await tester.tap(find.text('添加接口'));
+    await tester.pumpAndSettle();
+
+    final advancedSection = find.text('依赖配置（高级）');
+    await tester.ensureVisible(advancedSection);
+    await tester.tap(advancedSection);
+    await tester.pumpAndSettle();
+    final endpointInput =
+        tester.widget(find.byKey(const Key('api_mapping_endpoint_input')))
+            as dynamic;
+    expect(
+      (endpointInput.controller as TextEditingController).text,
+      contains('demo.yaml => /app/manualMapping'),
+    );
+  });
+
+  testWidgets('sync result keeps generated details collapsed by default', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ApiMappingPage(service: _SyncResultApiMappingService()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final syncButton = find.text('同步生成');
+    await tester.ensureVisible(syncButton);
+    await tester.tap(syncButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('同步完成'), findsOneWidget);
+    expect(find.byKey(const Key('api_mapping_result_details')), findsNothing);
+    expect(find.text('展开详情'), findsOneWidget);
+
+    final expandButton = find.text('展开详情');
+    await tester.ensureVisible(expandButton);
+    await tester.tap(expandButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('api_mapping_result_details')), findsOneWidget);
+    expect(find.text('收起详情'), findsOneWidget);
+  });
+
   test('parses api mapping endpoint input with supported separators', () {
     final endpoints = parseApiMappingEndpoints('''
 getAppConfig.yaml => /config/fetchNew
@@ -1470,6 +1534,38 @@ doCommonUserInfo.yaml,/user/fetchInfo
     expect(timestamps.map((item) => item.start), [0.0, 1.0]);
     expect(timestamps.map((item) => item.end), [1.0, 2.0]);
   });
+}
+
+class _StubApiMappingService extends ApiMappingService {
+  @override
+  Future<List<ApiMappingContractOption>> listBundledContracts() async {
+    return const <ApiMappingContractOption>[
+      ApiMappingContractOption(
+        fileName: 'demo.yaml',
+        endpoint: '/backend/default',
+        description: '测试接口',
+      ),
+    ];
+  }
+}
+
+class _SyncResultApiMappingService extends ApiMappingService {
+  @override
+  Future<bool> configExists(String projectRoot) async => false;
+
+  @override
+  Future<ApiMappingOperationResult> sync(ApiMappingFormInput input) async {
+    return const ApiMappingOperationResult(
+      title: '同步完成',
+      message: '已生成 14 个文件。新增接口参数 0 个。',
+      projectRoot: '/tmp/project',
+      generatedFiles: <String>[
+        'tool/api_mapping/change_report.md',
+        'lib/network/networkDefine.g.dart',
+      ],
+      reportText: '详细同步报告',
+    );
+  }
 }
 
 const voiceConfigJson = '''
