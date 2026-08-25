@@ -199,7 +199,7 @@ final class DartModelGenerator {
     );
     final output = StringBuffer()
       ..writeln('/// App 接口响应映射：${_documentation(endpoint.mappedName)}。')
-      ..writeln('abstract final class $className {')
+      ..writeln('final class $className {')
       ..writeln(
         '  static const String ${generation.mappedNameMember} = '
         "'${_dartString(endpoint.mappedName)}';",

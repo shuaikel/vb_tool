@@ -5,6 +5,13 @@ import 'package:crypto/crypto.dart';
 import '../errors/tool_failure.dart';
 import '../model/mapping_plan.dart';
 
+const _firstCharacterAlphabet =
+    'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const _nextCharacterAlphabet =
+    'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const _bodyAlphabet =
+    'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
 final class ResolvedDartField {
   const ResolvedDartField({
     required this.parameter,
@@ -24,54 +31,57 @@ final class DartFieldNameResolver {
     List<ResolvedParameter> parameters, {
     Set<String> reservedNames = const <String>{},
   }) {
-    final directNames = <String>{};
-    final validWireNames = <String>{};
+    final wireNames = <String>{};
     for (final parameter in parameters) {
-      if (!_isDartIdentifier(parameter.wireName)) {
-        continue;
-      }
-      if (!validWireNames.add(parameter.wireName)) {
+      if (!wireNames.add(parameter.wireName)) {
         throw ToolFailure(
           code: 'generation.field_name.duplicate',
           message: 'Wire names must produce unique Dart fields per endpoint.',
           details: <String, Object?>{'fieldName': parameter.wireName},
         );
       }
-      if (!reservedNames.contains(parameter.wireName)) {
-        directNames.add(parameter.wireName);
-      }
     }
 
-    final usedNames = <String>{...directNames, ...reservedNames};
+    final usedNames = <String>{...reservedNames};
     final fields = <ResolvedDartField>[];
     for (final parameter in parameters) {
-      if (_isDartIdentifier(parameter.wireName) &&
-          !reservedNames.contains(parameter.wireName)) {
-        fields.add(
-            ResolvedDartField(parameter: parameter, name: parameter.wireName));
-        continue;
-      }
-
       var attempt = 0;
-      var fieldName = _legacyFieldName(parameter.wireName, attempt);
+      var fieldName = _shortFieldName(parameter, attempt);
       while (!usedNames.add(fieldName)) {
         attempt++;
-        fieldName = _legacyFieldName(parameter.wireName, attempt);
+        fieldName = _shortFieldName(parameter, attempt);
       }
       fields.add(ResolvedDartField(parameter: parameter, name: fieldName));
     }
     return List<ResolvedDartField>.unmodifiable(fields);
   }
 
-  bool _isDartIdentifier(String value) {
-    return RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$').hasMatch(value) &&
-        !_dartKeywords.contains(value);
-  }
-
-  String _legacyFieldName(String wireName, int attempt) {
-    final input = attempt == 0 ? wireName : '$wireName#$attempt';
-    final digest = sha256.convert(utf8.encode(input)).toString();
-    return 'legacyField_${digest.substring(0, 8)}';
+  String _shortFieldName(ResolvedParameter parameter, int attempt) {
+    final input = attempt == 0
+        ? '${parameter.wireName}\n${parameter.standardName}'
+        : '${parameter.wireName}\n${parameter.standardName}#$attempt';
+    final bytes = sha256.convert(utf8.encode(input)).bytes;
+    final prefixLength = 1 + bytes[0] % 3;
+    final bodyLength = 6 + bytes[1] % 7;
+    final prefix = String.fromCharCodes(<int>[
+      _firstCharacterAlphabet.codeUnitAt(
+        bytes[2] % _firstCharacterAlphabet.length,
+      ),
+      for (final byte in bytes.skip(3).take(prefixLength - 1))
+        _nextCharacterAlphabet.codeUnitAt(
+          byte % _nextCharacterAlphabet.length,
+        ),
+    ]);
+    final body = String.fromCharCodes(
+      bytes.skip(5).take(bodyLength).map(
+            (byte) => _bodyAlphabet.codeUnitAt(byte % _bodyAlphabet.length),
+          ),
+    );
+    final name = '${prefix}_$body';
+    if (_dartKeywords.contains(name)) {
+      return _shortFieldName(parameter, attempt + 1);
+    }
+    return name;
   }
 }
 

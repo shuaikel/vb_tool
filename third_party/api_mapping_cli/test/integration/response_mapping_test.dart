@@ -76,8 +76,8 @@ void main() {
       generation: config.generation,
     );
     expect(dart, contains('final class TestHeartbeatRequestParameters'));
-    expect(
-        dart, contains('abstract final class TestHeartbeatResponseParameters'));
+    expect(dart, contains('final class TestHeartbeatResponseParameters'));
+    expect(dart, isNot(contains('abstract final class')));
     expect(dart, contains(plan.lock.parameters['result']!.wireName));
 
     final markdown = const MarkdownGenerator().generate(plan);

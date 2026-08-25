@@ -131,6 +131,7 @@ final class CliRunner {
       case 'init':
         parser
           ..addOption('app')
+          ..addOption('app-key')
           ..addOption('version')
           ..addOption('template')
           ..addOption('seed')
@@ -211,6 +212,7 @@ final class CliRunner {
       InitRequest(
         app: app,
         appVersion: version,
+        appKey: (options['app-key'] as String?) ?? '',
         namingSeed: (options['seed'] as String?) ?? _newNamingSeed(),
         templatePath: 'tool/api_mapping/parameter_template.csv',
         templateText: templateText,

@@ -56,6 +56,7 @@ final class TrackingMappingPlanner {
         entry = TrackingMappingEntry(
           localName: aliases.generateWithPrefix(
             seed: config.namingSeed,
+            appKey: config.appKey,
             identity: row.identity.hashMessage,
             prefix: config.sensorMapping.localNamePrefix,
             reserved: sensorReserved,
@@ -78,6 +79,7 @@ final class TrackingMappingPlanner {
         entry = TrackingMappingEntry(
           localName: aliases.generateWithPrefix(
             seed: config.namingSeed,
+            appKey: config.appKey,
             identity: row.hashMessage,
             prefix: config.backendTrackMapping.localNamePrefix,
             reserved: backendReserved,
@@ -99,13 +101,19 @@ final class TrackingMappingPlanner {
       sensorLock: SensorMappingLock(
         schemaVersion: sensorLock.schemaVersion,
         app: sensorLock.app,
-        seedFingerprint: sensorLock.seedFingerprint,
+        seedFingerprint: aliases.seedFingerprint(
+          config.namingSeed,
+          appKey: config.appKey,
+        ),
         mappings: sensorEntries,
       ),
       backendTrackLock: BackendTrackMappingLock(
         schemaVersion: backendTrackLock.schemaVersion,
         app: backendTrackLock.app,
-        seedFingerprint: backendTrackLock.seedFingerprint,
+        seedFingerprint: aliases.seedFingerprint(
+          config.namingSeed,
+          appKey: config.appKey,
+        ),
         events: backendEntries,
       ),
       sensorMappings: resolvedSensor,
@@ -142,8 +150,13 @@ final class TrackingMappingPlanner {
       throw _failure('tracking_lock.app.mismatch',
           'A tracking lock belongs to a different App.');
     }
-    final expected = const AliasGenerator().seedFingerprint(config.namingSeed);
-    if (lockFingerprint != expected) {
+    const aliases = AliasGenerator();
+    final expected = aliases.seedFingerprint(
+      config.namingSeed,
+      appKey: config.appKey,
+    );
+    final legacy = aliases.seedFingerprint(config.namingSeed);
+    if (lockFingerprint != expected && lockFingerprint != legacy) {
       throw _failure('tracking_lock.seed.changed',
           'The naming seed does not match a tracking lock fingerprint.');
     }

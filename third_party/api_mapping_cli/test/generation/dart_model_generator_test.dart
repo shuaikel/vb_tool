@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:api_mapping_cli/api_mapping_cli.dart';
 import 'package:test/test.dart';
 
+const _dartIdentifierPattern = r'[A-Za-z][A-Za-z0-9]{0,2}_[A-Za-z0-9]{6,12}';
+
 void main() {
   group('DartModelGenerator', () {
     test('generates the typed parameter model golden', () {
@@ -54,13 +56,23 @@ void main() {
         ),
       );
 
-      expect(source,
-          contains('abstract final class AiListenX7r2ResponseParameters'));
+      expect(source, contains('final class AiListenX7r2ResponseParameters'));
+      expect(
+        source,
+        isNot(contains('abstract final class AiListenX7r2ResponseParameters')),
+      );
       expect(
           source,
           contains(
               "static const String responseDartType = 'Map<String, dynamic>';"));
-      expect(source, contains("static const String p_status = 'p_status';"));
+      expect(
+        source,
+        contains(
+          RegExp(
+            "static const String $_dartIdentifierPattern = 'p_status';",
+          ),
+        ),
+      );
     });
 
     test('prefixes a digit-leading mapped endpoint class with E', () {
@@ -86,18 +98,23 @@ void main() {
       );
     });
 
-    test('uses a valid wire name directly as the Dart field', () {
+    test('uses a short generated Dart field instead of the wire name', () {
       final source = _generate(
         _plan(parameters: <ResolvedParameter>[
-          _parameter(standardName: 'appId', wireName: 'valid_wire'),
+          _parameter(standardName: 'appId', wireName: 'p_valid_wire'),
         ]),
       );
 
-      expect(source, contains('final String valid_wire;'));
-      expect(source, contains("'valid_wire': valid_wire,"));
+      expect(source, isNot(contains('final String p_valid_wire;')));
+      expect(source, contains(RegExp('final String $_dartIdentifierPattern;')));
+      expect(
+        source,
+        contains(RegExp("'p_valid_wire': $_dartIdentifierPattern,")),
+      );
     });
 
-    test('uses a compatibility field for an invalid imported wire name', () {
+    test('uses a short generated Dart field for an invalid imported wire name',
+        () {
       final source = _generate(
         _plan(parameters: <ResolvedParameter>[
           _parameter(standardName: 'appId', wireName: 'old-key'),
@@ -105,22 +122,23 @@ void main() {
       );
 
       expect(
-          source, contains(RegExp(r'final String legacyField_[a-f0-9]{8};')));
-      expect(source, contains("'old-key': legacyField_"));
+        source,
+        contains(RegExp('final String $_dartIdentifierPattern;')),
+      );
+      expect(source, contains(RegExp("'old-key': $_dartIdentifierPattern,")));
+      expect(source, isNot(contains('legacyField_')));
     });
 
-    test(
-        'gives distinct invalid legacy wire names distinct compatibility fields',
-        () {
+    test('gives distinct wire names distinct generated Dart fields', () {
       final source = _generate(
         _plan(parameters: <ResolvedParameter>[
           _parameter(standardName: 'appId', wireName: 'old-key'),
           _parameter(standardName: 'userId', wireName: 'old_key!'),
         ]),
       );
-      final fields = RegExp(r'final String legacyField_([a-f0-9]{8});')
+      final fields = RegExp('final String ($_dartIdentifierPattern);')
           .allMatches(source)
-          .map((match) => match.group(0))
+          .map((match) => match.group(1))
           .toSet();
 
       expect(fields, hasLength(2));
@@ -138,7 +156,9 @@ void main() {
         ]),
       );
 
-      expect(source, contains('final String? p_user_id;'));
+      expect(source, isNot(contains('final String? p_user_id;')));
+      expect(
+          source, contains(RegExp('final String\\? $_dartIdentifierPattern;')));
       expect(source, isNot(contains('String??')));
     });
 
@@ -158,8 +178,10 @@ void main() {
 
       expect(source, contains('static const String apiName ='));
       expect(
-          source, contains(RegExp(r'final String legacyField_[a-f0-9]{8};')));
-      expect(source, contains("'apiName': legacyField_"));
+        source,
+        contains(RegExp('final String $_dartIdentifierPattern;')),
+      );
+      expect(source, contains(RegExp("'apiName': $_dartIdentifierPattern,")));
     });
   });
 }

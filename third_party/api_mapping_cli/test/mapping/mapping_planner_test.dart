@@ -72,6 +72,60 @@ void main() {
       );
     });
 
+    test('generates different aliases for the same field in different appKeys',
+        () {
+      final contracts = <String, EndpointContract>{
+        'interfaceA': _contract(
+          'interfaceA',
+          <ParameterContract>[_parameter('appId')],
+        ),
+      };
+
+      final appA = const MappingPlanner().plan(
+        config: _config(
+          appKey: 'app-a-key',
+          contractNames: <String>['interfaceA'],
+        ),
+        contracts: contracts,
+        lock: _lock(appKey: 'app-a-key'),
+      );
+      final appB = const MappingPlanner().plan(
+        config: _config(
+          appKey: 'app-b-key',
+          contractNames: <String>['interfaceA'],
+        ),
+        contracts: contracts,
+        lock: _lock(appKey: 'app-b-key'),
+      );
+
+      expect(
+        appA.lock.parameters['appId']?.wireName,
+        isNot(appB.lock.parameters['appId']?.wireName),
+      );
+    });
+
+    test('upgrades a legacy seed-only lock fingerprint after appKey is set',
+        () {
+      final plan = const MappingPlanner().plan(
+        config: _config(
+          appKey: 'app-key',
+          contractNames: <String>['interfaceA'],
+        ),
+        contracts: <String, EndpointContract>{
+          'interfaceA': _contract(
+            'interfaceA',
+            <ParameterContract>[_parameter('appId')],
+          ),
+        },
+        lock: _lock(),
+      );
+
+      expect(
+        plan.lock.seedFingerprint,
+        seedFingerprint('fixed-seed\nappKey:app-key'),
+      );
+    });
+
     test('plans response parameters into the shared mapping lock', () {
       final plan = const MappingPlanner().plan(
         config: _config(contractNames: <String>['interfaceA']),
@@ -384,6 +438,7 @@ void main() {
 }
 
 AppConfig _config({
+  String appKey = '',
   List<String> contractNames = const <String>['interfaceA', 'interfaceB'],
   List<AppEndpointConfig>? endpoints,
   List<AppCustomParameterConfig> customParameters =
@@ -394,7 +449,7 @@ AppConfig _config({
     schemaVersion: 1,
     app: 'test_app',
     appVersion: '1.2.0',
-    appKey: '',
+    appKey: appKey,
     namingSeed: 'fixed-seed',
     templatePath: 'template.csv',
     generation: const DartGenerationConfig(
@@ -455,11 +510,14 @@ ParameterContract _parameter(String standardName, {bool verified = true}) {
 }
 
 MappingLock _lock(
-    {Map<String, MappingEntry> parameters = const <String, MappingEntry>{}}) {
+    {String appKey = '',
+    Map<String, MappingEntry> parameters = const <String, MappingEntry>{}}) {
   return MappingLock(
     schemaVersion: 1,
     app: 'test_app',
-    seedFingerprint: seedFingerprint('fixed-seed'),
+    seedFingerprint: seedFingerprint(
+      appKey.isEmpty ? 'fixed-seed' : 'fixed-seed\nappKey:$appKey',
+    ),
     parameters: parameters,
   );
 }

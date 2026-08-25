@@ -8,6 +8,7 @@ final class TrackingLockInitializer {
   SensorMappingLock sensor({
     required String app,
     required String appVersion,
+    String appKey = '',
     required String namingSeed,
     required List<SensorTemplateRow> rows,
   }) {
@@ -25,7 +26,10 @@ final class TrackingLockInitializer {
     return SensorMappingLock(
       schemaVersion: 1,
       app: app,
-      seedFingerprint: const AliasGenerator().seedFingerprint(namingSeed),
+      seedFingerprint: const AliasGenerator().seedFingerprint(
+        namingSeed,
+        appKey: appKey,
+      ),
       mappings: mappings,
     );
   }
@@ -33,6 +37,7 @@ final class TrackingLockInitializer {
   BackendTrackMappingLock backendTrack({
     required String app,
     required String appVersion,
+    String appKey = '',
     required String namingSeed,
     required List<BackendTrackTemplateRow> rows,
   }) {
@@ -50,7 +55,10 @@ final class TrackingLockInitializer {
     return BackendTrackMappingLock(
       schemaVersion: 1,
       app: app,
-      seedFingerprint: const AliasGenerator().seedFingerprint(namingSeed),
+      seedFingerprint: const AliasGenerator().seedFingerprint(
+        namingSeed,
+        appKey: appKey,
+      ),
       events: events,
     );
   }

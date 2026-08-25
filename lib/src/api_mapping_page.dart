@@ -44,9 +44,9 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
   final _parameterTemplateController = TextEditingController();
   final _sensorTemplateController = TextEditingController();
   final _backendTemplateController = TextEditingController();
-  final _swaggerSourceController = TextEditingController();
   final _endpointController = TextEditingController();
   final _contractFilterController = TextEditingController();
+  final _swaggerJsonController = TextEditingController();
 
   Timer? _endpointRefreshTimer;
   bool _isWorking = false;
@@ -99,9 +99,9 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     _parameterTemplateController.dispose();
     _sensorTemplateController.dispose();
     _backendTemplateController.dispose();
-    _swaggerSourceController.dispose();
     _endpointController.dispose();
     _contractFilterController.dispose();
+    _swaggerJsonController.dispose();
     super.dispose();
   }
 
@@ -223,6 +223,46 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     });
   }
 
+  Future<void> _chooseSwaggerJson() async {
+    final selectedPath = await _pickPath(
+      'POSIX path of (choose file with prompt "选择 Swagger v2 JSON 文件" of type {"public.json"})',
+    );
+    if (selectedPath == null || !mounted) return;
+    setState(() {
+      _swaggerJsonController.text = selectedPath;
+      _error = null;
+    });
+  }
+
+  Future<void> _refreshLocalContracts() async {
+    if (_isWorking) return;
+    setState(() {
+      _isWorking = true;
+      _error = null;
+      _result = null;
+    });
+    try {
+      final report = await _service.refreshContractsFromSwagger(
+        _swaggerJsonController.text,
+      );
+      await _loadContracts();
+      await _loadEndpointDetailsFromText();
+      if (!mounted) return;
+      setState(() {
+        _result = ApiMappingOperationResult(
+          title: '本地接口库已更新',
+          message: '已从 Swagger v2 JSON 更新本地接口契约。请确认目标项目依赖后再同步生成。',
+          projectRoot: _projectController.text.trim(),
+          reportText: report,
+        );
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _isWorking = false);
+    }
+  }
+
   Future<String?> _pickPath(String script) async {
     try {
       final result = await Process.run('osascript', ['-e', script]);
@@ -328,18 +368,11 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     });
     try {
       final projectRoot = _projectController.text.trim();
+      var overwriteExisting = false;
       if (action == ApiMappingAction.init &&
           await _service.configExists(projectRoot)) {
-        await _readAndApplyProjectConfig(showMissingMessage: false);
-        if (!mounted) return;
-        setState(() {
-          _result = ApiMappingOperationResult(
-            title: '已有配置',
-            message: '检测到项目已经存在 app_contract.yaml，已读取现有配置。请使用同步生成或检查差异。',
-            projectRoot: projectRoot,
-          );
-        });
-        return;
+        overwriteExisting = await _confirmReinitialize(projectRoot);
+        if (!overwriteExisting) return;
       }
       if (action != ApiMappingAction.init &&
           _loadedConfigProjectRoot != projectRoot &&
@@ -348,9 +381,11 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
       }
       final input = _buildInput();
       final result = switch (action) {
-        ApiMappingAction.init => await _service.initialize(input),
+        ApiMappingAction.init => await _service.initialize(
+          input,
+          overwriteExisting: overwriteExisting,
+        ),
         ApiMappingAction.sync => await _service.sync(input),
-        ApiMappingAction.check => await _service.check(input),
         ApiMappingAction.exportMappings =>
           await _service.exportParameterMappings(input),
       };
@@ -366,45 +401,48 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     }
   }
 
-  Future<void> _refreshContracts() async {
-    if (_isWorking) return;
-    final source = _swaggerSourceController.text.trim();
-    if (source.isEmpty) {
-      setState(() {
-        _error = '请先填写 Swagger v2 JSON URL 或文件路径';
-        _result = null;
-      });
-      return;
-    }
-    setState(() {
-      _isWorking = true;
-      _isLoadingContracts = true;
-      _error = null;
-      _result = null;
-    });
-    try {
-      final message = await _service.refreshContractsFromSwagger(source);
-      await _loadContracts();
-      await _loadEndpointDetailsFromText();
-      if (!mounted) return;
-      setState(() {
-        _result = ApiMappingOperationResult(
-          title: '契约已刷新',
-          message: message,
-          projectRoot: _projectController.text.trim(),
-        );
-      });
-    } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.toString();
-        _isLoadingContracts = false;
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _isWorking = false);
-      }
-    }
+  Future<bool> _confirmReinitialize(String projectRoot) async {
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('项目已初始化'),
+        content: Text(
+          '检测到 ${path.join(projectRoot, 'tool/api_mapping/app_contract.yaml')}。\n\n'
+          '继续会重新初始化接口映射配置。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('继续重新初始化'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !mounted) return false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('再次确认覆盖'),
+        content: const Text(
+          '将覆盖 app_contract.yaml、字段映射 lock 及初始化模板。已有生成的 Dart 文件不会自动删除。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('确认覆盖'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   void _setEndpointSelection({
@@ -469,6 +507,73 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     setState(() {
       _endpointController.text = formatApiMappingEndpoints(current);
     });
+  }
+
+  Future<void> _confirmRemoveEndpoint(ApiMappingEndpointInput endpoint) async {
+    final detail = _detailFor(endpoint);
+    final selectedRequestNames = _selectedNames(
+      parameters: detail.requestParameters,
+      include: endpoint.includeRequest,
+      exclude: endpoint.excludeRequest,
+    );
+    final selectedResponseNames = _selectedNames(
+      parameters: detail.responseParameters,
+      include: endpoint.includeResponse,
+      exclude: endpoint.excludeResponse,
+    );
+    final requestCustomParameters = detail.requestParameters
+        .where(
+          (parameter) =>
+              parameter.custom &&
+              selectedRequestNames.contains(parameter.standardName),
+        )
+        .toList(growable: false);
+    final responseCustomParameters = detail.responseParameters
+        .where(
+          (parameter) =>
+              parameter.custom &&
+              selectedResponseNames.contains(parameter.standardName),
+        )
+        .toList(growable: false);
+    final decision = await showDialog<_EndpointRemovalDecision>(
+      context: context,
+      builder: (context) => _EndpointRemovalDialog(
+        endpoint: endpoint,
+        requestParameters: requestCustomParameters,
+        responseParameters: responseCustomParameters,
+      ),
+    );
+    if (decision == null || !mounted) return;
+
+    final updatedInput = _service.prepareEndpointRemoval(
+      _buildInput(),
+      endpoint: endpoint,
+      retainedRequestNames: decision.retainedRequestNames,
+      retainedResponseNames: decision.retainedResponseNames,
+    );
+    setState(() {
+      _endpointController.text = formatApiMappingEndpoints(
+        updatedInput.endpoints,
+      );
+      _customParameters = updatedInput.customParameters;
+      _error = null;
+      _result = null;
+    });
+    try {
+      await _service.saveConfiguration(updatedInput);
+      await _loadEndpointDetailsFromText();
+      if (!mounted) return;
+      setState(() {
+        _result = ApiMappingOperationResult(
+          title: 'Endpoint 已删除',
+          message: '已从项目配置移除 ${endpoint.contract}。',
+          projectRoot: _projectController.text.trim(),
+        );
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    }
   }
 
   Future<void> _addCustomParameter({
@@ -701,7 +806,6 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
       backendEventClassName: _backendEventClassController.text,
       endpoints: parseApiMappingEndpoints(_endpointController.text),
       customParameters: _customParameters,
-      swaggerSource: _swaggerSourceController.text,
       parameterTemplatePath: _parameterTemplateController.text,
       sensorTemplatePath: _sensorTemplateController.text,
       backendTrackTemplatePath: _backendTemplateController.text,
@@ -763,7 +867,12 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
                   _SectionCard(title: '埋点生成', child: _buildTrackingSection()),
                   const SizedBox(height: 16),
                   _SectionCard(
-                    title: 'Endpoint',
+                    title: '本地接口库更新',
+                    child: _buildContractRefreshSection(),
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionCard(
+                    title: '目标项目接口依赖',
                     child: _buildEndpointSection(),
                   ),
                   const SizedBox(height: 18),
@@ -1068,6 +1177,40 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     );
   }
 
+  Widget _buildContractRefreshSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MacFieldBlock(
+          label: 'Swagger v2 JSON',
+          icon: Icons.data_object_rounded,
+          child: MacTextField(
+            controller: _swaggerJsonController,
+            enabled: !_isWorking,
+            placeholder: '/path/to/v2-api-docs.json',
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            MacButton(
+              onPressed: _isWorking ? null : _chooseSwaggerJson,
+              icon: Icons.file_open_rounded,
+              label: '选择 JSON',
+            ),
+            MacButton(
+              onPressed: _isWorking ? null : _refreshLocalContracts,
+              icon: Icons.system_update_alt_rounded,
+              label: '导入 Swagger v2 JSON',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildEndpointSection() {
     final filter = _contractFilterController.text.trim().toLowerCase();
     final visibleContracts = _contracts
@@ -1083,25 +1226,13 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MacFieldBlock(
-          label: 'Swagger v2 JSON（可选）',
-          icon: Icons.cloud_sync_rounded,
-          child: MacTextField(
-            controller: _swaggerSourceController,
-            enabled: !_isWorking,
-            placeholder:
-                'https://example.com/v2/api-docs 或 /Users/.../v2-api-docs.json',
-            keyOverride: const Key('api_mapping_swagger_source'),
-          ),
-        ),
-        const SizedBox(height: 16),
         _buildEndpointCards(),
         const SizedBox(height: 16),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.zero,
           title: Text(
-            '高级编辑',
+            '依赖配置（高级）',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: const Color(0xFF202124),
@@ -1109,7 +1240,7 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
           ),
           children: [
             MacFieldBlock(
-              label: 'Endpoint 映射',
+              label: '接口依赖配置',
               icon: Icons.account_tree_rounded,
               child: MacTextField(
                 controller: _endpointController,
@@ -1125,7 +1256,7 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
         ),
         const SizedBox(height: 16),
         MacFieldBlock(
-          label: '内置 contract 搜索',
+          label: '本地后端接口列表',
           icon: Icons.search_rounded,
           child: MacTextField(
             controller: _contractFilterController,
@@ -1212,6 +1343,8 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
                 },
             onClearFilters: () =>
                 _clearEndpointFilters(_endpointDetails[index].input),
+            onRemove: () =>
+                _confirmRemoveEndpoint(_endpointDetails[index].input),
             onAddParameter: (response) => _addCustomParameter(
               endpoint: _endpointDetails[index].input,
               response: response,
@@ -1247,16 +1380,6 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
           onPressed: _isWorking ? null : () => _run(ApiMappingAction.sync),
           icon: Icons.sync_rounded,
           label: '同步生成',
-        ),
-        MacButton(
-          onPressed: _isWorking ? null : _refreshContracts,
-          icon: Icons.cloud_sync_rounded,
-          label: '刷新契约',
-        ),
-        MacButton(
-          onPressed: _isWorking ? null : () => _run(ApiMappingAction.check),
-          icon: Icons.rule_rounded,
-          label: '检查差异',
         ),
         MacButton(
           onPressed: _isWorking
@@ -1311,6 +1434,129 @@ typedef _CustomParameterDeleteRequested =
 
 enum _CustomParameterDeleteScope { endpoint, project }
 
+class _EndpointRemovalDecision {
+  const _EndpointRemovalDecision({
+    required this.retainedRequestNames,
+    required this.retainedResponseNames,
+  });
+
+  final Set<String> retainedRequestNames;
+  final Set<String> retainedResponseNames;
+}
+
+class _EndpointRemovalDialog extends StatefulWidget {
+  const _EndpointRemovalDialog({
+    required this.endpoint,
+    required this.requestParameters,
+    required this.responseParameters,
+  });
+
+  final ApiMappingEndpointInput endpoint;
+  final List<ApiMappingParameterDetail> requestParameters;
+  final List<ApiMappingParameterDetail> responseParameters;
+
+  @override
+  State<_EndpointRemovalDialog> createState() => _EndpointRemovalDialogState();
+}
+
+class _EndpointRemovalDialogState extends State<_EndpointRemovalDialog> {
+  final _retainedRequestNames = <String>{};
+  final _retainedResponseNames = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('删除 Endpoint'),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('确认从当前项目移除 "${widget.endpoint.contract}" 吗？'),
+              const SizedBox(height: 12),
+              const Text(
+                '选择需要保留的自定义字段',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              const Text('未勾选的字段会从项目及所有 Endpoint 中移除。'),
+              if (widget.requestParameters.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('请求字段'),
+                ...widget.requestParameters.map(
+                  (parameter) => CheckboxListTile(
+                    key: Key(
+                      'api_mapping_retain_request_${parameter.standardName}',
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(parameter.standardName),
+                    subtitle: Text(parameter.dartType),
+                    value: _retainedRequestNames.contains(
+                      parameter.standardName,
+                    ),
+                    onChanged: (value) => setState(() {
+                      if (value ?? false) {
+                        _retainedRequestNames.add(parameter.standardName);
+                      } else {
+                        _retainedRequestNames.remove(parameter.standardName);
+                      }
+                    }),
+                  ),
+                ),
+              ],
+              if (widget.responseParameters.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                const Text('响应字段'),
+                ...widget.responseParameters.map(
+                  (parameter) => CheckboxListTile(
+                    key: Key(
+                      'api_mapping_retain_response_${parameter.standardName}',
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(parameter.standardName),
+                    subtitle: Text(parameter.dartType),
+                    value: _retainedResponseNames.contains(
+                      parameter.standardName,
+                    ),
+                    onChanged: (value) => setState(() {
+                      if (value ?? false) {
+                        _retainedResponseNames.add(parameter.standardName);
+                      } else {
+                        _retainedResponseNames.remove(parameter.standardName);
+                      }
+                    }),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(
+            _EndpointRemovalDecision(
+              retainedRequestNames: _retainedRequestNames,
+              retainedResponseNames: _retainedResponseNames,
+            ),
+          ),
+          child: const Text('删除'),
+        ),
+      ],
+    );
+  }
+}
+
 class _EndpointDetailCard extends StatelessWidget {
   const _EndpointDetailCard({
     required this.detail,
@@ -1318,6 +1564,7 @@ class _EndpointDetailCard extends StatelessWidget {
     required this.selectedResponseNames,
     required this.onSelectionChanged,
     required this.onClearFilters,
+    required this.onRemove,
     required this.onAddParameter,
     required this.onDeleteCustomParameter,
   });
@@ -1327,6 +1574,7 @@ class _EndpointDetailCard extends StatelessWidget {
   final Set<String> selectedResponseNames;
   final _EndpointSelectionChanged onSelectionChanged;
   final VoidCallback onClearFilters;
+  final VoidCallback onRemove;
   final ValueChanged<bool> onAddParameter;
   final _CustomParameterDeleteRequested onDeleteCustomParameter;
 
@@ -1376,6 +1624,12 @@ class _EndpointDetailCard extends StatelessWidget {
             _TinyCount(
               label: '响应',
               value: '${selectedResponseNames.length}/$responseCount',
+            ),
+            IconButton(
+              tooltip: '删除 Endpoint',
+              visualDensity: VisualDensity.compact,
+              onPressed: onRemove,
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
             ),
             const Icon(Icons.expand_more_rounded),
           ],
@@ -1540,28 +1794,31 @@ class _ParameterGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF5F6368),
-                  fontWeight: FontWeight.w700,
-                ),
+    return ExpansionTile(
+      key: ValueKey<String>('api_parameter_group_$title'),
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: EdgeInsets.zero,
+      initiallyExpanded: false,
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: const Color(0xFF5F6368),
+                fontWeight: FontWeight.w700,
               ),
             ),
-            TextButton.icon(
-              onPressed: onAddParameter,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('新增字段'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+          ),
+          TextButton.icon(
+            onPressed: onAddParameter,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('新增字段'),
+          ),
+        ],
+      ),
+      children: [
+        const SizedBox(height: 4),
         if (parameters.isEmpty)
           _InlineInfo(
             icon: Icons.info_outline_rounded,

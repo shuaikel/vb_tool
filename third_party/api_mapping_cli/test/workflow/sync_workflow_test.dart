@@ -137,6 +137,47 @@ void main() {
           lock.backendTrackDartOutput, 'lib/generated/renamed_backend.g.dart');
     });
 
+    test('replaces generated API definitions after an endpoint is removed',
+        () async {
+      final mapping = Directory('${project.path}/tool/api_mapping');
+      await File('${mapping.path}/contracts/logout.yaml').writeAsString('''
+schemaVersion: 1
+endpoint: "logout"
+description: "Logout endpoint"
+verified: true
+parameters:
+  - standardName: "deviceId"
+    dartType: "String"
+    required: true
+    description: "Device identifier"
+    verified: true
+''');
+      final config = File('${mapping.path}/app_contract.yaml');
+      await config.writeAsString((await config.readAsString()).replaceFirst(
+        '  - contract: "login.yaml"\n    mappedName: "login"',
+        '  - contract: "login.yaml"\n'
+        '    mappedName: "login"\n'
+        '  - contract: "logout.yaml"\n'
+        '    mappedName: "logout"',
+      ));
+
+      await SyncWorkflow().sync(request);
+      final output = File('${project.path}/lib/generated/sample_api.g.dart');
+      expect(await output.readAsString(), contains('SampleLoginRequestParameters'));
+      expect(await output.readAsString(), contains('SampleLogoutRequestParameters'));
+
+      await config.writeAsString((await config.readAsString()).replaceFirst(
+        '  - contract: "login.yaml"\n'
+        '    mappedName: "login"\n',
+        '',
+      ));
+      await SyncWorkflow().sync(request);
+
+      final updatedOutput = await output.readAsString();
+      expect(updatedOutput, isNot(contains('SampleLoginRequestParameters')));
+      expect(updatedOutput, contains('SampleLogoutRequestParameters'));
+    });
+
     test('refuses an unmarked previous tracking target without changes',
         () async {
       await SyncWorkflow().sync(request);

@@ -15,6 +15,7 @@ final class InitRequest {
   const InitRequest({
     required this.app,
     required this.appVersion,
+    this.appKey = '',
     required this.namingSeed,
     required this.templatePath,
     required this.templateText,
@@ -27,6 +28,7 @@ final class InitRequest {
 
   final String app;
   final String appVersion;
+  final String appKey;
   final String namingSeed;
   final String templatePath;
   final String templateText;
@@ -96,7 +98,7 @@ final class InitWorkflow {
       schemaVersion: 1,
       app: request.app,
       appVersion: request.appVersion,
-      appKey: '',
+      appKey: request.appKey.trim(),
       namingSeed: request.namingSeed,
       templatePath: request.templatePath,
       generation: request.generation,
@@ -108,20 +110,24 @@ final class InitWorkflow {
     final lock = MappingLock(
       schemaVersion: 1,
       app: request.app,
-      seedFingerprint:
-          const AliasGenerator().seedFingerprint(request.namingSeed),
+      seedFingerprint: const AliasGenerator().seedFingerprint(
+        request.namingSeed,
+        appKey: request.appKey,
+      ),
       parameters: parameters,
     );
     final initializer = const TrackingLockInitializer();
     final sensorLock = initializer.sensor(
       app: request.app,
       appVersion: request.appVersion,
+      appKey: request.appKey,
       namingSeed: request.namingSeed,
       rows: sensorWorkbook.rows,
     );
     final backendTrackLock = initializer.backendTrack(
       app: request.app,
       appVersion: request.appVersion,
+      appKey: request.appKey,
       namingSeed: request.namingSeed,
       rows: backendTrackWorkbook.rows,
     );
@@ -136,6 +142,7 @@ final class InitWorkflow {
         request.generation.mappedNameMember,
         sensorImportedCount: sensorLock.mappings.length,
         backendTrackImportedCount: backendTrackLock.events.length,
+        configuredAppKey: config.appKey,
         detectedAppKey: importedAppKeys.isEmpty ? null : importedAppKeys.single,
       ),
     );
@@ -147,6 +154,7 @@ final class InitWorkflow {
     String mappedNameMember, {
     required int sensorImportedCount,
     required int backendTrackImportedCount,
+    required String configuredAppKey,
     required String? detectedAppKey,
   }) {
     final buffer = StringBuffer('# Existing CSV import report\n');
@@ -193,12 +201,17 @@ final class InitWorkflow {
     buffer.writeln('Imported local names: $backendTrackImportedCount.');
     buffer.writeln('检测到的 App key: ${detectedAppKey ?? '无（空模板）'}。');
     buffer.writeln('\n## App key next step');
-    buffer.writeln(
-      '`tool/api_mapping/app_contract.yaml` keeps `appKey` empty after init. '
-      'It must be filled in manually before running `sync` or `check`.',
-    );
-    buffer.writeln('初始化后 `app_contract.yaml` 中的 `appKey` 仍为空，'
-        '需由开发者手动填写后才能执行 `sync` 或 `check`。');
+    if (configuredAppKey.trim().isEmpty) {
+      buffer.writeln(
+        '`tool/api_mapping/app_contract.yaml` keeps `appKey` empty after init. '
+        'It must be filled in manually before running `sync` or `check`.',
+      );
+      buffer.writeln('初始化后 `app_contract.yaml` 中的 `appKey` 仍为空，'
+          '需由开发者手动填写后才能执行 `sync` 或 `check`。');
+    } else {
+      buffer.writeln('Configured App key: `$configuredAppKey`.');
+      buffer.writeln('已配置 App key：`$configuredAppKey`。');
+    }
     if (detectedAppKey != null) {
       buffer.writeln(
         'The detected imported App key `$detectedAppKey` can be used as a reference.',

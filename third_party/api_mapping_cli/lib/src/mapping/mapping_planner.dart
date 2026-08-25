@@ -53,6 +53,7 @@ final class MappingPlanner {
         if (entry == null) {
           final wireName = const AliasGenerator().generate(
             seed: config.namingSeed,
+            appKey: config.appKey,
             standardName: parameter.standardName,
             reserved: reserved,
           );
@@ -141,7 +142,10 @@ final class MappingPlanner {
       lock: MappingLock(
         schemaVersion: lock.schemaVersion,
         app: lock.app,
-        seedFingerprint: lock.seedFingerprint,
+        seedFingerprint: const AliasGenerator().seedFingerprint(
+          config.namingSeed,
+          appKey: config.appKey,
+        ),
         parameters: plannedEntries,
       ),
       endpoints: List<ResolvedEndpoint>.unmodifiable(resolvedEndpoints),
@@ -238,10 +242,14 @@ final class MappingPlanner {
         <String, Object?>{'configApp': config.app, 'lockApp': lock.app},
       );
     }
-    final expectedFingerprint = const AliasGenerator().seedFingerprint(
+    const aliases = AliasGenerator();
+    final expectedFingerprint = aliases.seedFingerprint(
       config.namingSeed,
+      appKey: config.appKey,
     );
-    if (lock.seedFingerprint != expectedFingerprint) {
+    final legacyFingerprint = aliases.seedFingerprint(config.namingSeed);
+    if (lock.seedFingerprint != expectedFingerprint &&
+        lock.seedFingerprint != legacyFingerprint) {
       throw _failure(
         'mapping_lock.seed.changed',
         'The naming seed does not match the mapping lock fingerprint.',

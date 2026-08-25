@@ -37,7 +37,6 @@ dependencies:
   archive: ^4.0.9
   xml: ^6.6.1
   ffmpeg_kit_flutter_new_audio: ^2.3.2
-  image: ^4.3.0
   path: ^1.9.1
   api_mapping_cli:
     path: third_party/api_mapping_cli

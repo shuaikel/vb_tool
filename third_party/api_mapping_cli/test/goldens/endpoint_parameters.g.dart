@@ -5,8 +5,8 @@
 /// App 接口映射：x7r2。
 final class AiListenX7r2RequestParameters {
   const AiListenX7r2RequestParameters({
-    required this.p_q7mce2nab4dk,
-    this.p_q7mx7db2ef4a,
+    required this.jK_qebEx6lXAVx,
+    this.VUZ_PrSpRaa,
   });
 
   static const String apiName = 'x7r2';
@@ -14,15 +14,15 @@ final class AiListenX7r2RequestParameters {
   /// 标准参数：appId。
   ///
   /// 类型：String。必传。应用标识。
-  final String p_q7mce2nab4dk;
+  final String jK_qebEx6lXAVx;
 
   /// 标准参数：userId。
   ///
   /// 类型：String。可选。用户标识。
-  final String? p_q7mx7db2ef4a;
+  final String? VUZ_PrSpRaa;
 
   Map<String, dynamic> toMappedMap() => {
-        'p_q7mce2nab4dk': p_q7mce2nab4dk,
-        if (p_q7mx7db2ef4a != null) 'p_q7mx7db2ef4a': p_q7mx7db2ef4a,
+        'p_q7mce2nab4dk': jK_qebEx6lXAVx,
+        if (VUZ_PrSpRaa != null) 'p_q7mx7db2ef4a': VUZ_PrSpRaa,
       };
 }

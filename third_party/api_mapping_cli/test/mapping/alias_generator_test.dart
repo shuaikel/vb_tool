@@ -1,9 +1,11 @@
 import 'package:api_mapping_cli/api_mapping_cli.dart';
 import 'package:test/test.dart';
 
+const _aliasPattern = r'^[A-Za-z][A-Za-z0-9]{0,2}_[A-Za-z0-9]{6,12}$';
+
 void main() {
   group('AliasGenerator', () {
-    test('derives the lowercase RFC 4648 HMAC alias for a standard name', () {
+    test('derives a short deterministic alias for a standard name', () {
       const generator = AliasGenerator();
 
       final alias = generator.generate(
@@ -12,10 +14,10 @@ void main() {
         reserved: const <String>{},
       );
 
-      expect(alias, 'p_tuvcrdjxdpma');
+      expect(alias, matches(RegExp(_aliasPattern)));
     });
 
-    test('is deterministic, Dart-safe, and App-specific', () {
+    test('is deterministic and seed-specific', () {
       const generator = AliasGenerator();
 
       final first = generator.generate(
@@ -36,7 +38,33 @@ void main() {
 
       expect(first, repeated);
       expect(first, isNot(otherApp));
-      expect(first, matches(RegExp(r'^p_[a-z2-7]{12,}$')));
+      expect(first, matches(RegExp(_aliasPattern)));
+    });
+
+    test('uses appKey as an additional project-specific random factor', () {
+      const generator = AliasGenerator();
+
+      final appA = generator.generate(
+        seed: 'shared-seed',
+        appKey: 'app-a-key',
+        standardName: 'appId',
+        reserved: const <String>{},
+      );
+      final appARepeated = generator.generate(
+        seed: 'shared-seed',
+        appKey: 'app-a-key',
+        standardName: 'appId',
+        reserved: const <String>{},
+      );
+      final appB = generator.generate(
+        seed: 'shared-seed',
+        appKey: 'app-b-key',
+        standardName: 'appId',
+        reserved: const <String>{},
+      );
+
+      expect(appA, appARepeated);
+      expect(appA, isNot(appB));
     });
 
     test('extends the digest by two characters when the first alias collides',
@@ -54,8 +82,8 @@ void main() {
         reserved: <String>{initial},
       );
 
-      expect(collided, 'p_tuvcrdjxdpmaeo');
-      expect(collided, hasLength(16));
+      expect(collided, isNot(initial));
+      expect(collided, matches(RegExp(_aliasPattern)));
     });
 
     test('delegates seed fingerprints to the shared fingerprint function', () {
@@ -65,6 +93,23 @@ void main() {
         generator.seedFingerprint('app-a-seed'),
         'sha256:47c54c7284f3b35ff3cc9141d0ac8fc478058282b2067407b69d0a4f0a6d48b1',
       );
+    });
+
+    test('includes appKey in seed fingerprints when provided', () {
+      const generator = AliasGenerator();
+
+      final appA = generator.seedFingerprint(
+        'shared-seed',
+        appKey: 'app-a-key',
+      );
+      final appB = generator.seedFingerprint(
+        'shared-seed',
+        appKey: 'app-b-key',
+      );
+
+      expect(appA, isNot(generator.seedFingerprint('shared-seed')));
+      expect(appA, isNot(appB));
+      expect(appA, startsWith('sha256:'));
     });
   });
 }

@@ -49,7 +49,6 @@ void main() {
     expect(find.text('图片纠偏'), findsOneWidget);
     expect(find.text('视频模糊叠加'), findsOneWidget);
     expect(find.text('Apple SKU 查询'), findsNothing);
-    expect(find.text('周报生成'), findsNothing);
     expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
   });
 
@@ -89,7 +88,7 @@ void main() {
     },
   );
 
-  testWidgets('image deskew page exposes method and output controls', (
+  testWidgets('image deskew page exposes document scan controls', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const XwToolApp());
@@ -103,10 +102,9 @@ void main() {
     expect(find.text('图片纠偏'), findsWidgets);
     expect(find.text('图片路径'), findsOneWidget);
     expect(find.text('输出路径'), findsOneWidget);
-    expect(find.text('纠偏方式'), findsOneWidget);
-    expect(find.text('处理后端'), findsOneWidget);
-    expect(find.text('基于轮廓'), findsOneWidget);
-    expect(find.text('纯 Dart'), findsOneWidget);
+    expect(find.text('文档透视校正'), findsOneWidget);
+    expect(find.text('Vision 矩形检测'), findsOneWidget);
+    expect(find.text('四点透视校正'), findsOneWidget);
     expect(find.text('开始纠偏'), findsOneWidget);
   });
 
@@ -629,88 +627,30 @@ void main() {
     },
   );
 
-  test('image deskew methods and backends map to arguments and labels', () {
-    expect(imageDeskewMethodValue(ImageDeskewMethod.contour), 'contour');
-    expect(imageDeskewMethodValue(ImageDeskewMethod.hough), 'hough');
-    expect(imageDeskewMethodLabel(ImageDeskewMethod.contour), '基于轮廓');
-    expect(imageDeskewMethodLabel(ImageDeskewMethod.hough), 'Hough 变换');
-    expect(parseImageDeskewMethod('hough'), ImageDeskewMethod.hough);
-    expect(parseImageDeskewMethod('contour'), ImageDeskewMethod.contour);
-    expect(imageDeskewBackendValue(ImageDeskewBackend.dart), 'dart');
-    expect(imageDeskewBackendValue(ImageDeskewBackend.native), 'native');
-    expect(imageDeskewBackendLabel(ImageDeskewBackend.dart), '纯 Dart');
-    expect(
-      imageDeskewBackendLabel(ImageDeskewBackend.native),
-      '原生 MethodChannel',
-    );
-    expect(parseImageDeskewBackend('native'), ImageDeskewBackend.native);
-    expect(parseImageDeskewBackend('dart'), ImageDeskewBackend.dart);
-  });
-
   test('parses image deskew result', () {
     final result = ImageDeskewResult.fromJson({
       'inputPath': '/tmp/in.png',
       'outputPath': '/tmp/out.png',
-      'method': 'hough',
-      'backend': 'native',
-      'angle': -3.25,
+      'wasDocumentDetected': true,
+      'confidence': 0.86,
+      'processingTimeMs': 215,
       'width': 1024,
       'height': 768,
+      'stages': [
+        {'label': 'original', 'path': '/tmp/original.jpg'},
+        {'label': 'enhanced', 'path': '/tmp/out.png'},
+      ],
     });
 
-    expect(result.method, ImageDeskewMethod.hough);
-    expect(result.backend, ImageDeskewBackend.native);
-    expect(result.angle, -3.25);
+    expect(result.wasDocumentDetected, isTrue);
+    expect(result.confidence, 0.86);
+    expect(result.processingTimeMs, 215);
     expect(result.width, 1024);
     expect(result.height, 768);
-    expect(formatImageDeskewSummary(result), contains('Hough 变换'));
-    expect(formatImageDeskewSummary(result), contains('-3.25°'));
-  });
-
-  test('image deskew service runs app internal dart deskew', () async {
-    final temp = await Directory.systemTemp.createTemp('xwtool-deskew-test-');
-    addTearDown(() async {
-      if (await temp.exists()) {
-        await temp.delete(recursive: true);
-      }
-    });
-
-    final input = File('${temp.path}/input.png');
-    final output = File('${temp.path}/output.png');
-    final houghOutput = File('${temp.path}/output_hough.png');
-    await input.writeAsBytes(
-      base64Decode(
-        'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAtUlEQVRoBdXBQQEDQRAEoS7/oomB7P8Gwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrDLwi4LuyzssrC3ah+APYQ9VPsM7J+wt2ofgD2EXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ2WdhlYZeFXRZ22Q8tmsiBGOiazAAAAABJRU5ErkJggg==',
-      ),
-    );
-
-    final result = await ImageDeskewService().deskew(
-      inputPath: input.path,
-      outputPath: output.path,
-      method: ImageDeskewMethod.contour,
-      backend: ImageDeskewBackend.dart,
-    );
-
-    expect(result.method, ImageDeskewMethod.contour);
-    expect(result.backend, ImageDeskewBackend.dart);
-    expect(result.outputPath, output.path);
-    expect(result.width, greaterThan(0));
-    expect(result.height, greaterThan(0));
-    expect(await output.exists(), isTrue);
-
-    final houghResult = await ImageDeskewService().deskew(
-      inputPath: input.path,
-      outputPath: houghOutput.path,
-      method: ImageDeskewMethod.hough,
-      backend: ImageDeskewBackend.dart,
-    );
-
-    expect(houghResult.method, ImageDeskewMethod.hough);
-    expect(houghResult.backend, ImageDeskewBackend.dart);
-    expect(houghResult.outputPath, houghOutput.path);
-    expect(houghResult.width, greaterThan(0));
-    expect(houghResult.height, greaterThan(0));
-    expect(await houghOutput.exists(), isTrue);
+    expect(result.stages, hasLength(2));
+    expect(result.stages.last.label, 'enhanced');
+    expect(formatImageDeskewSummary(result), contains('已检测到文档边缘'));
+    expect(formatImageDeskewSummary(result), contains('215 ms'));
   });
 
   test('ocr image picker limits selection to image files', () {
@@ -788,18 +728,6 @@ void main() {
     expect(args, ['simctl', 'install', 'ABCD-1234', '/tmp/Runner.app']);
   });
 
-  testWidgets('weekly report page exposes repository and schedule inputs', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const MaterialApp(home: WeeklyReportPage()));
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text('仓库与排期'), findsOneWidget);
-    expect(find.text('仓库地址或本地路径'), findsOneWidget);
-    expect(find.text('项目排期表'), findsOneWidget);
-    expect(find.text('生成周报'), findsOneWidget);
-  });
-
   testWidgets('api mapping page exposes project and generation controls', (
     WidgetTester tester,
   ) async {
@@ -810,12 +738,15 @@ void main() {
     expect(find.text('Flutter 项目目录'), findsOneWidget);
     expect(find.text('接口参数生成'), findsOneWidget);
     expect(find.text('埋点生成'), findsOneWidget);
-    expect(find.text('Endpoint'), findsOneWidget);
-    expect(find.text('Swagger v2 JSON（可选）'), findsOneWidget);
+    expect(find.text('本地接口库更新'), findsOneWidget);
+    expect(find.text('导入 Swagger v2 JSON'), findsOneWidget);
+    expect(find.text('目标项目接口依赖'), findsOneWidget);
+    expect(find.text('依赖配置（高级）'), findsOneWidget);
+    expect(find.text('本地后端接口列表'), findsOneWidget);
     expect(find.text('初始化'), findsOneWidget);
     expect(find.text('同步生成'), findsOneWidget);
-    expect(find.text('刷新契约'), findsOneWidget);
-    expect(find.text('检查差异'), findsOneWidget);
+    expect(find.text('刷新契约'), findsNothing);
+    expect(find.text('检查差异'), findsNothing);
     expect(find.text('导出字段映射'), findsOneWidget);
   });
 
@@ -847,17 +778,193 @@ doCommonUserInfo.yaml,/user/fetchInfo
     );
   });
 
-  test('api mapping initialize skips projects with existing config', () async {
-    final project = await Directory.systemTemp.createTemp('xwtool_mapping_');
+  test('api mapping saves endpoint removal to project config', () async {
+    final project = await Directory.systemTemp.createTemp(
+      'xwtool_mapping_remove_endpoint_',
+    );
     addTearDown(() => project.delete(recursive: true));
-    final mappingDirectory = Directory('${project.path}/tool/api_mapping');
-    await mappingDirectory.create(recursive: true);
-    await File(
-      '${mappingDirectory.path}/app_contract.yaml',
-    ).writeAsString('schemaVersion: 1');
+    await Directory('${project.path}/lib/network').create(recursive: true);
+    await Directory('${project.path}/lib/sensor').create(recursive: true);
+    await Directory('${project.path}/lib/track').create(recursive: true);
+    final service = ApiMappingService();
+    final input = ApiMappingFormInput(
+      projectRoot: project.path,
+      app: 'omnicaster',
+      appVersion: '1.0.0',
+      appKey: 'YZZHAWMGGJGVZMSS',
+      dartOutput: 'lib/network/networkDefine.g.dart',
+      classPrefix: 'OM',
+      classSuffix: 'Interface',
+      mappedNameMember: 'interfaceName',
+      sensorLocalNamePrefix: 'OM',
+      sensorDartOutput: 'lib/sensor/sensorDefine.g.dart',
+      sensorEventClassName: 'OMSensorEvents',
+      sensorEventPropertyClassName: 'OMSensorEventProperties',
+      sensorUserPropertyClassName: 'OMSensorUserProperties',
+      backendLocalNamePrefix: 'OM',
+      backendDartOutput: 'lib/track/trackDefine.g.dart',
+      backendEventClassName: 'OMBackendTrackEvents',
+      endpoints: const <ApiMappingEndpointInput>[
+        ApiMappingEndpointInput(
+          contract: 'heartbeat.yaml',
+          mappedName: '/api/router/uploadStatus',
+        ),
+        ApiMappingEndpointInput(
+          contract: 'doCommonUserInfo.yaml',
+          mappedName: 'doCommonUserInfo',
+        ),
+      ],
+    );
 
-    final result = await ApiMappingService().initialize(
-      ApiMappingFormInput(
+    await service.initialize(input);
+    await service.saveConfiguration(
+      input.copyWith(
+        endpoints: const <ApiMappingEndpointInput>[
+          ApiMappingEndpointInput(
+            contract: 'doCommonUserInfo.yaml',
+            mappedName: 'doCommonUserInfo',
+          ),
+        ],
+      ),
+    );
+
+    final config = await service.readConfig(project.path);
+    expect(config, isNotNull);
+    expect(config!.endpoints, hasLength(1));
+    expect(config.endpoints.single.contract, 'doCommonUserInfo.yaml');
+  });
+
+  test('api mapping endpoint removal preserves selected custom fields', () {
+    final input = ApiMappingFormInput(
+      projectRoot: '/tmp/project',
+      app: 'omnicaster',
+      appVersion: '1.0.0',
+      appKey: 'YZZHAWMGGJGVZMSS',
+      dartOutput: 'lib/network/networkDefine.g.dart',
+      classPrefix: 'OM',
+      classSuffix: 'Interface',
+      mappedNameMember: 'interfaceName',
+      sensorLocalNamePrefix: 'OM',
+      sensorDartOutput: 'lib/sensor/sensorDefine.g.dart',
+      sensorEventClassName: 'OMSensorEvents',
+      sensorEventPropertyClassName: 'OMSensorEventProperties',
+      sensorUserPropertyClassName: 'OMSensorUserProperties',
+      backendLocalNamePrefix: 'OM',
+      backendDartOutput: 'lib/track/trackDefine.g.dart',
+      backendEventClassName: 'OMBackendTrackEvents',
+      endpoints: const <ApiMappingEndpointInput>[
+        ApiMappingEndpointInput(
+          contract: 'doCommonUserInfo.yaml',
+          mappedName: 'doCommonUserInfo',
+          includeRequest: <String>{'routerName', 'deviceToken'},
+        ),
+      ],
+      customParameters: const <ApiMappingParameterDetail>[
+        ApiMappingParameterDetail(
+          standardName: 'routerName',
+          dartType: 'String',
+          required: false,
+          description: '保留字段',
+          custom: true,
+          scope: api_mapping.AppCustomParameterScope.request,
+        ),
+        ApiMappingParameterDetail(
+          standardName: 'deviceToken',
+          dartType: 'String',
+          required: false,
+          description: '随接口删除字段',
+          custom: true,
+          scope: api_mapping.AppCustomParameterScope.request,
+        ),
+      ],
+    );
+
+    final updated = ApiMappingService().prepareEndpointRemoval(
+      input,
+      endpoint: input.endpoints.single,
+      retainedRequestNames: const <String>{'routerName'},
+      retainedResponseNames: const <String>{},
+    );
+
+    expect(updated.endpoints, isEmpty);
+    expect(
+      updated.customParameters.map((parameter) => parameter.standardName),
+      <String>['routerName'],
+    );
+  });
+
+  test(
+    'endpoint removal deletes unretained custom fields from other endpoints',
+    () {
+      final input = ApiMappingFormInput(
+        projectRoot: '/tmp/project',
+        app: 'omnicaster',
+        appVersion: '1.0.0',
+        appKey: 'YZZHAWMGGJGVZMSS',
+        dartOutput: 'lib/network/networkDefine.g.dart',
+        classPrefix: 'OM',
+        classSuffix: 'Interface',
+        mappedNameMember: 'interfaceName',
+        sensorLocalNamePrefix: 'OM',
+        sensorDartOutput: 'lib/sensor/sensorDefine.g.dart',
+        sensorEventClassName: 'OMSensorEvents',
+        sensorEventPropertyClassName: 'OMSensorEventProperties',
+        sensorUserPropertyClassName: 'OMSensorUserProperties',
+        backendLocalNamePrefix: 'OM',
+        backendDartOutput: 'lib/track/trackDefine.g.dart',
+        backendEventClassName: 'OMBackendTrackEvents',
+        endpoints: const <ApiMappingEndpointInput>[
+          ApiMappingEndpointInput(
+            contract: 'doCommonUserInfo.yaml',
+            mappedName: 'doCommonUserInfo',
+            includeRequest: <String>{'routerName'},
+          ),
+          ApiMappingEndpointInput(
+            contract: 'heartbeat.yaml',
+            mappedName: '/api/router/uploadStatus',
+            includeRequest: <String>{'routerName'},
+          ),
+        ],
+        customParameters: const <ApiMappingParameterDetail>[
+          ApiMappingParameterDetail(
+            standardName: 'routerName',
+            dartType: 'String',
+            required: false,
+            description: '由第一个接口新增',
+            custom: true,
+            scope: api_mapping.AppCustomParameterScope.request,
+          ),
+        ],
+      );
+
+      final updated = ApiMappingService().prepareEndpointRemoval(
+        input,
+        endpoint: input.endpoints.first,
+        retainedRequestNames: const <String>{},
+        retainedResponseNames: const <String>{},
+      );
+
+      expect(updated.customParameters, isEmpty);
+      expect(updated.endpoints, hasLength(1));
+      expect(updated.endpoints.single.includeRequest, isEmpty);
+    },
+  );
+
+  test(
+    'api mapping initialize only overwrites an existing project explicitly',
+    () async {
+      final project = await Directory.systemTemp.createTemp('xwtool_mapping_');
+      addTearDown(() => project.delete(recursive: true));
+      final mappingDirectory = Directory('${project.path}/tool/api_mapping');
+      await mappingDirectory.create(recursive: true);
+      await Directory('${project.path}/lib/network').create(recursive: true);
+      await Directory('${project.path}/lib/sensor').create(recursive: true);
+      await Directory('${project.path}/lib/track').create(recursive: true);
+      await File(
+        '${mappingDirectory.path}/app_contract.yaml',
+      ).writeAsString('schemaVersion: 1');
+
+      final input = ApiMappingFormInput(
         projectRoot: project.path,
         app: 'omnicaster',
         appVersion: '1.0.0',
@@ -875,11 +982,19 @@ doCommonUserInfo.yaml,/user/fetchInfo
         backendDartOutput: 'lib/track/trackDefine.g.dart',
         backendEventClassName: 'OMBackendTrackEvents',
         endpoints: const <ApiMappingEndpointInput>[],
-      ),
-    );
+      );
+      final service = ApiMappingService();
+      final result = await service.initialize(input);
 
-    expect(result.title, '已有配置');
-  });
+      expect(result.title, '已有配置');
+      final overwritten = await service.initialize(
+        input,
+        overwriteExisting: true,
+      );
+      expect(overwritten.title, '初始化完成');
+      expect((await service.readConfig(project.path))!.app, 'omnicaster');
+    },
+  );
 
   test(
     'api mapping endpoint details expose request fields and response model',
@@ -962,7 +1077,12 @@ doCommonUserInfo.yaml,/user/fetchInfo
 
       expect(result.title, '导出完成');
       expect(csv, startsWith('"标准字段英文名称","映射字段名"'));
-      expect(csv, contains('"routerName","p_'));
+      expect(
+        csv,
+        matches(
+          RegExp(r'"routerName","[A-Za-z][A-Za-z0-9]{0,2}_[A-Za-z0-9]{6,12}"'),
+        ),
+      );
     },
   );
 
@@ -1087,242 +1207,6 @@ doCommonUserInfo.yaml,/user/fetchInfo
       formatIosOcrAnnotatedImageSummary(annotated),
       contains('标注 1 个文本区域'),
     );
-  });
-
-  test('calculates current natural week range from monday to next monday', () {
-    final range = currentNaturalWeekRange(DateTime(2026, 7, 8, 16, 30));
-
-    expect(range.start, DateTime(2026, 7, 6));
-    expect(range.endExclusive, DateTime(2026, 7, 13));
-    expect(formatWeeklyReportDateRange(range), '2026.07.06-2026.07.12');
-  });
-
-  test('parses weekly report repository input with de-duplication', () {
-    final repositories = parseWeeklyReportRepositoryInput('''
-/Users/shuaike/Desktop/code/AIListen
-https://gitlab.example.com/app/ios.git
-/Users/shuaike/Desktop/code/AIListen
-''');
-
-    expect(repositories, [
-      '/Users/shuaike/Desktop/code/AIListen',
-      'https://gitlab.example.com/app/ios.git',
-    ]);
-  });
-
-  test('parses schedule rows assigned to target owner', () {
-    final items = parseWeeklyScheduleTable(
-      '''
-项目,需求,负责人,状态,排期
-AIListen,订阅页优化,帅科,开发中,1.1.0
-AIListen,服务端接口,张三,开发中,1.1.0
-XWTool,周报生成,帅科,已完成,工具箱
-''',
-      sourceName: 'plan.csv',
-      ownerKeyword: '帅科',
-    );
-
-    expect(items.map((item) => item.project), ['AIListen', 'XWTool']);
-    expect(items.map((item) => item.title), ['订阅页优化', '周报生成']);
-  });
-
-  test('parses xlsx schedule rows assigned to target owner', () {
-    final bytes = _buildWeeklyScheduleWorkbookBytes();
-
-    final items = parseWeeklyScheduleXlsxBytes(
-      bytes,
-      sourceName: 'plan.xlsx',
-      ownerKeyword: '帅科',
-    );
-
-    expect(items.length, 1);
-    expect(items.single.project, 'AIListen');
-    expect(items.single.title, '订阅页优化');
-  });
-
-  test('generates concise weekly report grouped by project', () {
-    final result = buildWeeklyReportResult(
-      range: WeeklyReportRange(
-        start: DateTime(2026, 7, 6),
-        endExclusive: DateTime(2026, 7, 13),
-      ),
-      commits: [
-        WeeklyGitCommit(
-          project: 'AIListen',
-          hash: 'abc123',
-          author: 'shuaike',
-          email: 's@example.com',
-          date: DateTime(2026, 7, 7),
-          subject: '优化订阅页 SKU 默认周期文案',
-        ),
-        WeeklyGitCommit(
-          project: 'AIListen',
-          hash: 'def456',
-          author: 'shuaike',
-          email: 's@example.com',
-          date: DateTime(2026, 7, 8),
-          subject: '重构音色语言映射逻辑',
-        ),
-      ],
-      schedules: [
-        WeeklyScheduleItem(
-          project: 'AIListen',
-          title: '1.1.0 订阅页优化',
-          owner: '帅科',
-          status: '开发中',
-          plan: '1.1.0',
-          sourceName: 'plan.csv',
-        ),
-      ],
-    );
-
-    expect(result.text, contains('AIListen'));
-    expect(result.text, contains('本周主要围绕 1.1.0'));
-    expect(result.text, contains('订阅页优化'));
-    expect(result.text, contains('音色语言映射'));
-  });
-
-  test(
-    'summarizes weekly report by work themes instead of raw git subjects',
-    () {
-      final result = buildWeeklyReportResult(
-        range: WeeklyReportRange(
-          start: DateTime(2026, 7, 6),
-          endExclusive: DateTime(2026, 7, 13),
-        ),
-        commits: [
-          WeeklyGitCommit(
-            project: 'AIListen',
-            hash: 'abc123',
-            author: 'shuaike',
-            email: 's@example.com',
-            date: DateTime(2026, 7, 7),
-            subject: 'fix: SKU 默认周期文案',
-          ),
-          WeeklyGitCommit(
-            project: 'AIListen',
-            hash: 'def456',
-            author: 'shuaike',
-            email: 's@example.com',
-            date: DateTime(2026, 7, 8),
-            subject: 'refactor: 整理 la_voice_model 语言注册和音色映射',
-          ),
-          WeeklyGitCommit(
-            project: 'AIListen',
-            hash: 'ghi789',
-            author: 'shuaike',
-            email: 's@example.com',
-            date: DateTime(2026, 7, 9),
-            subject: 'fix: 协议链接赋值和试听音频缺失',
-          ),
-          WeeklyGitCommit(
-            project: 'AIListen',
-            hash: 'jkl012',
-            author: 'shuaike',
-            email: 's@example.com',
-            date: DateTime(2026, 7, 9),
-            subject: 'Merge branch develop into feature/voice',
-          ),
-        ],
-        schedules: [
-          WeeklyScheduleItem(
-            project: 'AIListen',
-            title: '1.1.0 订阅页优化',
-            owner: '帅科',
-            status: '开发中',
-            plan: '1.1.0',
-            sourceName: 'plan.xlsx',
-          ),
-          WeeklyScheduleItem(
-            project: 'AIListen',
-            title: '音色主页语言与口音适配',
-            owner: '帅科',
-            status: '联调中',
-            plan: '1.1.0',
-            sourceName: 'plan.xlsx',
-          ),
-        ],
-      );
-
-      expect(result.text, contains('本周主要围绕 1.1.0 版本需求收尾'));
-      expect(result.text, contains('多语言业务映射与音色模型'));
-      expect(result.text, contains('订阅页、协议链接、试听音频'));
-      expect(result.text, isNot(contains('fix:')));
-      expect(result.text, isNot(contains('Merge branch')));
-    },
-  );
-
-  test('builds ai weekly report prompt from structured work context', () {
-    final context = buildWeeklyAiSummaryContext(
-      range: WeeklyReportRange(
-        start: DateTime(2026, 7, 6),
-        endExclusive: DateTime(2026, 7, 13),
-      ),
-      projects: [
-        WeeklyProjectReport(
-          project: 'AIListen',
-          commits: [
-            WeeklyGitCommit(
-              project: 'AIListen',
-              hash: 'abc123',
-              author: 'shuaike',
-              email: 's@example.com',
-              date: DateTime(2026, 7, 7),
-              subject: 'fix: SKU 默认周期文案',
-            ),
-          ],
-          schedules: [
-            WeeklyScheduleItem(
-              project: 'AIListen',
-              title: '1.1.0 订阅页优化',
-              owner: '帅科',
-              status: '开发中',
-              plan: '1.1.0',
-              sourceName: 'plan.xlsx',
-            ),
-          ],
-          summary: '',
-        ),
-      ],
-    );
-
-    expect(context, contains('请基于以下结构化工作依据生成中文周报'));
-    expect(context, contains('不要逐条罗列 Git 提交'));
-    expect(context, contains('AIListen'));
-    expect(context, contains('SKU 默认周期文案'));
-  });
-
-  test('parses openai responses api text output', () {
-    final text = parseWeeklyAiResponseText({
-      'output': [
-        {
-          'content': [
-            {'type': 'output_text', 'text': '本周主要围绕版本收尾展开。'},
-          ],
-        },
-      ],
-    });
-
-    expect(text, '本周主要围绕版本收尾展开。');
-  });
-
-  test('parses anthropic messages api text output', () {
-    final text = parseWeeklyAnthropicResponseText({
-      'content': [
-        {'type': 'text', 'text': '本周主要围绕 Claude 总结能力接入展开。'},
-      ],
-    });
-
-    expect(text, '本周主要围绕 Claude 总结能力接入展开。');
-  });
-
-  test('builds opencode weekly summary arguments with model', () {
-    final args = buildWeeklyOpencodeArguments(
-      model: 'anthropic/claude-sonnet-4-5',
-      prompt: '生成周报',
-    );
-
-    expect(args, ['run', '--model', 'anthropic/claude-sonnet-4-5', '生成周报']);
   });
 
   testWidgets('apple sku lookup page exposes product id input', (
@@ -1586,65 +1470,6 @@ XWTool,周报生成,帅科,已完成,工具箱
     expect(timestamps.map((item) => item.start), [0.0, 1.0]);
     expect(timestamps.map((item) => item.end), [1.0, 2.0]);
   });
-}
-
-List<int> _buildWeeklyScheduleWorkbookBytes() {
-  final workbook = archive.Archive()
-    ..addFile(
-      archive.ArchiveFile.bytes(
-        'xl/workbook.xml',
-        utf8.encode('''
-<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheets>
-    <sheet name="排期" sheetId="1" r:id="rId1"/>
-  </sheets>
-</workbook>
-'''),
-      ),
-    )
-    ..addFile(
-      archive.ArchiveFile.bytes(
-        'xl/_rels/workbook.xml.rels',
-        utf8.encode('''
-<Relationships>
-  <Relationship Id="rId1" Target="worksheets/sheet1.xml"/>
-</Relationships>
-'''),
-      ),
-    )
-    ..addFile(
-      archive.ArchiveFile.bytes(
-        'xl/worksheets/sheet1.xml',
-        utf8.encode('''
-<worksheet>
-  <sheetData>
-    <row r="1">
-      <c r="A1" t="inlineStr"><is><t>项目</t></is></c>
-      <c r="B1" t="inlineStr"><is><t>需求</t></is></c>
-      <c r="C1" t="inlineStr"><is><t>负责人</t></is></c>
-      <c r="D1" t="inlineStr"><is><t>状态</t></is></c>
-      <c r="E1" t="inlineStr"><is><t>排期</t></is></c>
-    </row>
-    <row r="2">
-      <c r="A2" t="inlineStr"><is><t>AIListen</t></is></c>
-      <c r="B2" t="inlineStr"><is><t>订阅页优化</t></is></c>
-      <c r="C2" t="inlineStr"><is><t>帅科</t></is></c>
-      <c r="D2" t="inlineStr"><is><t>开发中</t></is></c>
-      <c r="E2" t="inlineStr"><is><t>1.1.0</t></is></c>
-    </row>
-    <row r="3">
-      <c r="A3" t="inlineStr"><is><t>AIListen</t></is></c>
-      <c r="B3" t="inlineStr"><is><t>服务端接口</t></is></c>
-      <c r="C3" t="inlineStr"><is><t>张三</t></is></c>
-      <c r="D3" t="inlineStr"><is><t>开发中</t></is></c>
-      <c r="E3" t="inlineStr"><is><t>1.1.0</t></is></c>
-    </row>
-  </sheetData>
-</worksheet>
-'''),
-      ),
-    );
-  return archive.ZipEncoder().encodeBytes(workbook);
 }
 
 const voiceConfigJson = '''

@@ -116,6 +116,8 @@ void main() {
       'init',
       '--app',
       'new_app',
+      '--app-key',
+      'new-app-key',
       '--version',
       '1.0.0',
       '--seed',
@@ -124,6 +126,7 @@ void main() {
     ]);
 
     expect(exitCode, 0);
+    expect(captured.appKey, 'new-app-key');
     expect(captured.templateText, defaultTemplateText);
     expect(
       await File(
@@ -148,6 +151,7 @@ void main() {
     ).readAsString();
     expect(configText, contains('localNamePrefix: "s_"'));
     expect(configText, contains('localNamePrefix: "t_"'));
+    expect(configText, contains('appKey: "new-app-key"'));
     expect(configText, contains('AiListenSensorEvents'));
     expect(configText, contains('AiListenBackendTrackEvents'));
     expect(configText, contains('神策'));

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:api_mapping_cli/api_mapping_cli.dart';
 import 'package:test/test.dart';
 
+const _dartIdentifierPattern = r'[A-Za-z][A-Za-z0-9]{0,2}_[A-Za-z0-9]{6,12}';
+
 void main() {
   test('creates deterministic import artifacts without compatibility approvals',
       () {
@@ -68,7 +70,42 @@ void main() {
     expect(
         artifacts.reportMarkdown, contains('Dart compatibility identifiers'));
     expect(artifacts.reportMarkdown, contains('`appId`: `old-key`'));
-    expect(artifacts.reportMarkdown, contains('legacyField_'));
+    expect(
+      artifacts.reportMarkdown,
+      contains(RegExp('uses Dart field `$_dartIdentifierPattern`')),
+    );
+  });
+
+  test('uses a provided appKey for initial lock fingerprints', () {
+    final artifacts = const InitWorkflow().plan(
+      InitRequest(
+        app: 'ai_listen',
+        appVersion: '1.0.0',
+        appKey: 'configured-key',
+        namingSeed: 'fixed-seed',
+        templatePath: 'tool/api_mapping/parameter_template.csv',
+        templateText: '标准字段英文名称,映射字段名\n',
+        generation: _generation,
+        sensorTemplateBytes: _sensorTemplateBytes,
+        backendTrackTemplateBytes: _backendTemplateBytes,
+        sensorMapping: _sensorMapping,
+        backendTrackMapping: _backendTrackMapping,
+      ),
+    );
+
+    expect(artifacts.config.appKey, 'configured-key');
+    expect(
+      artifacts.lock.seedFingerprint,
+      seedFingerprint('fixed-seed\nappKey:configured-key'),
+    );
+    expect(
+      artifacts.reportMarkdown,
+      contains('Configured App key: `configured-key`.'),
+    );
+    expect(
+      artifacts.reportMarkdown,
+      isNot(contains('must be filled in manually')),
+    );
   });
 
   test('reserves the configured mapped endpoint member from parameter fields',
@@ -89,7 +126,10 @@ void main() {
     );
 
     expect(artifacts.reportMarkdown, contains('`api`: `apiName`'));
-    expect(artifacts.reportMarkdown, contains('legacyField_'));
+    expect(
+      artifacts.reportMarkdown,
+      contains(RegExp('uses Dart field `$_dartIdentifierPattern`')),
+    );
   });
 
   test('imports existing tracking local names as append-only locks', () {

@@ -10,8 +10,8 @@
 
 | 接口映射名 | Dart 字段 | 网络参数 | 标准参数 | Dart 类型 | 必传 | 说明 |
 | --- | --- | --- | --- | --- | --- | --- |
-| x7r2 | p_q7mce2nab4dk | p_q7mce2nab4dk | appId | String | 是 | 应用标识。 |
-| x7r2 | p_q7mx7db2ef4a | p_q7mx7db2ef4a | userId | String? | 否 | 用户标识，包含 \|。 |
+| x7r2 | jK_qebEx6lXAVx | p_q7mce2nab4dk | appId | String | 是 | 应用标识。 |
+| x7r2 | VUZ_PrSpRaa | p_q7mx7db2ef4a | userId | String? | 否 | 用户标识，包含 \|。 |
 
 ## 保留的历史映射
 

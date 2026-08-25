@@ -1,6 +1,6 @@
 part of '../main.dart';
 
-enum ApiMappingAction { init, sync, check, exportMappings }
+enum ApiMappingAction { init, sync, exportMappings }
 
 class ApiMappingEndpointInput {
   const ApiMappingEndpointInput({
@@ -106,7 +106,6 @@ class ApiMappingFormInput {
     required this.backendEventClassName,
     required this.endpoints,
     this.customParameters = const <ApiMappingParameterDetail>[],
-    this.swaggerSource = '',
     this.parameterTemplatePath = '',
     this.sensorTemplatePath = '',
     this.backendTrackTemplatePath = '',
@@ -130,10 +129,38 @@ class ApiMappingFormInput {
   final String backendEventClassName;
   final List<ApiMappingEndpointInput> endpoints;
   final List<ApiMappingParameterDetail> customParameters;
-  final String swaggerSource;
   final String parameterTemplatePath;
   final String sensorTemplatePath;
   final String backendTrackTemplatePath;
+
+  ApiMappingFormInput copyWith({
+    List<ApiMappingEndpointInput>? endpoints,
+    List<ApiMappingParameterDetail>? customParameters,
+  }) {
+    return ApiMappingFormInput(
+      projectRoot: projectRoot,
+      app: app,
+      appVersion: appVersion,
+      appKey: appKey,
+      dartOutput: dartOutput,
+      classPrefix: classPrefix,
+      classSuffix: classSuffix,
+      mappedNameMember: mappedNameMember,
+      sensorLocalNamePrefix: sensorLocalNamePrefix,
+      sensorDartOutput: sensorDartOutput,
+      sensorEventClassName: sensorEventClassName,
+      sensorEventPropertyClassName: sensorEventPropertyClassName,
+      sensorUserPropertyClassName: sensorUserPropertyClassName,
+      backendLocalNamePrefix: backendLocalNamePrefix,
+      backendDartOutput: backendDartOutput,
+      backendEventClassName: backendEventClassName,
+      endpoints: endpoints ?? this.endpoints,
+      customParameters: customParameters ?? this.customParameters,
+      parameterTemplatePath: parameterTemplatePath,
+      sensorTemplatePath: sensorTemplatePath,
+      backendTrackTemplatePath: backendTrackTemplatePath,
+    );
+  }
 }
 
 class ApiMappingService {
@@ -312,17 +339,18 @@ class ApiMappingService {
   }
 
   Future<ApiMappingOperationResult> initialize(
-    ApiMappingFormInput input,
-  ) async {
+    ApiMappingFormInput input, {
+    bool overwriteExisting = false,
+  }) async {
     final projectRoot = _normalizeProjectRoot(input.projectRoot);
     final configPath = path.join(
       projectRoot,
       'tool/api_mapping/app_contract.yaml',
     );
-    if (await File(configPath).exists()) {
+    if (!overwriteExisting && await File(configPath).exists()) {
       return ApiMappingOperationResult(
         title: '已有配置',
-        message: '检测到项目已经存在 app_contract.yaml，已跳过初始化。请使用同步生成或检查差异。',
+        message: '检测到项目已经存在 app_contract.yaml，已跳过初始化。请使用同步生成。',
         projectRoot: projectRoot,
         generatedFiles: _generatedInitFiles(projectRoot),
         reportText: await _readOptionalText(
@@ -379,6 +407,7 @@ class ApiMappingService {
       api_mapping.InitRequest(
         app: _required(input.app, 'App 标识'),
         appVersion: _required(input.appVersion, '版本号'),
+        appKey: input.appKey.trim(),
         namingSeed: _newNamingSeed(),
         templatePath: 'tool/api_mapping/parameter_template.csv',
         templateText: templateText,
@@ -430,7 +459,6 @@ class ApiMappingService {
   Future<ApiMappingOperationResult> sync(ApiMappingFormInput input) async {
     final projectRoot = _normalizeProjectRoot(input.projectRoot);
     await _updateConfig(projectRoot, input);
-    final contractRefreshMessage = await _refreshContractsIfNeeded(input);
     final result = await api_mapping.SyncWorkflow().sync(
       api_mapping.SyncRequest(
         projectRoot: projectRoot,
@@ -444,44 +472,10 @@ class ApiMappingService {
     return ApiMappingOperationResult(
       title: '同步完成',
       message:
-          '${contractRefreshMessage == null ? '' : '$contractRefreshMessage\n'}'
           '已生成 ${result.bundle.files.length} 个文件。新增接口参数 ${result.apiPlan.newStandardNames.length} 个。',
       projectRoot: projectRoot,
       generatedFiles: result.bundle.files.keys.toList()..sort(),
       reportText: await _readOptionalText(reportPath),
-    );
-  }
-
-  Future<ApiMappingOperationResult> check(ApiMappingFormInput input) async {
-    final projectRoot = _normalizeProjectRoot(input.projectRoot);
-    await _updateConfig(projectRoot, input);
-    final contractRefreshMessage = await _refreshContractsIfNeeded(input);
-    final result = await api_mapping.CheckWorkflow().run(
-      api_mapping.CheckRequest(
-        projectRoot: projectRoot,
-        contractDirectory: await _materializeContractDirectory(),
-      ),
-    );
-    if (result.isClean) {
-      return ApiMappingOperationResult(
-        title: '检查通过',
-        message:
-            '${contractRefreshMessage == null ? '' : '$contractRefreshMessage\n'}'
-            '当前生成物与配置完全一致。',
-        projectRoot: projectRoot,
-      );
-    }
-    final differences = result.differences
-        .map((item) => '${item.kind.name}: ${item.path}')
-        .toList();
-    return ApiMappingOperationResult(
-      title: '发现差异',
-      message:
-          '${contractRefreshMessage == null ? '' : '$contractRefreshMessage\n'}'
-          '发现 ${differences.length} 个文件差异。',
-      projectRoot: projectRoot,
-      generatedFiles: differences,
-      reportText: differences.join('\n'),
     );
   }
 
@@ -490,7 +484,6 @@ class ApiMappingService {
   ) async {
     final projectRoot = _normalizeProjectRoot(input.projectRoot);
     await _updateConfig(projectRoot, input);
-    final contractRefreshMessage = await _refreshContractsIfNeeded(input);
     final result = await api_mapping.SyncWorkflow().build(
       api_mapping.SyncRequest(
         projectRoot: projectRoot,
@@ -508,9 +501,7 @@ class ApiMappingService {
     await outputFile.writeAsString(csv);
     return ApiMappingOperationResult(
       title: '导出完成',
-      message:
-          '${contractRefreshMessage == null ? '' : '$contractRefreshMessage\n'}'
-          '已导出 ${result.apiPlan.lock.parameters.length} 个字段映射关系。',
+      message: '已导出 ${result.apiPlan.lock.parameters.length} 个字段映射关系。',
       projectRoot: projectRoot,
       generatedFiles: <String>[exportPath],
       reportText: csv,
@@ -558,6 +549,114 @@ class ApiMappingService {
       ),
     );
     return configFile.exists();
+  }
+
+  ApiMappingFormInput prepareEndpointRemoval(
+    ApiMappingFormInput input, {
+    required ApiMappingEndpointInput endpoint,
+    required Set<String> retainedRequestNames,
+    required Set<String> retainedResponseNames,
+  }) {
+    final requestNamesToRemove = _customNamesToRemove(
+      input.customParameters,
+      selectedNames: endpoint.includeRequest,
+      retainedNames: retainedRequestNames,
+      response: false,
+    );
+    final responseNamesToRemove = _customNamesToRemove(
+      input.customParameters,
+      selectedNames: endpoint.includeResponse,
+      retainedNames: retainedResponseNames,
+      response: true,
+    );
+    final remainingEndpoints = input.endpoints
+        .where(
+          (item) =>
+              item.contract != endpoint.contract ||
+              item.mappedName != endpoint.mappedName,
+        )
+        .map(
+          (item) => ApiMappingEndpointInput(
+            contract: item.contract,
+            mappedName: item.mappedName,
+            includeRequest: item.includeRequest.difference(
+              requestNamesToRemove,
+            ),
+            excludeRequest: item.excludeRequest.difference(
+              requestNamesToRemove,
+            ),
+            includeResponse: item.includeResponse.difference(
+              responseNamesToRemove,
+            ),
+            excludeResponse: item.excludeResponse.difference(
+              responseNamesToRemove,
+            ),
+          ),
+        )
+        .toList(growable: false);
+    final customParameters = <ApiMappingParameterDetail>[];
+    for (final parameter in input.customParameters) {
+      api_mapping.AppCustomParameterScope? scope = parameter.scope;
+      if (requestNamesToRemove.contains(parameter.standardName)) {
+        scope = _scopeAfterRemoval(scope, response: false);
+      }
+      if (scope != null &&
+          responseNamesToRemove.contains(parameter.standardName)) {
+        scope = _scopeAfterRemoval(scope, response: true);
+      }
+      if (scope == null) continue;
+      customParameters.add(
+        ApiMappingParameterDetail(
+          standardName: parameter.standardName,
+          dartType: parameter.dartType,
+          required: parameter.required,
+          description: parameter.description,
+          custom: true,
+          scope: scope,
+        ),
+      );
+    }
+    return input.copyWith(
+      endpoints: remainingEndpoints,
+      customParameters: customParameters,
+    );
+  }
+
+  Set<String> _customNamesToRemove(
+    List<ApiMappingParameterDetail> parameters, {
+    required Set<String> selectedNames,
+    required Set<String> retainedNames,
+    required bool response,
+  }) {
+    return parameters
+        .where(
+          (parameter) =>
+              selectedNames.contains(parameter.standardName) &&
+              !retainedNames.contains(parameter.standardName) &&
+              _customParameterMatchesScope(parameter, response: response),
+        )
+        .map((parameter) => parameter.standardName)
+        .toSet();
+  }
+
+  api_mapping.AppCustomParameterScope? _scopeAfterRemoval(
+    api_mapping.AppCustomParameterScope scope, {
+    required bool response,
+  }) {
+    return switch ((scope, response)) {
+      (api_mapping.AppCustomParameterScope.request, false) => null,
+      (api_mapping.AppCustomParameterScope.request, true) => scope,
+      (api_mapping.AppCustomParameterScope.response, false) => scope,
+      (api_mapping.AppCustomParameterScope.response, true) => null,
+      (api_mapping.AppCustomParameterScope.both, false) =>
+        api_mapping.AppCustomParameterScope.response,
+      (api_mapping.AppCustomParameterScope.both, true) =>
+        api_mapping.AppCustomParameterScope.request,
+    };
+  }
+
+  Future<void> saveConfiguration(ApiMappingFormInput input) async {
+    await _updateConfig(_normalizeProjectRoot(input.projectRoot), input);
   }
 
   Future<void> _updateConfig(
@@ -728,12 +827,6 @@ class ApiMappingService {
     }
     final asset = '$_contractsAssetRoot/$contractName';
     return loader.parse(await rootBundle.loadString(asset), sourceName: asset);
-  }
-
-  Future<String?> _refreshContractsIfNeeded(ApiMappingFormInput input) async {
-    final source = input.swaggerSource.trim();
-    if (source.isEmpty) return null;
-    return refreshContractsFromSwagger(source);
   }
 
   Future<String> refreshContractsFromSwagger(String swaggerSource) async {

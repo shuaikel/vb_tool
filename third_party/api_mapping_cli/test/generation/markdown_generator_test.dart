@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:api_mapping_cli/api_mapping_cli.dart';
 import 'package:test/test.dart';
 
+const _dartIdentifierPattern = r'[A-Za-z][A-Za-z0-9]{0,2}_[A-Za-z0-9]{6,12}';
+
 void main() {
   group('MarkdownGenerator', () {
     test('generates current mappings, retained mappings, and warnings golden',
@@ -22,7 +24,7 @@ void main() {
       expect(markdown, contains('包含 \\|。'));
     });
 
-    test('shows compatibility Dart fields separately from network keys', () {
+    test('shows generated Dart fields separately from network keys', () {
       final markdown = const MarkdownGenerator().generate(
         _plan(
           parameters: const <ResolvedParameter>[
@@ -40,7 +42,9 @@ void main() {
       expect(markdown, contains('| 接口映射名 | Dart 字段 | 网络参数 |'));
       expect(
         markdown,
-        contains(RegExp(r'\| x7r2 \| legacyField_[a-f0-9]{8} \| old-key \|')),
+        contains(
+          RegExp(r'\| x7r2 \| ' + _dartIdentifierPattern + r' \| old-key \|'),
+        ),
       );
     });
 
@@ -70,8 +74,16 @@ void main() {
       expect(markdown, contains('#### 请求参数'));
       expect(markdown, contains('#### 响应参数'));
       expect(markdown, contains('响应根类型：`Map<String, dynamic>`'));
-      expect(markdown,
-          contains('| x7r2 | p_status | p_status | status | int | 否 |'));
+      expect(
+        markdown,
+        contains(
+          RegExp(
+            r'\| x7r2 \| ' +
+                _dartIdentifierPattern +
+                r' \| p_status \| status \| int \| 否 \|',
+          ),
+        ),
+      );
     });
   });
 }

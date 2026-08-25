@@ -12,8 +12,6 @@ enum VideoOverlayMethod { overlay, blend }
 
 enum VideoAudioCodec { copy, aac }
 
-enum WeeklyAiProvider { openAiCompatible, anthropicClaude, opencodeCli }
-
 enum IosOcrRecognitionLevel { accurate, fast }
 
 const geminiTtsApiKeyEnvironmentVariable = 'GEMINI_TTS_API_KEY';
@@ -145,40 +143,56 @@ class ConfiguratorIpaExtraction {
   final DateTime copiedAt;
 }
 
-enum ImageDeskewMethod { contour, hough }
+class ImageDeskewStage {
+  const ImageDeskewStage({required this.label, required this.path});
 
-enum ImageDeskewBackend { dart, native }
+  factory ImageDeskewStage.fromJson(Map<dynamic, dynamic> json) {
+    return ImageDeskewStage(
+      label: json['label']?.toString() ?? '',
+      path: json['path']?.toString() ?? '',
+    );
+  }
+
+  final String label;
+  final String path;
+}
 
 class ImageDeskewResult {
   const ImageDeskewResult({
     required this.inputPath,
     required this.outputPath,
-    required this.method,
-    required this.backend,
-    required this.angle,
+    required this.wasDocumentDetected,
+    required this.confidence,
+    required this.processingTimeMs,
     required this.width,
     required this.height,
+    required this.stages,
   });
 
   factory ImageDeskewResult.fromJson(Map<dynamic, dynamic> json) {
     return ImageDeskewResult(
       inputPath: json['inputPath']?.toString() ?? '',
       outputPath: json['outputPath']?.toString() ?? '',
-      method: parseImageDeskewMethod(json['method']?.toString() ?? ''),
-      backend: parseImageDeskewBackend(json['backend']?.toString() ?? ''),
-      angle: _jsonDouble(json['angle']),
+      wasDocumentDetected: json['wasDocumentDetected'] == true,
+      confidence: _jsonDouble(json['confidence']),
+      processingTimeMs: _jsonInt(json['processingTimeMs']),
       width: _jsonInt(json['width']),
       height: _jsonInt(json['height']),
+      stages: [
+        for (final stage in (json['stages'] as List? ?? const []))
+          if (stage is Map) ImageDeskewStage.fromJson(stage),
+      ],
     );
   }
 
   final String inputPath;
   final String outputPath;
-  final ImageDeskewMethod method;
-  final ImageDeskewBackend backend;
-  final double angle;
+  final bool wasDocumentDetected;
+  final double confidence;
+  final int processingTimeMs;
   final int width;
   final int height;
+  final List<ImageDeskewStage> stages;
 }
 
 class VideoProcessConfig {
@@ -371,77 +385,6 @@ class IosOcrAnnotatedImageResult {
   final int boxCount;
   final int imageWidth;
   final int imageHeight;
-}
-
-class WeeklyReportRange {
-  const WeeklyReportRange({required this.start, required this.endExclusive});
-
-  final DateTime start;
-  final DateTime endExclusive;
-}
-
-class WeeklyGitCommit {
-  const WeeklyGitCommit({
-    required this.project,
-    required this.hash,
-    required this.author,
-    required this.email,
-    required this.date,
-    required this.subject,
-  });
-
-  final String project;
-  final String hash;
-  final String author;
-  final String email;
-  final DateTime date;
-  final String subject;
-}
-
-class WeeklyScheduleItem {
-  const WeeklyScheduleItem({
-    required this.project,
-    required this.title,
-    required this.owner,
-    required this.status,
-    required this.plan,
-    required this.sourceName,
-  });
-
-  final String project;
-  final String title;
-  final String owner;
-  final String status;
-  final String plan;
-  final String sourceName;
-}
-
-class WeeklyProjectReport {
-  const WeeklyProjectReport({
-    required this.project,
-    required this.commits,
-    required this.schedules,
-    required this.summary,
-  });
-
-  final String project;
-  final List<WeeklyGitCommit> commits;
-  final List<WeeklyScheduleItem> schedules;
-  final String summary;
-}
-
-class WeeklyReportResult {
-  const WeeklyReportResult({
-    required this.range,
-    required this.projects,
-    required this.text,
-    required this.rawLog,
-  });
-
-  final WeeklyReportRange range;
-  final List<WeeklyProjectReport> projects;
-  final String text;
-  final String rawLog;
 }
 
 class AsrWordTimestamp {
