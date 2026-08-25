@@ -102,9 +102,7 @@ class ConfiguratorIpaExtractService {
         return _emptyConfiguratorIpaMetadata;
       }
 
-      final content = infoPlist.content;
-      if (content is! List<int>) return _emptyConfiguratorIpaMetadata;
-      return _parseInfoPlistBytes(Uint8List.fromList(content));
+      return _parseInfoPlistBytes(Uint8List.fromList(infoPlist.content));
     } on Object {
       return _emptyConfiguratorIpaMetadata;
     }
