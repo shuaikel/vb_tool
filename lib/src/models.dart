@@ -16,6 +16,13 @@ enum IosOcrRecognitionLevel { accurate, fast }
 
 enum GeminiImageMode { generate, edit }
 
+enum FirebaseDsymPlatform { ios, macos, tvos }
+
+enum FirebaseDsymUploadStage { preparing, validating, uploading }
+
+typedef FirebaseDsymUploadProgressCallback =
+    void Function(FirebaseDsymUploadStage stage);
+
 const geminiTtsApiKeyEnvironmentVariable = 'GEMINI_TTS_API_KEY';
 
 const geminiImageApiKeyEnvironmentVariable = 'GEMINI_API_KEY';
@@ -78,6 +85,56 @@ class VoiceOption {
   final String identifier;
   final String displayName;
   final String gender;
+}
+
+class FirebaseDsymUploadConfig {
+  const FirebaseDsymUploadConfig({
+    required this.uploadSymbolsPath,
+    required this.googleServiceInfoPath,
+    required this.appId,
+    required this.platform,
+    required this.dsymPath,
+    this.debug = false,
+    this.timeoutSeconds = 600,
+  });
+
+  final String uploadSymbolsPath;
+  final String googleServiceInfoPath;
+  final String appId;
+  final FirebaseDsymPlatform platform;
+  final String dsymPath;
+  final bool debug;
+  final int timeoutSeconds;
+}
+
+class FirebaseDsymUploadResult {
+  const FirebaseDsymUploadResult({
+    required this.config,
+    required this.commandPreview,
+    required this.stdout,
+    required this.stderr,
+    required this.exitCode,
+    required this.completedAt,
+  });
+
+  final FirebaseDsymUploadConfig config;
+  final String commandPreview;
+  final String stdout;
+  final String stderr;
+  final int exitCode;
+  final DateTime completedAt;
+
+  bool get succeeded => exitCode == 0;
+}
+
+class FirebaseDsymUploadException implements Exception {
+  const FirebaseDsymUploadException(this.message, this.result);
+
+  final String message;
+  final FirebaseDsymUploadResult result;
+
+  @override
+  String toString() => message;
 }
 
 class SystemVoiceOption {
@@ -769,4 +826,349 @@ class IpaResignResult {
 
   /// 全程命令日志。
   final List<String> logLines;
+}
+
+class FirebaseServiceAccountCredential {
+  const FirebaseServiceAccountCredential({
+    required this.projectId,
+    required this.clientEmail,
+    required this.privateKeyId,
+    required this.privateKey,
+  });
+
+  factory FirebaseServiceAccountCredential.fromJson(
+    Map<dynamic, dynamic> json,
+  ) {
+    final projectId = json['project_id']?.toString().trim() ?? '';
+    final clientEmail = json['client_email']?.toString().trim() ?? '';
+    final privateKeyId = json['private_key_id']?.toString().trim() ?? '';
+    final privateKey = json['private_key']?.toString() ?? '';
+    if (projectId.isEmpty ||
+        clientEmail.isEmpty ||
+        privateKeyId.isEmpty ||
+        privateKey.isEmpty) {
+      throw const FormatException(
+        'SA JSON 缺少 project_id/client_email/private_key_id/private_key',
+      );
+    }
+    return FirebaseServiceAccountCredential(
+      projectId: projectId,
+      clientEmail: clientEmail,
+      privateKeyId: privateKeyId,
+      privateKey: privateKey,
+    );
+  }
+
+  final String projectId;
+  final String clientEmail;
+  final String privateKeyId;
+  final String privateKey;
+
+  String get summary {
+    final suffix = privateKeyId.length <= 8
+        ? privateKeyId
+        : privateKeyId.substring(privateKeyId.length - 8);
+    return '$clientEmail · $projectId · ...$suffix';
+  }
+}
+
+class FirebaseAccessToken {
+  const FirebaseAccessToken({required this.token, required this.expiresAt});
+
+  final String token;
+  final DateTime expiresAt;
+
+  bool get isFresh {
+    return DateTime.now().isBefore(
+      expiresAt.subtract(const Duration(minutes: 5)),
+    );
+  }
+}
+
+class FirebaseCrashQueryResult<T> {
+  const FirebaseCrashQueryResult({
+    required this.items,
+    required this.raw,
+    this.nextPageToken = '',
+  });
+
+  final List<T> items;
+  final Map<String, Object?> raw;
+  final String nextPageToken;
+}
+
+class FirebaseCrashReport {
+  const FirebaseCrashReport({
+    required this.name,
+    required this.displayName,
+    required this.raw,
+  });
+
+  factory FirebaseCrashReport.fromJson(Map<dynamic, dynamic> json) {
+    final name = json['name']?.toString() ?? '';
+    return FirebaseCrashReport(
+      name: name,
+      displayName:
+          json['displayName']?.toString() ??
+          json['title']?.toString() ??
+          name.split('/').last,
+      raw: _jsonObjectMap(json),
+    );
+  }
+
+  final String name;
+  final String displayName;
+  final Map<String, Object?> raw;
+}
+
+class FirebaseCrashIssue {
+  const FirebaseCrashIssue({
+    required this.name,
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.state,
+    required this.errorType,
+    required this.raw,
+  });
+
+  factory FirebaseCrashIssue.fromJson(Map<dynamic, dynamic> json) {
+    final name = json['name']?.toString() ?? '';
+    return FirebaseCrashIssue(
+      name: name,
+      id: json['id']?.toString() ?? name.split('/').last,
+      title: json['title']?.toString() ?? '',
+      subtitle: json['subtitle']?.toString() ?? '',
+      state: json['state']?.toString() ?? '',
+      errorType: json['errorType']?.toString() ?? '',
+      raw: _jsonObjectMap(json),
+    );
+  }
+
+  final String name;
+  final String id;
+  final String title;
+  final String subtitle;
+  final String state;
+  final String errorType;
+  final Map<String, Object?> raw;
+
+  String get label => title.isEmpty ? id : '$title · $id';
+}
+
+class FirebaseCrashEvent {
+  const FirebaseCrashEvent({
+    required this.name,
+    required this.eventId,
+    required this.eventTime,
+    required this.platform,
+    required this.appVersion,
+    required this.raw,
+  });
+
+  factory FirebaseCrashEvent.fromJson(Map<dynamic, dynamic> json) {
+    final name = json['name']?.toString() ?? '';
+    return FirebaseCrashEvent(
+      name: name,
+      eventId: json['eventId']?.toString() ?? name.split('/').last,
+      eventTime:
+          json['eventTime']?.toString() ?? json['createTime']?.toString() ?? '',
+      platform: json['platform']?.toString() ?? '',
+      appVersion:
+          json['appVersion']?.toString() ?? _firebaseEventVersionLabel(json),
+      raw: _jsonObjectMap(json),
+    );
+  }
+
+  final String name;
+  final String eventId;
+  final String eventTime;
+  final String platform;
+  final String appVersion;
+  final Map<String, Object?> raw;
+}
+
+String _firebaseEventVersionLabel(Map<dynamic, dynamic> json) {
+  final version = json['version'];
+  if (version is! Map) return '';
+  final displayVersion = version['displayVersion']?.toString().trim() ?? '';
+  final buildVersion = version['buildVersion']?.toString().trim() ?? '';
+  if (displayVersion.isEmpty) return buildVersion;
+  if (buildVersion.isEmpty) return displayVersion;
+  return '$displayVersion ($buildVersion)';
+}
+
+class FirebaseCrashRecord {
+  const FirebaseCrashRecord({
+    required this.issueId,
+    required this.issueName,
+    required this.title,
+    required this.subtitle,
+    required this.errorType,
+    required this.state,
+    required this.eventsCount,
+    required this.impactedUsersCount,
+    required this.sessionsCount,
+    required this.raw,
+  });
+
+  factory FirebaseCrashRecord.fromJson(Map<dynamic, dynamic> json) {
+    return FirebaseCrashRecord(
+      issueId: json['issueId']?.toString() ?? '',
+      issueName: json['issueName']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      subtitle: json['subtitle']?.toString() ?? '',
+      errorType: json['errorType']?.toString() ?? '',
+      state: json['state']?.toString() ?? '',
+      eventsCount: _jsonInt(json['eventsCount']),
+      impactedUsersCount: _jsonInt(json['impactedUsersCount']),
+      sessionsCount: _jsonInt(json['sessionsCount']),
+      raw: _jsonObjectMap(json['raw'] is Map ? json['raw'] as Map : const {}),
+    );
+  }
+
+  final String issueId;
+  final String issueName;
+  final String title;
+  final String subtitle;
+  final String errorType;
+  final String state;
+  final int eventsCount;
+  final int impactedUsersCount;
+  final int sessionsCount;
+  final Map<String, Object?> raw;
+
+  String get label => title.isEmpty ? issueId : '$title · $issueId';
+
+  Map<String, Object?> toJson() {
+    return {
+      'issueId': issueId,
+      'issueName': issueName,
+      'title': title,
+      'subtitle': subtitle,
+      'errorType': errorType,
+      'state': state,
+      'eventsCount': eventsCount,
+      'impactedUsersCount': impactedUsersCount,
+      'sessionsCount': sessionsCount,
+      'raw': raw,
+    };
+  }
+}
+
+class FirebaseCrashStackFrame {
+  const FirebaseCrashStackFrame({
+    required this.symbol,
+    required this.file,
+    required this.line,
+    required this.library,
+    required this.address,
+  });
+
+  final String symbol;
+  final String file;
+  final String line;
+  final String library;
+  final String address;
+
+  String get location {
+    if (file.isEmpty) return '';
+    if (line.isEmpty) return file;
+    return '$file:$line';
+  }
+}
+
+class FirebaseCrashRecordCache {
+  const FirebaseCrashRecordCache({
+    required this.projectId,
+    required this.appId,
+    required this.cachedAt,
+    required this.records,
+    required this.raw,
+  });
+
+  factory FirebaseCrashRecordCache.fromJson(Map<dynamic, dynamic> json) {
+    return FirebaseCrashRecordCache(
+      projectId: json['projectId']?.toString() ?? '',
+      appId: json['appId']?.toString() ?? '',
+      cachedAt:
+          DateTime.tryParse(json['cachedAt']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      records: [
+        for (final item in (json['records'] as List? ?? const []))
+          if (item is Map) FirebaseCrashRecord.fromJson(item),
+      ],
+      raw: _jsonObjectMap(json['raw'] is Map ? json['raw'] as Map : const {}),
+    );
+  }
+
+  final String projectId;
+  final String appId;
+  final DateTime cachedAt;
+  final List<FirebaseCrashRecord> records;
+  final Map<String, Object?> raw;
+
+  bool isFresh({
+    required String projectId,
+    required String appId,
+    required DateTime now,
+    Duration ttl = const Duration(minutes: 5),
+  }) {
+    return this.projectId == projectId.trim() &&
+        this.appId == appId.trim() &&
+        now.difference(cachedAt) <= ttl;
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'projectId': projectId,
+      'appId': appId,
+      'cachedAt': cachedAt.toIso8601String(),
+      'records': records.map((record) => record.toJson()).toList(),
+      'raw': raw,
+    };
+  }
+}
+
+class FirebaseCrashMcpBridgeStatus {
+  const FirebaseCrashMcpBridgeStatus({required this.port, required this.url});
+
+  final int port;
+  final String url;
+}
+
+class FirebaseAppOption {
+  const FirebaseAppOption({
+    required this.name,
+    required this.appId,
+    required this.displayName,
+    required this.bundleId,
+    required this.state,
+    required this.raw,
+  });
+
+  factory FirebaseAppOption.fromJson(Map<dynamic, dynamic> json) {
+    final appId = json['appId']?.toString() ?? '';
+    return FirebaseAppOption(
+      name: json['name']?.toString() ?? '',
+      appId: appId,
+      displayName: json['displayName']?.toString() ?? '',
+      bundleId: json['bundleId']?.toString() ?? '',
+      state: json['state']?.toString() ?? '',
+      raw: _jsonObjectMap(json),
+    );
+  }
+
+  final String name;
+  final String appId;
+  final String displayName;
+  final String bundleId;
+  final String state;
+  final Map<String, Object?> raw;
+
+  String get label {
+    final title = displayName.trim().isNotEmpty ? displayName.trim() : appId;
+    if (bundleId.trim().isEmpty) return title;
+    return '$title · $bundleId';
+  }
 }

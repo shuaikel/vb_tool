@@ -67,6 +67,7 @@ flutter:
   assets:
     - assets/web_deploy/
     - assets/images/startup_bg.png
+    - assets/firebase/upload-symbols
     - third_party/api_mapping_cli/contracts/endpoints/
     - third_party/api_mapping_cli/legacy_mapping.csv
     - third_party/api_mapping_cli/sensor_mapping.xlsx

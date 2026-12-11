@@ -617,6 +617,22 @@ String voiceConfigPickerScript() {
   return 'POSIX path of (choose file with prompt "选择 voice JSON 配置")';
 }
 
+String firebaseServiceAccountPickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 Firebase Service Account JSON")';
+}
+
+String firebaseUploadSymbolsPickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 Firebase upload-symbols 脚本")';
+}
+
+String googleServiceInfoPickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 GoogleService-Info.plist")';
+}
+
+String firebaseDsymZipPickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 dSYM zip 文件")';
+}
+
 String textFilePickerScript() {
   return 'POSIX path of (choose file with prompt "选择文本文件")';
 }
@@ -910,6 +926,306 @@ double _jsonDouble(Object? value) {
 int _jsonInt(Object? value) {
   if (value is num) return value.toInt();
   return int.tryParse(value?.toString() ?? '') ?? 0;
+}
+
+Map<String, Object?> _jsonObjectMap(Map<dynamic, dynamic> json) {
+  return <String, Object?>{
+    for (final entry in json.entries) entry.key.toString(): entry.value,
+  };
+}
+
+FirebaseServiceAccountCredential parseFirebaseServiceAccountJson(String input) {
+  final decoded = jsonDecode(input);
+  if (decoded is! Map) {
+    throw const FormatException('SA JSON 根节点必须是对象');
+  }
+  return FirebaseServiceAccountCredential.fromJson(decoded);
+}
+
+Uri buildFirebaseCrashReportsListUri({
+  required String projectId,
+  required String appId,
+}) {
+  final parent = _firebaseCrashAppParent(projectId: projectId, appId: appId);
+  return Uri.https(
+    'firebasecrashlytics.googleapis.com',
+    '/v1alpha/$parent/reports',
+  );
+}
+
+Uri buildFirebaseCrashReportGetUri({
+  required String reportName,
+  int pageSize = 25,
+  String filterJson = '',
+  String pageToken = '',
+}) {
+  return Uri.https(
+    'firebasecrashlytics.googleapis.com',
+    '/v1alpha/${_trimLeadingSlash(reportName)}',
+    <String, String>{
+      'pageSize': pageSize.clamp(1, 100).toString(),
+      ...firebaseCrashFilterQueryParameters(filterJson),
+      if (pageToken.trim().isNotEmpty) 'pageToken': pageToken.trim(),
+    },
+  );
+}
+
+Uri buildFirebaseCrashIssueGetUri({required String issueName}) {
+  return Uri.https(
+    'firebasecrashlytics.googleapis.com',
+    '/v1alpha/${_trimLeadingSlash(issueName)}',
+  );
+}
+
+Uri buildFirebaseCrashEventsListUri({
+  required String projectId,
+  required String appId,
+  String issueId = '',
+  String filterJson = '',
+  int pageSize = 10,
+  String pageToken = '',
+}) {
+  final filterQuery = filterJson.trim().isNotEmpty
+      ? firebaseCrashFilterQueryParameters(filterJson)
+      : <String, String>{
+          if (issueId.trim().isNotEmpty) 'filter.issue.id': issueId.trim(),
+        };
+  final parent = _firebaseCrashAppParent(projectId: projectId, appId: appId);
+  return Uri.https(
+    'firebasecrashlytics.googleapis.com',
+    '/v1alpha/$parent/events',
+    <String, String>{
+      'pageSize': pageSize.clamp(1, 100).toString(),
+      ...filterQuery,
+      if (pageToken.trim().isNotEmpty) 'pageToken': pageToken.trim(),
+    },
+  );
+}
+
+Map<String, String> firebaseCrashFilterQueryParameters(String filterJson) {
+  final trimmed = filterJson.trim();
+  if (trimmed.isEmpty) return const {};
+
+  final decoded = jsonDecode(trimmed);
+  if (decoded is! Map) {
+    throw const FormatException('Firebase filter JSON 根节点必须是对象');
+  }
+
+  final query = <String, String>{};
+  void flatten(String prefix, Object? value) {
+    if (value == null) return;
+
+    if (value is Map) {
+      for (final entry in value.entries) {
+        final key = entry.key.toString().trim();
+        if (key.isEmpty) continue;
+        flatten(prefix.isEmpty ? key : '$prefix.$key', entry.value);
+      }
+      return;
+    }
+
+    if (value is Iterable && value is! String) {
+      final values = value
+          .map((item) => item?.toString().trim() ?? '')
+          .where((item) => item.isNotEmpty)
+          .join(',');
+      if (prefix.isNotEmpty && values.isNotEmpty) {
+        query['filter.$prefix'] = values;
+      }
+      return;
+    }
+
+    if (prefix.isNotEmpty) {
+      query['filter.$prefix'] = value.toString();
+    }
+  }
+
+  flatten('', decoded);
+  return query;
+}
+
+Uri buildFirebaseIosAppsListUri({
+  required String projectId,
+  int pageSize = 100,
+  String pageToken = '',
+}) {
+  final normalizedProjectId = projectId.trim();
+  if (normalizedProjectId.isEmpty) {
+    throw const FormatException('Firebase Project ID 不能为空');
+  }
+  return Uri.https(
+    'firebase.googleapis.com',
+    '/v1beta1/projects/$normalizedProjectId/iosApps',
+    <String, String>{
+      'pageSize': pageSize.clamp(1, 100).toString(),
+      'showDeleted': 'false',
+      if (pageToken.trim().isNotEmpty) 'pageToken': pageToken.trim(),
+    },
+  );
+}
+
+String selectDefaultFirebaseAppId(
+  List<FirebaseAppOption> apps, {
+  required String currentAppId,
+}) {
+  final current = currentAppId.trim();
+  if (current.isNotEmpty && apps.any((app) => app.appId == current)) {
+    return current;
+  }
+  if (apps.isNotEmpty) return apps.first.appId;
+  return current;
+}
+
+List<FirebaseCrashRecord> parseFirebaseCrashRecordsFromReport(
+  Map<dynamic, dynamic> report,
+) {
+  final reportName = report['name']?.toString() ?? '';
+  final records = <FirebaseCrashRecord>[];
+
+  void visitGroup(Object? value) {
+    if (value is List) {
+      for (final item in value) {
+        visitGroup(item);
+      }
+      return;
+    }
+    if (value is! Map) return;
+
+    final issue = value['issue'];
+    if (issue is Map) {
+      final issueId = issue['id']?.toString() ?? '';
+      final intervals = value['intervals'];
+      final interval = intervals is List && intervals.isNotEmpty
+          ? intervals.first
+          : const {};
+      final intervalMap = interval is Map ? interval : const {};
+      records.add(
+        FirebaseCrashRecord(
+          issueId: issueId,
+          issueName:
+              issue['name']?.toString() ??
+              deriveFirebaseIssueName(reportName: reportName, issueId: issueId),
+          title: issue['title']?.toString() ?? '',
+          subtitle: issue['subtitle']?.toString() ?? '',
+          errorType: issue['errorType']?.toString() ?? '',
+          state: issue['state']?.toString() ?? '',
+          eventsCount: _jsonInt(intervalMap['eventsCount']),
+          impactedUsersCount: _jsonInt(intervalMap['impactedUsersCount']),
+          sessionsCount: _jsonInt(intervalMap['sessionsCount']),
+          raw: _jsonObjectMap(value),
+        ),
+      );
+      return;
+    }
+
+    for (final entry in value.entries) {
+      visitGroup(entry.value);
+    }
+  }
+
+  visitGroup(report['groups']);
+  return records;
+}
+
+bool shouldScanFirebaseCrashReportForRecords(FirebaseCrashReport report) {
+  final name = report.name.toLowerCase();
+  if (name.endsWith('/reports/topissues')) return true;
+  if (name.contains('/reports/topvariants')) return false;
+  final text = '${report.displayName} ${report.raw['usage'] ?? ''}'
+      .toLowerCase();
+  return text.contains('issue') && !text.contains('variant');
+}
+
+String deriveFirebaseIssueName({
+  required String reportName,
+  required String issueId,
+}) {
+  final normalizedReportName = reportName.trim();
+  final normalizedIssueId = issueId.trim();
+  if (normalizedReportName.isEmpty || normalizedIssueId.isEmpty) return '';
+  final index = normalizedReportName.indexOf('/reports/');
+  if (index < 0) return '';
+  return '${normalizedReportName.substring(0, index)}/issues/$normalizedIssueId';
+}
+
+String formatFirebaseCrashMcpConfig(String url) {
+  return const JsonEncoder.withIndent('  ').convert({
+    'mcpServers': {
+      'xwtool-firebase-crash': {'type': 'http', 'url': url},
+    },
+  });
+}
+
+String firebaseCrashContextText({
+  FirebaseCrashIssue? issue,
+  List<FirebaseCrashRecord> records = const [],
+  required List<FirebaseCrashEvent> events,
+  required List<String> sourceHints,
+}) {
+  final lines = <String>[
+    '# Firebase Crash Context',
+    if (issue != null) ...[
+      'Issue: ${issue.label}',
+      if (issue.state.isNotEmpty) 'State: ${issue.state}',
+      if (issue.errorType.isNotEmpty) 'ErrorType: ${issue.errorType}',
+      '',
+      'Issue JSON:',
+      const JsonEncoder.withIndent('  ').convert(issue.raw),
+      '',
+    ],
+    if (records.isNotEmpty) ...[
+      'Crash Records:',
+      for (final record in records)
+        '- ${record.title.isEmpty ? record.issueId : record.title}'
+            '${record.issueId.isEmpty ? '' : ' · ${record.issueId}'}'
+            ' · ${record.eventsCount} events'
+            ' · ${record.impactedUsersCount} users'
+            '${record.state.isEmpty ? '' : ' · ${record.state}'}',
+      '',
+      'Crash Record JSON:',
+      const JsonEncoder.withIndent(
+        '  ',
+      ).convert(records.map((record) => record.toJson()).toList()),
+      '',
+    ],
+    if (events.isNotEmpty) ...[
+      'Events:',
+      for (final event in events)
+        '- ${event.eventId.isEmpty ? event.name : event.eventId}'
+            '${event.eventTime.isEmpty ? '' : ' · ${event.eventTime}'}'
+            '${event.appVersion.isEmpty ? '' : ' · ${event.appVersion}'}',
+      '',
+      'Event JSON:',
+      const JsonEncoder.withIndent(
+        '  ',
+      ).convert(events.map((event) => event.raw).toList()),
+      '',
+    ],
+    if (sourceHints.isNotEmpty) ...[
+      'Likely source files:',
+      for (final hint in sourceHints) '- $hint',
+    ],
+  ];
+  return lines.join('\n').trim();
+}
+
+String _firebaseCrashAppParent({
+  required String projectId,
+  required String appId,
+}) {
+  final normalizedProjectId = projectId.trim();
+  final normalizedAppId = appId.trim();
+  if (normalizedProjectId.isEmpty) {
+    throw const FormatException('Firebase Project ID 不能为空');
+  }
+  if (normalizedAppId.isEmpty) {
+    throw const FormatException('Firebase App ID 不能为空');
+  }
+  return 'projects/$normalizedProjectId/apps/$normalizedAppId';
+}
+
+String _trimLeadingSlash(String value) {
+  return value.trim().replaceFirst(RegExp(r'^/+'), '');
 }
 
 List<IosDevice> parseConnectedIosDeviceUdids(String output) {

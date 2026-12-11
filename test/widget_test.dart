@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart' as archive;
 import 'package:api_mapping_cli/api_mapping_cli.dart' as api_mapping;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:xw_tool/main.dart';
@@ -51,6 +52,84 @@ void main() {
     expect(find.text('Apple SKU 查询'), findsNothing);
     expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
   });
+
+  testWidgets('firebase crash page exposes mcp bridge controls', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Firebase Crash'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Firebase 配置'), findsOneWidget);
+    expect(
+      find.byKey(const Key('firebase_config_fixed_header')),
+      findsOneWidget,
+    );
+    expect(find.text('Service Account JSON'), findsOneWidget);
+    expect(find.text('Project ID'), findsOneWidget);
+    expect(find.text('App ID'), findsOneWidget);
+    expect(find.text('Crash 查询'), findsOneWidget);
+    expect(find.text('Agent Bridge'), findsOneWidget);
+    expect(find.text('拉取 Crash 记录'), findsOneWidget);
+    expect(find.text('启动 MCP'), findsOneWidget);
+    expect(find.text('复制 MCP 配置'), findsOneWidget);
+  });
+
+  testWidgets('firebase dsym upload page exposes upload controls', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Firebase dSYM 上传'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Firebase dSYM 上传'), findsWidgets);
+    expect(find.text('upload-symbols'), findsOneWidget);
+    expect(find.text('GoogleService-Info.plist'), findsOneWidget);
+    expect(find.text('Firebase App ID'), findsOneWidget);
+    expect(find.text('dSYM 路径'), findsOneWidget);
+    expect(find.text('上传 dSYM'), findsOneWidget);
+    expect(find.text('请求参数'), findsOneWidget);
+  });
+
+  testWidgets(
+    'firebase dsym upload shows progress and a clear result summary',
+    (WidgetTester tester) async {
+      final service = _ControlledFirebaseDsymUploadService();
+      await tester.pumpWidget(
+        MaterialApp(home: FirebaseDsymUploadPage(service: service)),
+      );
+      await tester.pump();
+
+      await tester.ensureVisible(find.text('上传 dSYM'));
+      await tester.tap(find.text('上传 dSYM'));
+      await tester.pump();
+
+      expect(find.text('正在上传符号表'), findsOneWidget);
+      expect(find.textContaining('已耗时'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+      service.completeSuccess();
+      await tester.pumpAndSettle();
+
+      expect(find.text('上传成功'), findsWidgets);
+      expect(find.text('退出码 0'), findsOneWidget);
+      expect(find.text('详细日志'), findsOneWidget);
+      expect(find.textContaining('uploaded from test'), findsNothing);
+
+      await tester.ensureVisible(find.text('详细日志'));
+      await tester.tap(find.text('详细日志'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('uploaded from test'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'ipa resign page exposes certificate folder and target controls',
@@ -706,6 +785,777 @@ void main() {
 
     expect(script, contains('choose file with prompt'));
     expect(script, isNot(contains('of type {"json"}')));
+  });
+
+  test('firebase service account picker does not grey out json files', () {
+    final script = firebaseServiceAccountPickerScript();
+
+    expect(script, contains('choose file with prompt'));
+    expect(script, isNot(contains('of type')));
+  });
+
+  test('parses firebase service account json', () {
+    final credential = parseFirebaseServiceAccountJson(
+      firebaseServiceAccountJson,
+    );
+
+    expect(credential.projectId, 'demo-project');
+    expect(
+      credential.clientEmail,
+      'firebase-adminsdk@example.iam.gserviceaccount.com',
+    );
+    expect(credential.privateKeyId, 'private-key-id-123456789');
+  });
+
+  test('builds firebase crashlytics rest uris', () {
+    final reports = buildFirebaseCrashReportsListUri(
+      projectId: 'demo-project',
+      appId: '1:123:ios:abc',
+    );
+    final issue = buildFirebaseCrashIssueGetUri(
+      issueName: 'projects/demo-project/apps/1:123:ios:abc/issues/issue-1',
+    );
+    final events = buildFirebaseCrashEventsListUri(
+      projectId: 'demo-project',
+      appId: '1:123:ios:abc',
+      issueId: 'issue-1',
+      pageSize: 5,
+    );
+
+    expect(reports.host, 'firebasecrashlytics.googleapis.com');
+    expect(
+      reports.path,
+      '/v1alpha/projects/demo-project/apps/1:123:ios:abc/reports',
+    );
+    expect(reports.queryParameters, isEmpty);
+    expect(
+      issue.path,
+      '/v1alpha/projects/demo-project/apps/1:123:ios:abc/issues/issue-1',
+    );
+    expect(events.queryParameters['pageSize'], '5');
+    expect(events.queryParameters['filter'], isNull);
+    expect(events.queryParameters['filter.issue.id'], 'issue-1');
+  });
+
+  test('flattens firebase crash report filter json into query parameters', () {
+    final report = buildFirebaseCrashReportGetUri(
+      reportName: 'projects/demo-project/apps/1:123:ios:abc/reports/topIssues',
+      filterJson: '{"issue":{"id":"issue-1","state":"OPEN"}}',
+    );
+
+    expect(report.queryParameters['filter'], isNull);
+    expect(report.queryParameters['filter.issue.id'], 'issue-1');
+    expect(report.queryParameters['filter.issue.state'], 'OPEN');
+  });
+
+  test('builds firebase ios apps list uri', () {
+    final uri = buildFirebaseIosAppsListUri(
+      projectId: 'demo-project',
+      pageSize: 50,
+    );
+
+    expect(uri.host, 'firebase.googleapis.com');
+    expect(uri.path, '/v1beta1/projects/demo-project/iosApps');
+    expect(uri.queryParameters['pageSize'], '50');
+    expect(uri.queryParameters['showDeleted'], 'false');
+  });
+
+  test('parses firebase ios apps and selects single app id', () {
+    final app = FirebaseAppOption.fromJson({
+      'name': 'projects/demo-project/iosApps/1:123:ios:abc',
+      'appId': '1:123:ios:abc',
+      'displayName': 'FindMy365',
+      'bundleId': 'com.findmy365.app',
+      'state': 'ACTIVE',
+    });
+
+    expect(app.appId, '1:123:ios:abc');
+    expect(app.label, 'FindMy365 · com.findmy365.app');
+    expect(
+      selectDefaultFirebaseAppId([app], currentAppId: ''),
+      '1:123:ios:abc',
+    );
+    expect(
+      selectDefaultFirebaseAppId([
+        app,
+        FirebaseAppOption.fromJson({
+          'appId': '1:123:ios:def',
+          'displayName': 'Another',
+          'bundleId': 'com.example.another',
+        }),
+      ], currentAppId: ''),
+      '1:123:ios:abc',
+    );
+  });
+
+  test('parses firebase crash records from report groups', () {
+    final records = parseFirebaseCrashRecordsFromReport({
+      'name': 'projects/demo-project/apps/1:123:ios:abc/reports/topIssues',
+      'groups': [
+        {
+          'issue': {
+            'id': 'issue-1',
+            'title': 'RunnerViewController.viewDidLoad()',
+            'subtitle': 'Fatal signal 11',
+            'errorType': 'FATAL',
+            'state': 'OPEN',
+          },
+          'intervals': [
+            {
+              'eventsCount': '7',
+              'impactedUsersCount': '3',
+              'sessionsCount': '6',
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(records, hasLength(1));
+    expect(records.single.issueId, 'issue-1');
+    expect(
+      records.single.issueName,
+      'projects/demo-project/apps/1:123:ios:abc/issues/issue-1',
+    );
+    expect(records.single.eventsCount, 7);
+    expect(records.single.impactedUsersCount, 3);
+  });
+
+  test('parses firebase event app version from nested version object', () {
+    final event = FirebaseCrashEvent.fromJson({
+      'eventId': 'event-1',
+      'version': {'displayVersion': '1.2.3', 'buildVersion': '456'},
+    });
+
+    expect(event.appVersion, '1.2.3 (456)');
+  });
+
+  test('auto crash record scan skips reports that require issue filters', () {
+    expect(
+      shouldScanFirebaseCrashReportForRecords(
+        FirebaseCrashReport.fromJson({
+          'name': 'projects/demo/apps/app/reports/topIssues',
+          'displayName': 'Top issues',
+        }),
+      ),
+      isTrue,
+    );
+    expect(
+      shouldScanFirebaseCrashReportForRecords(
+        FirebaseCrashReport.fromJson({
+          'name': 'projects/demo/apps/app/reports/topVariants',
+          'displayName': 'Top variants',
+        }),
+      ),
+      isFalse,
+    );
+  });
+
+  testWidgets('firebase crash records render as readable output cards', (
+    WidgetTester tester,
+  ) async {
+    final record = FirebaseCrashRecord(
+      issueId: 'issue-1',
+      issueName: 'projects/demo/apps/app/issues/issue-1',
+      title: 'RunnerViewController.viewDidLoad()',
+      subtitle: 'Fatal signal 11',
+      errorType: 'FATAL',
+      state: 'OPEN',
+      eventsCount: 7,
+      impactedUsersCount: 3,
+      sessionsCount: 6,
+      raw: const {},
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FirebaseCrashRecordList(
+            records: [record],
+            onSelectIssue: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Crash 记录'), findsOneWidget);
+    expect(find.text('1 个 Issue'), findsOneWidget);
+    expect(find.text('RunnerViewController.viewDidLoad()'), findsOneWidget);
+    expect(find.text('Fatal signal 11'), findsOneWidget);
+    expect(find.text('7 events'), findsWidgets);
+    expect(find.text('3 users'), findsWidgets);
+    expect(find.text('OPEN'), findsOneWidget);
+    expect(find.text('使用 Issue'), findsOneWidget);
+  });
+
+  testWidgets('firebase crash record opens a stack detail page', (
+    WidgetTester tester,
+  ) async {
+    final record = FirebaseCrashRecord(
+      issueId: 'issue-1',
+      issueName: 'projects/demo/apps/app/issues/issue-1',
+      title: 'RunnerViewController.viewDidLoad()',
+      subtitle: 'Fatal signal 11',
+      errorType: 'FATAL',
+      state: 'OPEN',
+      eventsCount: 7,
+      impactedUsersCount: 3,
+      sessionsCount: 6,
+      raw: const {
+        'issue': {'id': 'issue-1'},
+        'threads': [
+          {
+            'name': 'main',
+            'frames': [
+              {
+                'symbol': 'RunnerViewController.viewDidLoad()',
+                'file': 'RunnerViewController.swift',
+                'line': 42,
+              },
+              {
+                'symbol': 'UIApplicationMain',
+                'library': 'UIKitCore',
+                'address': '0x0000000180000000',
+              },
+            ],
+          },
+        ],
+      },
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FirebaseCrashRecordList(
+            records: [record],
+            onSelectIssue: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('查看详情'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Crash 详情'), findsOneWidget);
+    expect(find.text('堆栈'), findsOneWidget);
+    expect(find.text('RunnerViewController.viewDidLoad()'), findsWidgets);
+    expect(find.text('RunnerViewController.swift:42'), findsOneWidget);
+    expect(find.text('UIApplicationMain'), findsOneWidget);
+    expect(find.text('原始 JSON'), findsOneWidget);
+  });
+
+  testWidgets('firebase crash detail fetches event stack when report lacks it', (
+    WidgetTester tester,
+  ) async {
+    const record = FirebaseCrashRecord(
+      issueId: '67b35f744c13d5075b7dc16436918b19',
+      issueName:
+          'projects/xuanwu-1e7ac/apps/1:718659840485:ios:134238dfc9d993070e670c/issues/67b35f744c13d5075b7dc16436918b19',
+      title: 'RunnerViewController.viewDidLoad()',
+      subtitle: 'Fatal signal 11',
+      errorType: 'FATAL',
+      state: 'OPEN',
+      eventsCount: 7,
+      impactedUsersCount: 3,
+      sessionsCount: 6,
+      raw: {'id': '67b35f744c13d5075b7dc16436918b19'},
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FirebaseCrashDetailPage(
+          record: record,
+          service: _EventStackFirebaseCrashService(),
+          projectId: 'xuanwu-1e7ac',
+          appId: '1:718659840485:ios:134238dfc9d993070e670c',
+        ),
+      ),
+    );
+
+    expect(find.text('加载事件堆栈中'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.text('堆栈'), findsOneWidget);
+    expect(find.text('崩溃事件'), findsOneWidget);
+    expect(find.text('d6d37ebfe22b42b4a2ddc442b7656974'), findsOneWidget);
+    expect(find.text('Davinci.CameraViewController.capture()'), findsOneWidget);
+    expect(find.text('CameraViewController.swift:88'), findsOneWidget);
+  });
+
+  testWidgets('firebase crash output sits on the right on wide windows', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FirebaseCrashPage(service: _OutputFirebaseCrashService()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('firebase_crash_project_id')),
+      'demo-project',
+    );
+    await tester.enterText(
+      find.byKey(const Key('firebase_crash_app_id')),
+      '1:123:ios:abc',
+    );
+    await tester.tap(find.text('拉取 Crash 记录'));
+    await tester.pumpAndSettle();
+
+    final queryLeft = tester.getTopLeft(find.text('Crash 查询')).dx;
+    final outputLeft = tester.getTopLeft(find.text('输出')).dx;
+    final outputTop = tester.getTopLeft(find.text('输出')).dy;
+    final queryTop = tester.getTopLeft(find.text('Crash 查询')).dy;
+
+    expect(outputLeft, greaterThan(queryLeft));
+    expect((outputTop - queryTop).abs(), lessThan(24));
+  });
+
+  testWidgets('starting firebase crash mcp preserves existing crash output', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FirebaseCrashPage(service: _OutputFirebaseCrashService()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('firebase_crash_project_id')),
+      'demo-project',
+    );
+    await tester.enterText(
+      find.byKey(const Key('firebase_crash_app_id')),
+      '1:123:ios:abc',
+    );
+    await tester.tap(find.text('拉取 Crash 记录'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('RunnerViewController.viewDidLoad()'), findsOneWidget);
+    expect(find.text('7 events'), findsWidgets);
+
+    final startBridgeButton = find.text('启动 MCP');
+    await tester.ensureVisible(startBridgeButton);
+    await tester.tap(startBridgeButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('RunnerViewController.viewDidLoad()'), findsOneWidget);
+    expect(find.text('7 events'), findsWidgets);
+    expect(find.text('原始 JSON'), findsOneWidget);
+  });
+
+  test('firebase crash record cache round trips and expires', () {
+    final now = DateTime(2026, 9, 9, 16, 20);
+    final record = FirebaseCrashRecord(
+      issueId: 'issue-1',
+      issueName: 'projects/demo/apps/app/issues/issue-1',
+      title: 'Fatal Exception',
+      subtitle: 'Fatal signal 11',
+      errorType: 'FATAL',
+      state: 'OPEN',
+      eventsCount: 7,
+      impactedUsersCount: 3,
+      sessionsCount: 6,
+      raw: const {'id': 'issue-1'},
+    );
+    final cache = FirebaseCrashRecordCache(
+      projectId: 'demo-project',
+      appId: '1:123:ios:abc',
+      cachedAt: now,
+      records: [record],
+      raw: const {'source': 'test'},
+    );
+
+    final parsed = FirebaseCrashRecordCache.fromJson(cache.toJson());
+
+    expect(parsed.records.single.issueId, 'issue-1');
+    expect(
+      parsed.isFresh(
+        projectId: 'demo-project',
+        appId: '1:123:ios:abc',
+        now: now.add(const Duration(minutes: 4)),
+      ),
+      isTrue,
+    );
+    expect(
+      parsed.isFresh(
+        projectId: 'demo-project',
+        appId: '1:123:ios:abc',
+        now: now.add(const Duration(minutes: 6)),
+      ),
+      isFalse,
+    );
+  });
+
+  test('firebase crash context text includes readable crash records', () {
+    final text = firebaseCrashContextText(
+      issue: null,
+      records: [
+        FirebaseCrashRecord(
+          issueId: 'issue-1',
+          issueName: 'projects/demo/apps/app/issues/issue-1',
+          title: 'RunnerViewController.viewDidLoad()',
+          subtitle: 'Fatal signal 11',
+          errorType: 'FATAL',
+          state: 'OPEN',
+          eventsCount: 7,
+          impactedUsersCount: 3,
+          sessionsCount: 6,
+          raw: const {},
+        ),
+      ],
+      events: const [],
+      sourceHints: const [],
+    );
+
+    expect(text, contains('Crash Records:'));
+    expect(text, contains('RunnerViewController.viewDidLoad()'));
+    expect(text, contains('7 events'));
+  });
+
+  test('builds firebase dsym upload args with google service plist', () {
+    final args = buildFirebaseDsymUploadArguments(
+      const FirebaseDsymUploadConfig(
+        uploadSymbolsPath: '/tmp/upload-symbols',
+        googleServiceInfoPath: '/tmp/GoogleService-Info.plist',
+        appId: '',
+        platform: FirebaseDsymPlatform.ios,
+        dsymPath: '/tmp/App dSYMs',
+      ),
+    );
+
+    expect(args, [
+      '-gsp',
+      '/tmp/GoogleService-Info.plist',
+      '-p',
+      'ios',
+      '--',
+      '/tmp/App dSYMs',
+    ]);
+  });
+
+  test('builds firebase dsym upload args with firebase app id', () {
+    final args = buildFirebaseDsymUploadArguments(
+      const FirebaseDsymUploadConfig(
+        uploadSymbolsPath: '/tmp/upload-symbols',
+        googleServiceInfoPath: '',
+        appId: '1:123:ios:abc',
+        platform: FirebaseDsymPlatform.ios,
+        dsymPath: '/tmp/App.dSYM.zip',
+      ),
+    );
+
+    expect(args, [
+      '-ai',
+      '1:123:ios:abc',
+      '-p',
+      'ios',
+      '--',
+      '/tmp/App.dSYM.zip',
+    ]);
+  });
+
+  test('requires firebase dsym auth configuration', () {
+    expect(
+      () => buildFirebaseDsymUploadArguments(
+        const FirebaseDsymUploadConfig(
+          uploadSymbolsPath: '/tmp/upload-symbols',
+          googleServiceInfoPath: '',
+          appId: '',
+          platform: FirebaseDsymPlatform.ios,
+          dsymPath: '/tmp/App.dSYM',
+        ),
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('formats firebase dsym upload request parameters', () {
+    final output = formatFirebaseDsymUploadRequestParameters(
+      const FirebaseDsymUploadConfig(
+        uploadSymbolsPath: '/tmp/upload-symbols',
+        googleServiceInfoPath: '/tmp/GoogleService-Info.plist',
+        appId: '',
+        platform: FirebaseDsymPlatform.ios,
+        dsymPath: '/tmp/App dSYMs',
+      ),
+    );
+
+    expect(output, contains('认证方式: GoogleService-Info.plist'));
+    expect(output, contains('平台: ios'));
+    expect(output, contains('/tmp/App dSYMs'));
+    expect(output, contains("'/tmp/App dSYMs'"));
+  });
+
+  test('infers firebase upload-symbols candidate paths from plist', () {
+    final candidates = firebaseDsymUploadSymbolsCandidatePaths(
+      googleServiceInfoPath: '/tmp/DemoApp/ios/Runner/GoogleService-Info.plist',
+      dsymPath: '',
+      currentDirectory: '/tmp/XWTool',
+      home: '/Users/demo',
+    );
+
+    expect(
+      candidates,
+      contains('/tmp/DemoApp/ios/Pods/FirebaseCrashlytics/upload-symbols'),
+    );
+    expect(
+      candidates,
+      contains('/tmp/DemoApp/Pods/FirebaseCrashlytics/upload-symbols'),
+    );
+    expect(
+      candidates,
+      contains(
+        '/Users/demo/Library/Developer/Xcode/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols',
+      ),
+    );
+  });
+
+  test('firebase dsym upload auto resolves upload-symbols path', () async {
+    final root = await Directory.systemTemp.createTemp('xwtool_dsym_test_');
+    addTearDown(() => root.delete(recursive: true));
+
+    final uploadSymbols = File(
+      '${root.path}/ios/Pods/FirebaseCrashlytics/upload-symbols',
+    );
+    await uploadSymbols.create(recursive: true);
+    final googleServiceInfo = File(
+      '${root.path}/ios/Runner/GoogleService-Info.plist',
+    );
+    await googleServiceInfo.create(recursive: true);
+    final dsym = Directory('${root.path}/build/App.dSYM');
+    await dsym.create(recursive: true);
+
+    final service = FirebaseDsymUploadService(
+      processRunner: (executable, arguments) async {
+        expect(executable, '/bin/bash');
+        expect(arguments.first, uploadSymbols.path);
+        return ProcessResult(1001, 0, 'uploaded', '');
+      },
+    );
+
+    final stages = <FirebaseDsymUploadStage>[];
+    final result = await service.upload(
+      FirebaseDsymUploadConfig(
+        uploadSymbolsPath: '',
+        googleServiceInfoPath: googleServiceInfo.path,
+        appId: '',
+        platform: FirebaseDsymPlatform.ios,
+        dsymPath: dsym.path,
+      ),
+      onProgress: stages.add,
+    );
+
+    expect(result.config.uploadSymbolsPath, uploadSymbols.path);
+    expect(result.stdout, 'uploaded');
+    expect(stages, [
+      FirebaseDsymUploadStage.preparing,
+      FirebaseDsymUploadStage.validating,
+      FirebaseDsymUploadStage.uploading,
+    ]);
+  });
+
+  test('firebase dsym upload runs binary upload-symbols directly', () async {
+    final root = await Directory.systemTemp.createTemp('xwtool_dsym_binary_');
+    addTearDown(() => root.delete(recursive: true));
+
+    final uploadSymbols = File('${root.path}/upload-symbols');
+    await uploadSymbols.writeAsBytes([0xca, 0xfe, 0xba, 0xbe]);
+    final googleServiceInfo = File('${root.path}/GoogleService-Info.plist');
+    await googleServiceInfo.create();
+    final dsym = Directory('${root.path}/App.dSYM');
+    await dsym.create();
+
+    final service = FirebaseDsymUploadService(
+      processRunner: (executable, arguments) async {
+        expect(executable, uploadSymbols.path);
+        expect(arguments, [
+          '-gsp',
+          googleServiceInfo.path,
+          '-p',
+          'ios',
+          '--',
+          dsym.path,
+        ]);
+        return ProcessResult(1002, 0, 'uploaded', '');
+      },
+    );
+
+    final result = await service.upload(
+      FirebaseDsymUploadConfig(
+        uploadSymbolsPath: uploadSymbols.path,
+        googleServiceInfoPath: googleServiceInfo.path,
+        appId: '',
+        platform: FirebaseDsymPlatform.ios,
+        dsymPath: dsym.path,
+      ),
+    );
+
+    expect(result.commandPreview, startsWith("'${uploadSymbols.path}'"));
+  });
+
+  test('bundled firebase upload-symbols asset is available', () async {
+    final data = await rootBundle.load(firebaseDsymUploadSymbolsAssetPath);
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+
+    expect(bytes.length, greaterThan(1024));
+    expect(bytes.take(4), [0xca, 0xfe, 0xba, 0xbe]);
+  });
+
+  test('firebase dsym upload falls back to bundled upload-symbols', () async {
+    final root = await Directory.systemTemp.createTemp('xwtool_dsym_bundled_');
+    addTearDown(() => root.delete(recursive: true));
+
+    final googleServiceInfo = File('${root.path}/GoogleService-Info.plist');
+    await googleServiceInfo.create();
+    final dsym = Directory('${root.path}/App.dSYM');
+    await dsym.create();
+    final supportDirectory = '${root.path}/support';
+
+    final service = FirebaseDsymUploadService(
+      assetLoader: (assetPath) async {
+        expect(assetPath, firebaseDsymUploadSymbolsAssetPath);
+        return ByteData.sublistView(
+          Uint8List.fromList([0xca, 0xfe, 0xba, 0xbe]),
+        );
+      },
+      supportDirectoryPathProvider: () => supportDirectory,
+      processRunner: (executable, arguments) async {
+        expect(
+          executable,
+          '$supportDirectory/FirebaseCrashlytics/upload-symbols',
+        );
+        expect(arguments[arguments.length - 2], '--');
+        expect(arguments.last, dsym.path);
+        return ProcessResult(1003, 0, 'uploaded with bundled tool', '');
+      },
+    );
+
+    final result = await service.upload(
+      FirebaseDsymUploadConfig(
+        uploadSymbolsPath: '',
+        googleServiceInfoPath: googleServiceInfo.path,
+        appId: '',
+        platform: FirebaseDsymPlatform.ios,
+        dsymPath: dsym.path,
+      ),
+    );
+
+    expect(await File(result.config.uploadSymbolsPath).exists(), isTrue);
+    expect(result.stdout, 'uploaded with bundled tool');
+  });
+
+  test('firebase dsym upload summary uses actual executed command preview', () {
+    final summary = formatFirebaseDsymUploadSummary(
+      FirebaseDsymUploadResult(
+        config: const FirebaseDsymUploadConfig(
+          uploadSymbolsPath: '/tmp/upload-symbols',
+          googleServiceInfoPath: '/tmp/GoogleService-Info.plist',
+          appId: '',
+          platform: FirebaseDsymPlatform.ios,
+          dsymPath: '/tmp/App.dSYM',
+        ),
+        commandPreview:
+            "'/tmp/upload-symbols' '-gsp' '/tmp/GoogleService-Info.plist' '-p' 'ios' '--' '/tmp/App.dSYM'",
+        stdout: '',
+        stderr: '',
+        exitCode: 0,
+        completedAt: DateTime(2026, 9, 10, 14, 35),
+      ),
+    );
+
+    expect(summary, contains("命令:\n'/tmp/upload-symbols'"));
+    expect(summary, isNot(contains('/bin/bash')));
+  });
+
+  test(
+    'firebase crash mcp uses cache by default and refreshes on demand',
+    () async {
+      final source = _RecordingFirebaseCrashDataSource();
+      final bridge = FirebaseCrashMcpBridge(source);
+
+      await bridge.handleJsonRpc({
+        'jsonrpc': '2.0',
+        'id': 1,
+        'method': 'tools/call',
+        'params': {
+          'name': 'firebase_crash_list_records',
+          'arguments': {'projectId': 'demo-project', 'appId': '1:123:ios:abc'},
+        },
+      });
+      await bridge.handleJsonRpc({
+        'jsonrpc': '2.0',
+        'id': 2,
+        'method': 'tools/call',
+        'params': {
+          'name': 'firebase_crash_list_records',
+          'arguments': {
+            'projectId': 'demo-project',
+            'appId': '1:123:ios:abc',
+            'forceRefresh': true,
+          },
+        },
+      });
+
+      expect(source.forceRefreshValues, [false, true]);
+    },
+  );
+
+  test('firebase crash mcp lists tools', () async {
+    final bridge = FirebaseCrashMcpBridge(_FakeFirebaseCrashDataSource());
+    final response = await bridge.handleJsonRpc({
+      'jsonrpc': '2.0',
+      'id': 1,
+      'method': 'tools/list',
+    });
+
+    final result = response['result'] as Map;
+    final tools = result['tools'] as List;
+    expect(
+      tools.map((tool) => (tool as Map)['name']),
+      contains('firebase_crash_list_records'),
+    );
+    expect(
+      tools.map((tool) => (tool as Map)['name']),
+      contains('firebase_crash_build_bugfix_context'),
+    );
+  });
+
+  test('firebase crash mcp returns structured bugfix context', () async {
+    final bridge = FirebaseCrashMcpBridge(_FakeFirebaseCrashDataSource());
+    final response = await bridge.handleJsonRpc({
+      'jsonrpc': '2.0',
+      'id': 2,
+      'method': 'tools/call',
+      'params': {
+        'name': 'firebase_crash_build_bugfix_context',
+        'arguments': {'projectId': 'demo-project', 'appId': '1:123:ios:abc'},
+      },
+    });
+
+    final result = response['result'] as Map;
+    final structured = result['structuredContent'] as Map;
+    expect(structured['contextText'], contains('Firebase Crash Context'));
   });
 
   test('text file picker does not grey out selectable files', () {
@@ -2471,6 +3321,249 @@ class _SyncResultApiMappingService extends ApiMappingService {
   }
 }
 
+class _FakeFirebaseCrashDataSource implements FirebaseCrashDataSource {
+  @override
+  Future<String> buildBugfixContext({
+    required String projectId,
+    required String appId,
+    String issueName = '',
+    String issueId = '',
+    String repositoryPath = '',
+    int eventPageSize = 10,
+  }) async {
+    return firebaseCrashContextText(
+      issue: FirebaseCrashIssue.fromJson({
+        'name': 'projects/demo/apps/1:demo:ios:abc/issues/issue-1',
+        'id': 'issue-1',
+        'title': 'Fatal Exception',
+      }),
+      events: [
+        FirebaseCrashEvent.fromJson({
+          'name': 'projects/demo/apps/1:demo:ios:abc/events/event-1',
+          'eventId': 'event-1',
+          'eventTime': '2026-09-09T10:00:00Z',
+        }),
+      ],
+      sourceHints: const ['lib/main.dart'],
+    );
+  }
+
+  @override
+  Future<FirebaseCrashIssue> getIssue({required String issueName}) async {
+    return FirebaseCrashIssue.fromJson({
+      'name': issueName,
+      'id': 'issue-1',
+      'title': 'Fatal Exception',
+    });
+  }
+
+  @override
+  Future<FirebaseCrashQueryResult<FirebaseCrashRecord>> listCrashRecords({
+    required String projectId,
+    required String appId,
+    int pageSize = 25,
+    bool forceRefresh = false,
+  }) async {
+    return FirebaseCrashQueryResult<FirebaseCrashRecord>(
+      items: parseFirebaseCrashRecordsFromReport({
+        'name': 'projects/demo/apps/1:demo:ios:abc/reports/topIssues',
+        'groups': [
+          {
+            'issue': {
+              'id': 'issue-1',
+              'title': 'Fatal Exception',
+              'errorType': 'FATAL',
+            },
+            'intervals': [
+              {'eventsCount': '1'},
+            ],
+          },
+        ],
+      }),
+      raw: const {
+        'scannedReportNames': <String>['topIssues'],
+      },
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> getReport({
+    required String reportName,
+    int pageSize = 25,
+    String filterJson = '',
+    String pageToken = '',
+  }) async {
+    return {'name': reportName, 'groups': <Object>[]};
+  }
+
+  @override
+  Future<FirebaseCrashQueryResult<FirebaseCrashEvent>> listEvents({
+    required String projectId,
+    required String appId,
+    String issueId = '',
+    String filterJson = '',
+    int pageSize = 10,
+    String pageToken = '',
+  }) async {
+    return FirebaseCrashQueryResult<FirebaseCrashEvent>(
+      items: [
+        FirebaseCrashEvent.fromJson({
+          'name': 'projects/demo/apps/1:demo:ios:abc/events/event-1',
+          'eventId': 'event-1',
+        }),
+      ],
+      raw: const {'events': <Object>[]},
+    );
+  }
+
+  @override
+  Future<FirebaseCrashQueryResult<FirebaseCrashReport>> listReports({
+    required String projectId,
+    required String appId,
+    int pageSize = 25,
+    String pageToken = '',
+  }) async {
+    return FirebaseCrashQueryResult<FirebaseCrashReport>(
+      items: [
+        FirebaseCrashReport.fromJson({
+          'name': 'projects/demo/apps/1:demo:ios:abc/reports/report-1',
+          'displayName': 'Top crashes',
+        }),
+      ],
+      raw: const {'reports': <Object>[]},
+    );
+  }
+}
+
+class _OutputFirebaseCrashService extends FirebaseCrashService {
+  @override
+  Future<FirebaseServiceAccountCredential?> loadCachedCredential() async =>
+      null;
+
+  @override
+  Future<FirebaseCrashQueryResult<FirebaseCrashRecord>> listCrashRecords({
+    required String projectId,
+    required String appId,
+    int pageSize = 25,
+    bool forceRefresh = false,
+  }) async {
+    return FirebaseCrashQueryResult<FirebaseCrashRecord>(
+      items: [
+        FirebaseCrashRecord(
+          issueId: 'issue-1',
+          issueName: 'projects/demo/apps/app/issues/issue-1',
+          title: 'RunnerViewController.viewDidLoad()',
+          subtitle: 'Fatal signal 11',
+          errorType: 'FATAL',
+          state: 'OPEN',
+          eventsCount: 7,
+          impactedUsersCount: 3,
+          sessionsCount: 6,
+          raw: const {'id': 'issue-1'},
+        ),
+      ],
+      raw: const {
+        'scannedReportNames': <String>['topIssues'],
+      },
+    );
+  }
+}
+
+class _EventStackFirebaseCrashService extends _OutputFirebaseCrashService {
+  @override
+  Future<FirebaseCrashQueryResult<FirebaseCrashEvent>> listEvents({
+    required String projectId,
+    required String appId,
+    String issueId = '',
+    String filterJson = '',
+    int pageSize = 10,
+    String pageToken = '',
+  }) async {
+    return FirebaseCrashQueryResult<FirebaseCrashEvent>(
+      items: [
+        FirebaseCrashEvent.fromJson({
+          'name':
+              'projects/xuanwu-1e7ac/apps/1:718659840485:ios:134238dfc9d993070e670c/events/d6d37ebfe22b42b4a2ddc442b7656974',
+          'eventId': 'd6d37ebfe22b42b4a2ddc442b7656974',
+          'eventTime': '2026-09-10T09:30:00Z',
+          'platform': 'IOS',
+          'version': {'displayVersion': '1.2.3', 'buildVersion': '456'},
+          'threads': [
+            {
+              'name': 'main',
+              'crashed': true,
+              'frames': [
+                {
+                  'symbol': 'Davinci.CameraViewController.capture()',
+                  'file': 'CameraViewController.swift',
+                  'line': '88',
+                  'library': 'Davinci',
+                  'address': '0x0000000101111111',
+                },
+              ],
+            },
+          ],
+        }),
+      ],
+      raw: const {'events': <Object>[]},
+    );
+  }
+}
+
+class _RecordingFirebaseCrashDataSource extends _FakeFirebaseCrashDataSource {
+  final forceRefreshValues = <bool>[];
+
+  @override
+  Future<FirebaseCrashQueryResult<FirebaseCrashRecord>> listCrashRecords({
+    required String projectId,
+    required String appId,
+    int pageSize = 25,
+    bool forceRefresh = false,
+  }) async {
+    forceRefreshValues.add(forceRefresh);
+    return super.listCrashRecords(
+      projectId: projectId,
+      appId: appId,
+      pageSize: pageSize,
+      forceRefresh: forceRefresh,
+    );
+  }
+}
+
+class _ControlledFirebaseDsymUploadService extends FirebaseDsymUploadService {
+  _ControlledFirebaseDsymUploadService();
+
+  final _completer = Completer<FirebaseDsymUploadResult>();
+
+  @override
+  Future<FirebaseDsymUploadResult> upload(
+    FirebaseDsymUploadConfig config, {
+    FirebaseDsymUploadProgressCallback? onProgress,
+  }) {
+    onProgress?.call(FirebaseDsymUploadStage.uploading);
+    return _completer.future;
+  }
+
+  void completeSuccess() {
+    _completer.complete(
+      FirebaseDsymUploadResult(
+        config: const FirebaseDsymUploadConfig(
+          uploadSymbolsPath: '/tmp/upload-symbols',
+          googleServiceInfoPath: '/tmp/GoogleService-Info.plist',
+          appId: '',
+          platform: FirebaseDsymPlatform.ios,
+          dsymPath: '/tmp/App.dSYM',
+        ),
+        commandPreview: "'/tmp/upload-symbols' '--' '/tmp/App.dSYM'",
+        stdout: 'uploaded from test',
+        stderr: '',
+        exitCode: 0,
+        completedAt: DateTime(2026, 9, 22, 10, 30),
+      ),
+    );
+  }
+}
+
 Future<void> _createApiMappingOutputDirectories(Directory project) async {
   for (final directory in const <String>[
     'lib/network',
@@ -2516,6 +3609,16 @@ const voiceConfigJson = '''
     "gender": "Male"
   }
 ]
+''';
+
+const firebaseServiceAccountJson = '''
+{
+  "type": "service_account",
+  "project_id": "demo-project",
+  "private_key_id": "private-key-id-123456789",
+  "private_key": "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n",
+  "client_email": "firebase-adminsdk@example.iam.gserviceaccount.com"
+}
 ''';
 
 String _plistXml({
