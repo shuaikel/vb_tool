@@ -1,0 +1,36 @@
+{
+  "profiles": [
+    {
+      "name": "CPPetClient 测试服",
+      "environment": "test",
+      "projectRoot": "/Users/shuaike/Desktop/code/CPPetClient/CPPetClient",
+      "flutter": "/Users/shuaike/fluttersdk/flutter/bin/flutter",
+      "python": "/opt/homebrew/bin/python3",
+      "baseUrl": "https://testxps2jq.pet365.net",
+      "ssh": {
+        "host": "43.173.75.135",
+        "port": 22,
+        "user": "webupload",
+        "identityFile": "",
+        "authMode": "password",
+        "verifyHostKey": false,
+        "rootLogin": true
+      },
+      "staticRoot": "/data/static-web",
+      "backupRoot": "/data/cppet",
+      "bridgeFile": "/data/cppet/web_dev_server.py",
+      "bridgeService": "",
+      "bridgeDropin": "/data/cppet/restart.sh",
+      "subscriptionOverrideType": "shellExport",
+      "bridgeRestartArgv": ["/bin/bash", "/data/cppet/restart.sh"],
+      "healthUrl": "https://testxps2jq.pet365.net/__cppet/config/subscription-plans",
+      "hostingSsh": {"host":"129.226.55.28", "user":"webupload", "port":22, "authMode":"password", "verifyHostKey":true, "rootLogin":true},
+      "subscriptionDirectory": "subscription-configs/test",
+      "subscriptionBaseUrl": "https://pet365.net/subscription-configs/test",
+      "fixedFile": "pet365_subscribe.json",
+      "fixedUrls": ["https://pet365.net/pet365_subscribe.json"],
+      "readRoots": ["/data/static-web", "/data/cppet/web_dev_server.py"],
+      "protectedPaths": ["subscription-configs", "pet365_subscribe.json", "pet365_subscribe_prod.json", "backend", "config", "fb", "ip.crt"]
+    }
+  ]
+}

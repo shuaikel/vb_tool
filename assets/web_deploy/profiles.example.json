@@ -1,0 +1,28 @@
+{
+  "profiles": [
+    {
+      "name": "测试环境",
+      "environment": "test",
+      "projectRoot": "",
+      "flutter": "flutter",
+      "python": "python3",
+      "baseUrl": "",
+      "ssh": {"host": "", "user": "", "port": 22, "authMode": "key", "identityFile": "", "knownHostsFile": "", "verifyHostKey": false, "rootLogin": true},
+      "staticRoot": "",
+      "backupRoot": "",
+      "bridgeFile": "",
+      "bridgeService": "",
+      "bridgeDropin": "",
+      "subscriptionOverrideType": "systemd",
+      "bridgeRestartArgv": [],
+      "healthUrl": "",
+      "hostingRoot": "",
+      "subscriptionDirectory": "subscription-configs/test",
+      "subscriptionBaseUrl": "",
+      "fixedFile": "",
+      "fixedUrls": [],
+      "readRoots": [],
+      "protectedPaths": ["subscription-configs", "pet365_subscribe.json", "pet365_subscribe_prod.json", "backend", "fb", "ip.crt"]
+    }
+  ]
+}

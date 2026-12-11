@@ -18,6 +18,13 @@ class FeatureEntry {
 
 const _features = <FeatureEntry>[
   FeatureEntry(
+    title: '发布工作台',
+    subtitle: '本地打包 · 站点发布 · 备份与回滚',
+    icon: Icons.cloud_upload_outlined,
+    accent: Color(0xFF00796B),
+    builder: _buildWebDeployPage,
+  ),
+  FeatureEntry(
     title: 'TTS 转录',
     subtitle: '语音生成工具',
     icon: Icons.record_voice_over_rounded,
@@ -83,6 +90,8 @@ const _features = <FeatureEntry>[
 ];
 
 Widget _buildTtsPage(BuildContext context) => const TtsPage();
+
+Widget _buildWebDeployPage(BuildContext context) => const WebDeployPage();
 
 Widget _buildGeminiTtsPage(BuildContext context) => const GeminiTtsPage();
 

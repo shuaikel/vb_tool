@@ -244,6 +244,8 @@ class MacTextField extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       obscureText: obscureText,
+      autocorrect: !obscureText,
+      enableSuggestions: !obscureText,
       placeholder: placeholder,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       style: Theme.of(

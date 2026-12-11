@@ -65,6 +65,7 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+    - assets/web_deploy/
     - assets/images/startup_bg.png
     - third_party/api_mapping_cli/contracts/endpoints/
     - third_party/api_mapping_cli/legacy_mapping.csv

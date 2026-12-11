@@ -14,6 +14,8 @@ import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:path/path.dart' as path;
 import 'package:xml/xml.dart' as xml;
+import 'src/web_deploy_service.dart';
+import 'src/cppet_release_service.dart';
 
 part 'src/api_mapping_page.dart';
 part 'src/api_mapping_service.dart';
@@ -40,6 +42,10 @@ part 'src/tts_service.dart';
 part 'src/utils.dart';
 part 'src/video_blur_overlay_page.dart';
 part 'src/video_blur_overlay_service.dart';
+part 'src/release_visuals.dart';
+part 'src/web_deploy_page.dart';
+part 'src/web_rollback_page.dart';
+part 'src/cppet_release_page.dart';
 
 void main() {
   ErrorWidget.builder = (details) => _ReadableFlutterError(details: details);
