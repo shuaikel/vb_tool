@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local analysis output and Flutter MCP helper cache
+/artifacts/singatop-analysis/
+/.flutter_mcp/cache/
