@@ -1369,8 +1369,10 @@ class _WebDeployPageState extends State<WebDeployPage> {
   );
   Future<String> _comparePackage(CppetPackagePreview preview) async {
     final profile = _current();
-    if (!await _authenticate()) {
-      throw const FormatException('已取消服务器差异预览');
+    // Remote comparison is optional. Don't collect an SSH password here
+    // just to ask the operator for it again in the deployment terminal.
+    if (_authMode == 'password' && _password.text.isEmpty) {
+      return '本地 ZIP 已验包。未登录，跳过服务器差异预览；确认后在终端输入一次 SSH 密码。';
     }
     final result = await _service.execute(
       profile: profile,
