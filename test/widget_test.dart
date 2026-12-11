@@ -52,6 +52,23 @@ void main() {
     expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
   });
 
+  testWidgets('gemini image page exposes generation and editing controls', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gemini 图片生成'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gemini 图片生成'), findsWidgets);
+    expect(find.text('提示词'), findsOneWidget);
+    expect(find.text('原图编辑'), findsOneWidget);
+    expect(find.text('生成图片'), findsOneWidget);
+    expect(find.text('Gemini API Key'), findsOneWidget);
+  });
+
   testWidgets('tts submit button does not include a fixed audio format', (
     WidgetTester tester,
   ) async {
@@ -438,6 +455,66 @@ void main() {
         'prebuiltVoiceConfig': {'voiceName': 'Kore'},
       },
     });
+  });
+
+  test('builds gemini image interactions payload with an edit image', () {
+    final payload = buildGeminiImageRequestPayload(
+      prompt: '将背景替换为纯白色',
+      images: const [GeminiImageInput(data: 'aGVsbG8=', mimeType: 'image/png')],
+      aspectRatio: '16:9',
+      outputMimeType: 'image/jpeg',
+      previousInteractionId: 'interaction-123',
+    );
+
+    expect(payload['model'], geminiImageDefaultModel);
+    expect(payload['input'], [
+      {'type': 'text', 'text': '将背景替换为纯白色'},
+      {'type': 'image', 'mime_type': 'image/png', 'data': 'aGVsbG8='},
+    ]);
+    expect(payload['previous_interaction_id'], 'interaction-123');
+    expect(payload['response_format'], {
+      'type': 'image',
+      'mime_type': 'image/jpeg',
+      'aspect_ratio': '16:9',
+      'image_size': '1K',
+    });
+  });
+
+  test('builds gemini interactions uri with a custom base url', () {
+    expect(
+      buildGeminiInteractionsUri(baseUrl: 'https://proxy.example.com/gemini/'),
+      Uri.parse('https://proxy.example.com/gemini/v1beta/interactions'),
+    );
+  });
+
+  test('resolves generic Gemini image api key before legacy tts key', () {
+    expect(
+      resolveGeminiImageApiKey('', const {
+        geminiImageApiKeyEnvironmentVariable: 'generic-key',
+        geminiTtsApiKeyEnvironmentVariable: 'legacy-key',
+      }),
+      'generic-key',
+    );
+  });
+
+  test('parses Gemini interactions output image', () {
+    final image = parseGeminiImageOutput({
+      'id': 'interaction-123',
+      'steps': [
+        {
+          'type': 'model_output',
+          'content': [
+            {'type': 'text', 'text': '图片已生成'},
+            {'type': 'image', 'data': 'aGVsbG8=', 'mime_type': 'image/jpeg'},
+          ],
+        },
+      ],
+    });
+
+    expect(image, isNotNull);
+    expect(image!.interactionId, 'interaction-123');
+    expect(image.data, 'aGVsbG8=');
+    expect(image.mimeType, 'image/jpeg');
   });
 
   test('omits gemini languageCode when langCode is empty', () {

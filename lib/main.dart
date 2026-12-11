@@ -32,6 +32,8 @@ part 'src/gemini_tts_page.dart';
 part 'src/gemini_tts_service.dart';
 part 'src/domestic_tts_page.dart';
 part 'src/domestic_tts_voice_picker.dart';
+part 'src/gemini_image_page.dart';
+part 'src/gemini_image_service.dart';
 part 'src/home_page.dart';
 part 'src/image_deskew_page.dart';
 part 'src/image_deskew_service.dart';

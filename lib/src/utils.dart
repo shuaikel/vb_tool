@@ -423,6 +423,153 @@ String resolveGeminiApiKey(String userInput, Map<String, String> environment) {
   );
 }
 
+String resolveGeminiImageApiKey(
+  String userInput,
+  Map<String, String> environment,
+) {
+  final trimmed = userInput.trim();
+  if (trimmed.isNotEmpty) return trimmed;
+
+  for (final key in [
+    geminiImageApiKeyEnvironmentVariable,
+    geminiTtsApiKeyEnvironmentVariable,
+  ]) {
+    final environmentValue = environment[key]?.trim();
+    if (environmentValue != null && environmentValue.isNotEmpty) {
+      return environmentValue;
+    }
+  }
+
+  throw const FormatException(
+    'Gemini API Key 不能为空。请手动填写，或设置 GEMINI_API_KEY 环境变量。',
+  );
+}
+
+Uri buildGeminiInteractionsUri({required String baseUrl}) {
+  final normalizedBaseUrl = baseUrl.trim().isEmpty
+      ? 'https://generativelanguage.googleapis.com'
+      : baseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
+  return Uri.parse('$normalizedBaseUrl/v1beta/interactions');
+}
+
+Map<String, Object> buildGeminiImageRequestPayload({
+  required String prompt,
+  required List<GeminiImageInput> images,
+  required String aspectRatio,
+  required String outputMimeType,
+  String? previousInteractionId,
+}) {
+  return {
+    'model': geminiImageDefaultModel,
+    'input': [
+      {'type': 'text', 'text': prompt.trim()},
+      for (final image in images)
+        {'type': 'image', 'mime_type': image.mimeType, 'data': image.data},
+    ],
+    if (previousInteractionId?.trim().isNotEmpty == true)
+      'previous_interaction_id': previousInteractionId!.trim(),
+    'response_format': {
+      'type': 'image',
+      'mime_type': outputMimeType,
+      'aspect_ratio': aspectRatio,
+      'image_size': '1K',
+    },
+  };
+}
+
+String geminiImageOutputExtension(String mimeType) {
+  return switch (mimeType.toLowerCase()) {
+    'image/jpeg' || 'image/jpg' => 'jpg',
+    'image/webp' => 'webp',
+    _ => 'png',
+  };
+}
+
+String geminiImageInputMimeType(String filePath) {
+  final extension = path.extension(filePath).toLowerCase();
+  return switch (extension) {
+    '.jpg' || '.jpeg' => 'image/jpeg',
+    '.webp' => 'image/webp',
+    '.gif' => 'image/gif',
+    '.heic' || '.heif' => 'image/heic',
+    _ => 'image/png',
+  };
+}
+
+String formatGeminiImageRequestParameters({
+  required String prompt,
+  required int imageCount,
+  required String aspectRatio,
+  required String outputMimeType,
+  required String baseUrl,
+  required bool continuesPreviousInteraction,
+}) {
+  final resolvedBaseUrl = baseUrl.trim().isEmpty
+      ? 'Google 官方 API'
+      : baseUrl.trim();
+  return [
+    '模型: $geminiImageDefaultModel',
+    '模式: ${continuesPreviousInteraction
+        ? '连续编辑'
+        : imageCount == 0
+        ? '文生图'
+        : '图片编辑'}',
+    '提示词:',
+    prompt.trim(),
+    '',
+    '参考图片: $imageCount 张',
+    '宽高比: $aspectRatio',
+    '输出格式: $outputMimeType',
+    '输出尺寸: 1K (1024px)',
+    '继续上一轮: ${continuesPreviousInteraction ? '是' : '否'}',
+    'Base URL: $resolvedBaseUrl',
+  ].join('\n');
+}
+
+GeminiImageOutput? parseGeminiImageOutput(Object? responseData) {
+  if (responseData is! Map) return null;
+  final interactionId = responseData['id']?.toString() ?? '';
+  final directImage = _parseGeminiImageContent(responseData['output_image']);
+  if (directImage != null) {
+    return GeminiImageOutput(
+      data: directImage.data,
+      mimeType: directImage.mimeType,
+      interactionId: interactionId,
+    );
+  }
+
+  final steps = responseData['steps'];
+  if (steps is! List) return null;
+  for (final step in steps.reversed) {
+    if (step is! Map) continue;
+    final content = step['content'];
+    if (content is! List) continue;
+    for (final part in content.reversed) {
+      final image = _parseGeminiImageContent(part);
+      if (image == null) continue;
+      return GeminiImageOutput(
+        data: image.data,
+        mimeType: image.mimeType,
+        interactionId: interactionId,
+      );
+    }
+  }
+  return null;
+}
+
+GeminiImageInput? _parseGeminiImageContent(Object? content) {
+  if (content is! Map || content['type'] != 'image') return null;
+  final data = content['data'];
+  if (data is! String || data.isEmpty) return null;
+  final mimeType = content['mime_type'] ?? content['mimeType'];
+  return GeminiImageInput(
+    data: data,
+    mimeType: mimeType is String && mimeType.isNotEmpty
+        ? mimeType
+        : 'image/jpeg',
+  );
+}
+
 Uint8List wavBytesFromPcm16(Uint8List pcmData, {int sampleRate = 24000}) {
   const headerSize = 44;
   final wav = Uint8List(headerSize + pcmData.length);
@@ -595,6 +742,10 @@ const _emptyConfiguratorIpaMetadata = ConfiguratorIpaMetadata(
 
 String ocrImagePickerScript() {
   return 'POSIX path of (choose file with prompt "选择 OCR 图片" of type {"public.image"})';
+}
+
+String geminiImagePickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 Gemini 参考图片" of type {"public.image"})';
 }
 
 String defaultIosOcrAnnotatedImageOutputPath() {

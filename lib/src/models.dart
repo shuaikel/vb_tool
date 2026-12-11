@@ -14,7 +14,26 @@ enum VideoAudioCodec { copy, aac }
 
 enum IosOcrRecognitionLevel { accurate, fast }
 
+enum GeminiImageMode { generate, edit }
+
 const geminiTtsApiKeyEnvironmentVariable = 'GEMINI_TTS_API_KEY';
+
+const geminiImageApiKeyEnvironmentVariable = 'GEMINI_API_KEY';
+
+const geminiImageDefaultModel = 'gemini-3.1-flash-lite-image';
+
+const geminiImageAspectRatios = <String>[
+  '1:1',
+  '3:2',
+  '2:3',
+  '3:4',
+  '4:3',
+  '4:5',
+  '5:4',
+  '9:16',
+  '16:9',
+  '21:9',
+];
 
 const geminiTtsDefaultModel = 'gemini-2.5-flash-preview-tts';
 
@@ -414,5 +433,42 @@ class TtsResult {
   final File file;
   final int bytes;
   final String mimeType;
+  final String requestParameters;
+}
+
+class GeminiImageInput {
+  const GeminiImageInput({required this.data, required this.mimeType});
+
+  final String data;
+  final String mimeType;
+}
+
+class GeminiImageOutput {
+  const GeminiImageOutput({
+    required this.data,
+    required this.mimeType,
+    required this.interactionId,
+  });
+
+  final String data;
+  final String mimeType;
+  final String interactionId;
+}
+
+class GeminiImageResult {
+  const GeminiImageResult({
+    required this.file,
+    required this.bytes,
+    required this.mimeType,
+    required this.interactionId,
+    required this.processingTime,
+    required this.requestParameters,
+  });
+
+  final File file;
+  final int bytes;
+  final String mimeType;
+  final String interactionId;
+  final Duration processingTime;
   final String requestParameters;
 }

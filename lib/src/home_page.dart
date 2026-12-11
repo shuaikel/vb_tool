@@ -46,6 +46,13 @@ const _features = <FeatureEntry>[
     builder: _buildDomesticTtsPage,
   ),
   FeatureEntry(
+    title: 'Gemini 图片生成',
+    subtitle: '文生图与图片修改',
+    icon: Icons.image_rounded,
+    accent: Color(0xFF0B8043),
+    builder: _buildGeminiImagePage,
+  ),
+  FeatureEntry(
     title: 'ASR 时间戳',
     subtitle: '文本时间戳生成',
     icon: Icons.graphic_eq_rounded,
@@ -103,6 +110,8 @@ Widget _buildWebDeployPage(BuildContext context) => const WebDeployPage();
 Widget _buildGeminiTtsPage(BuildContext context) => const GeminiTtsPage();
 
 Widget _buildDomesticTtsPage(BuildContext context) => const DomesticTtsPage();
+
+Widget _buildGeminiImagePage(BuildContext context) => const GeminiImagePage();
 
 Widget _buildAsrPage(BuildContext context) => const AsrPage();
 
