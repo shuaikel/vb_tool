@@ -39,6 +39,13 @@ const _features = <FeatureEntry>[
     builder: _buildGeminiTtsPage,
   ),
   FeatureEntry(
+    title: '国内 TTS',
+    subtitle: '千问 · MiniMax · 豆包',
+    icon: Icons.spatial_audio_rounded,
+    accent: Color(0xFF00897B),
+    builder: _buildDomesticTtsPage,
+  ),
+  FeatureEntry(
     title: 'ASR 时间戳',
     subtitle: '文本时间戳生成',
     icon: Icons.graphic_eq_rounded,
@@ -94,6 +101,8 @@ Widget _buildTtsPage(BuildContext context) => const TtsPage();
 Widget _buildWebDeployPage(BuildContext context) => const WebDeployPage();
 
 Widget _buildGeminiTtsPage(BuildContext context) => const GeminiTtsPage();
+
+Widget _buildDomesticTtsPage(BuildContext context) => const DomesticTtsPage();
 
 Widget _buildAsrPage(BuildContext context) => const AsrPage();
 

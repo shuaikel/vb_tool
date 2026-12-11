@@ -14,6 +14,8 @@ import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:path/path.dart' as path;
 import 'package:xml/xml.dart' as xml;
+import 'src/domestic_tts_catalog.dart';
+import 'src/domestic_tts_service.dart';
 import 'src/web_deploy_service.dart';
 import 'src/cppet_release_service.dart';
 
@@ -28,6 +30,8 @@ part 'src/configurator_ipa_extract_page.dart';
 part 'src/configurator_ipa_extract_service.dart';
 part 'src/gemini_tts_page.dart';
 part 'src/gemini_tts_service.dart';
+part 'src/domestic_tts_page.dart';
+part 'src/domestic_tts_voice_picker.dart';
 part 'src/home_page.dart';
 part 'src/image_deskew_page.dart';
 part 'src/image_deskew_service.dart';
