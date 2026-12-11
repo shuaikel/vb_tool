@@ -218,6 +218,47 @@ void main() {
     );
   });
 
+  test('manual production versions apply only to builds containing Web', () {
+    List<String> args(
+      CppetAction action, {
+      String v = '1.0.9',
+      String? n,
+      CppetTarget t = CppetTarget.production,
+      CppetBuildScope s = CppetBuildScope.staticWeb,
+    }) => CppetReleaseRequest(
+      project: repo.path,
+      target: t,
+      action: action,
+      scope: s,
+      webVersion: v,
+      webBuildNumber: n,
+    ).arguments();
+    expect(
+      args(CppetAction.build, s: CppetBuildScope.full),
+      containsAllInOrder(['--scope', 'full', '--web-version', '1.0.9']),
+    );
+    expect(args(CppetAction.build), isNot(contains('--web-build-number')));
+    expect(
+      args(CppetAction.auto, n: '12'),
+      containsAllInOrder([
+        '--web-version',
+        '1.0.9',
+        '--web-build-number',
+        '12',
+      ]),
+    );
+    for (final invalid in <void Function()>[
+      () => args(CppetAction.build, n: '0'),
+      () => args(CppetAction.build, v: '1.0.4'),
+      () => args(CppetAction.build, v: ''),
+      () => args(CppetAction.build, t: CppetTarget.test),
+      () => args(CppetAction.build, s: CppetBuildScope.bridge),
+      () => args(CppetAction.latest),
+    ]) {
+      expect(invalid, throwsFormatException);
+    }
+  });
+
   test('new package preview exposes the validated local file manifest', () {
     final hash = 'c' * 64;
     final result = CppetPackagePreview.parse(
@@ -304,6 +345,30 @@ void main() {
     expect(find.textContaining('将预留正式 Web 版本并构建整站发布包'), findsOneWidget);
     await tap('确认打包');
     expect(runner.runs.last.last, 'full');
+    await tap('自动生成下一版本');
+    await tap('重打或指定版本');
+    final versionField = find.byWidgetPredicate(
+      (w) => w is CupertinoTextField && w.placeholder == '例如 1.1.0',
+    );
+    final numberField = find.byWidgetPredicate(
+      (w) => w is CupertinoTextField && w.placeholder == '留空自动分配',
+    );
+    await tester.enterText(versionField, '1.0.9');
+    await tester.ensureVisible(find.text('开始打包'));
+    await tap('开始打包');
+    expect(find.textContaining('Version 1.0.9 · Build 自动分配'), findsOneWidget);
+    await tap('确认打包');
+    expect(
+      runner.runs.last,
+      containsAllInOrder(['--scope', 'full', '--web-version', '1.0.9']),
+    );
+    expect(runner.runs.last, isNot(contains('--web-build-number')));
+    await tester.enterText(numberField, '23');
+    await tester.ensureVisible(find.text('开始打包'));
+    await tap('开始打包');
+    expect(find.textContaining('Version 1.0.9 · Build 23'), findsOneWidget);
+    await tap('确认打包');
+    expect(runner.runs.last, containsAllInOrder(['--web-build-number', '23']));
     await tester.tap(find.byKey(const ValueKey('desk-publish')));
     await tester.pumpAndSettle();
     await tap('当前环境最新包');

@@ -110,11 +110,14 @@ class CppetReleaseRequest {
     this.scope = CppetBuildScope.staticWeb,
     this.zip = '',
     this.version = '',
+    this.webVersion,
+    this.webBuildNumber,
     this.artifacts = '',
     this.buildInfo = '',
   });
 
   final String project, zip, version, artifacts, buildInfo;
+  final String? webVersion, webBuildNumber;
   final CppetTarget target;
   final CppetAction action;
   final CppetBuildScope scope;
@@ -148,6 +151,26 @@ class CppetReleaseRequest {
         scope.argument,
       ],
     ];
+    if (webVersion != null || webBuildNumber != null) {
+      if (target != CppetTarget.production ||
+          !(action == CppetAction.build || action == CppetAction.auto) ||
+          scope == CppetBuildScope.bridge) {
+        throw const FormatException('只有包含静态 Web 的正式构建可以指定版本');
+      }
+      final v = webVersion ?? '';
+      if (!RegExp(r'^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$').hasMatch(v) ||
+          v.contains('4')) {
+        throw const FormatException('请输入 X.Y.Z 格式的正式 Web 版本，各段不能含数字 4 或多余前导零');
+      }
+      args.addAll(['--web-version', v]);
+      final n = webBuildNumber;
+      if (n != null && n.isNotEmpty) {
+        if (!RegExp(r'^[1-9][0-9]*$').hasMatch(n)) {
+          throw const FormatException('Build 必须是正整数，或留空自动递增');
+        }
+        args.addAll(['--web-build-number', n]);
+      }
+    }
     if (action == CppetAction.rollback) {
       if (!RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+(?:\+[0-9]+)?$').hasMatch(version)) {
         throw const FormatException('请输入 X.Y.Z 或 X.Y.Z+构建号');

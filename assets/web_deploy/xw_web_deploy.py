@@ -836,8 +836,8 @@ def production_site():
 def check_forward(version, build, live):
     def parts(value):
         return tuple(int(part) for part in value.split('.'))
-    if parts(version) <= parts(live['version']) or int(build) <= int(live['build_number']):
-        raise ValueError('正式包的版本与构建号必须高于源站')
+    if (parts(version), int(build)) <= (parts(live['version']), int(live['build_number'])):
+        raise ValueError('正式包必须高于源站：同一版本的 Build 必须更高')
 
 
 def production_paths():
@@ -1716,10 +1716,7 @@ def perform(request):
             raise ValueError('Candidate changed; run preview again')
         if profile['environment'] == 'production':
             live = json.loads(fetch(profile['baseUrl'].rstrip('/') + '/version.json'))
-            version_tuple = lambda v: tuple(int(n) for n in v.split('.'))
-            if (version_tuple(local_version['version']) <= version_tuple(live['version']) or
-                    int(local_version['build_number']) <= int(live['build_number'])):
-                raise ValueError('Production candidate must be newer than live version/build')
+            check_forward(local_version['version'], local_version['build_number'], live)
         # Compare the protected public subscription response across static-only publication.
         plans_url = profile['baseUrl'].rstrip('/') + '/__cppet/config/subscription-plans'
         progress('baseline')

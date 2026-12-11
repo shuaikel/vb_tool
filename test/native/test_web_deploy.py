@@ -19,6 +19,14 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_forward_publish_compares_build_within_same_web_version(self):
+        live = {'version': '1.0.9', 'build_number': '20'}
+        deploy.check_forward('1.0.9', 21, live)
+        deploy.check_forward('1.1.0', 8, live)
+        for version, build in [('1.0.9', 20), ('1.0.9', 19), ('1.0.8', 99)]:
+            with self.assertRaisesRegex(ValueError, '必须高于'):
+                deploy.check_forward(version, build, live)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

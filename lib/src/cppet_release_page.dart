@@ -81,6 +81,9 @@ class _CppetTask extends StatefulWidget {
 class _CppetTaskState extends State<_CppetTask> {
   late final _zip = TextEditingController(text: widget.zip);
   final _version = TextEditingController(), _info = TextEditingController();
+  final _webVersion = TextEditingController(),
+      _buildNumber = TextEditingController();
+  var _manualVersion = false;
   late final _artifacts = TextEditingController(text: widget.artifacts);
   var _scope = CppetBuildScope.staticWeb;
   var _busy = false;
@@ -90,16 +93,50 @@ class _CppetTaskState extends State<_CppetTask> {
   bool get _build => widget.action == CppetAction.build;
   bool get _rollback => widget.action == CppetAction.rollback;
   bool get _choose => _rollback || widget.action == CppetAction.zip;
+  bool get _canSetVersion =>
+      widget.target == CppetTarget.production &&
+      (_build && _scope != CppetBuildScope.bridge ||
+          widget.action == CppetAction.auto);
+  bool get _fixedVersion => _canSetVersion && _manualVersion;
   String get _domain => widget.target == CppetTarget.production
       ? 'pet365.net'
       : 'testxps2jq.pet365.net';
   @override
   void dispose() {
     _cancellation?.cancel();
-    for (final c in [_zip, _version, _info, _artifacts]) {
+    for (final c in [
+      _zip,
+      _version,
+      _info,
+      _artifacts,
+      _webVersion,
+      _buildNumber,
+    ]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _selectVersionMode(bool manual) {
+    if (manual && _webVersion.text.isEmpty) {
+      final root = cppetProjectDirectory(widget.project);
+      if (root != null) {
+        try {
+          final config = jsonDecode(
+            File(
+              path.join(root.path, 'config', 'web.version.json'),
+            ).readAsStringSync(),
+          );
+          if (config is Map && config['version'] is String)
+            _webVersion.text = config['version'] as String;
+        } on FormatException {
+          // Leave the input editable when the selected checkout has no valid default.
+        } on FileSystemException {
+          // Older checkouts may not have a Web version config.
+        }
+      }
+    }
+    setState(() => _manualVersion = manual);
   }
 
   Widget _path(
@@ -196,6 +233,10 @@ class _CppetTaskState extends State<_CppetTask> {
               [
                 '${widget.target.label} · $_domain',
                 if (_build) '将预留正式 Web 版本并构建${_scope.label}。',
+                if (_canSetVersion)
+                  _fixedVersion
+                      ? 'Version ${_webVersion.text.trim()} · Build ${_buildNumber.text.trim().isEmpty ? '自动分配（重打取该版本最大 Build + 1）' : _buildNumber.text.trim()}'
+                      : '自动分配下一版本和 Build。',
                 if (preview != null) ...[
                   '${preview.version} · ${preview.files} 个文件',
                   preview.archive,
@@ -239,6 +280,8 @@ class _CppetTaskState extends State<_CppetTask> {
         scope: _scope,
         zip: _choose ? _zip.text.trim() : '',
         version: _version.text.trim(),
+        webVersion: _fixedVersion ? _webVersion.text.trim() : null,
+        webBuildNumber: _fixedVersion ? _buildNumber.text.trim() : null,
         artifacts: _artifacts.text.trim(),
         buildInfo: _choose ? _info.text.trim() : '',
       );
@@ -414,9 +457,43 @@ class _CppetTaskState extends State<_CppetTask> {
             CppetBuildScope.bridge => 'Bridge 程序、Python 依赖、公开配置和部署模板',
             CppetBuildScope.full => '同一个 ZIP 内包含 web/ 静态网页和 backend/ 后端。',
           }),
-          if (widget.target == CppetTarget.production &&
-              _scope != CppetBuildScope.bridge)
-            const Text('此次构建将预留正式 Web 版本和构建号。'),
+        ],
+        if (_canSetVersion) ...[
+          const SizedBox(height: 12),
+          MacFieldBlock(
+            label: '正式 Web 版本',
+            child: MacPopupField<bool>(
+              value: _manualVersion,
+              enabled: !_busy,
+              items: const [
+                MacPopupItem(false, '自动生成下一版本'),
+                MacPopupItem(true, '重打或指定版本'),
+              ],
+              onChanged: (v) {
+                if (v != null) _selectVersionMode(v);
+              },
+            ),
+          ),
+          if (_manualVersion) ...[
+            MacFieldBlock(
+              label: 'Version',
+              child: MacTextField(
+                controller: _webVersion,
+                enabled: !_busy,
+                placeholder: '例如 1.1.0',
+              ),
+            ),
+            MacFieldBlock(
+              label: 'Build（可选）',
+              child: MacTextField(
+                controller: _buildNumber,
+                enabled: !_busy,
+                placeholder: '留空自动分配',
+              ),
+            ),
+            const Text('重打已有版本时，Build 默认为该版本最大 Build + 1。'),
+          ] else
+            const Text('版本逢十进位，例如 1.0.9 → 1.1.0；自动跳过含 4 的版本。'),
         ],
         if (_rollback)
           MacFieldBlock(
@@ -500,6 +577,11 @@ class _CppetTaskState extends State<_CppetTask> {
         if (_output.stage.isNotEmpty && (_busy || !_build))
           Text(_output.stage, maxLines: 3, overflow: TextOverflow.ellipsis),
         if (!_busy && archive != null && sha != null) ...[
+          if (_output.built?['webAppVersion'] != null &&
+              _output.built?['webBuildNumber'] != null)
+            SelectableText(
+              'Version ${_output.built!['webAppVersion']} · Build ${_output.built!['webBuildNumber']}',
+            ),
           SelectableText(archive),
           SelectableText('SHA-256  $sha'),
           Wrap(
