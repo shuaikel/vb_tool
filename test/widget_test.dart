@@ -735,20 +735,63 @@ void main() {
     await tester.pump();
 
     expect(find.text('接口映射生成'), findsOneWidget);
-    expect(find.text('Flutter 项目目录'), findsOneWidget);
-    expect(find.text('接口参数生成'), findsOneWidget);
-    expect(find.text('埋点生成'), findsOneWidget);
+    expect(find.text('项目配置'), findsOneWidget);
+    expect(find.text('接口依赖管理'), findsOneWidget);
     expect(find.text('本地接口库更新'), findsOneWidget);
     expect(find.text('从 Git 仓库更新'), findsOneWidget);
-    expect(find.text('导入 Swagger v2 JSON'), findsOneWidget);
-    expect(find.text('目标项目接口依赖'), findsOneWidget);
+    expect(find.text('导入 Swagger v2 JSON'), findsNothing);
+    expect(find.text('项目依赖'), findsOneWidget);
+    expect(find.text('接口库'), findsOneWidget);
     expect(find.text('依赖配置（高级）'), findsOneWidget);
-    expect(find.text('本地后端接口列表'), findsOneWidget);
     expect(find.text('初始化'), findsOneWidget);
     expect(find.text('同步生成'), findsOneWidget);
     expect(find.text('刷新契约'), findsNothing);
     expect(find.text('检查差异'), findsNothing);
     expect(find.text('导出字段映射'), findsOneWidget);
+
+    await tester.tap(find.text('项目与生成配置'));
+    await tester.pumpAndSettle();
+    expect(find.text('Flutter 项目目录'), findsOneWidget);
+    expect(find.text('接口参数'), findsOneWidget);
+    expect(find.text('埋点'), findsOneWidget);
+
+    await tester.tap(find.text('接口参数'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dart 输出路径'), findsOneWidget);
+
+    await tester.tap(find.text('埋点'));
+    await tester.pumpAndSettle();
+    expect(find.text('神策本地名前缀'), findsOneWidget);
+  });
+
+  testWidgets('api mapping help explains the complete workflow', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ApiMappingPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('查看帮助'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('接口映射使用指南'), findsOneWidget);
+    expect(find.text('快速流程'), findsOneWidget);
+    expect(find.text('更新本地接口库'), findsWidgets);
+    expect(find.text('初始化与同步生成'), findsOneWidget);
+    expect(find.text('历史映射与冲突处理'), findsOneWidget);
+    expect(find.text('远端仓库接口维护'), findsOneWidget);
+    expect(find.text('新增接口'), findsOneWidget);
+    expect(find.text('接口字段更新'), findsOneWidget);
+    expect(
+      find.textContaining('dart run tool/sync_swagger_contracts.dart'),
+      findsWidgets,
+    );
+    expect(find.textContaining('--check'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'https://cnb.cool/toponegames/xuanwu/tec_coder/flutter_api_mapping_tool',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('adding a contract asks for the interface mapping name', (
@@ -759,6 +802,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final contractLibraryTab = find.text('接口库');
+    await tester.ensureVisible(contractLibraryTab);
+    await tester.tap(contractLibraryTab);
+    await tester.pumpAndSettle();
     final appendButton = find.byTooltip('追加到 Endpoint').first;
     await tester.ensureVisible(appendButton);
     await tester.tap(appendButton);
@@ -784,6 +831,65 @@ void main() {
     expect(
       (endpointInput.controller as TextEditingController).text,
       contains('demo.yaml => /app/manualMapping'),
+    );
+  });
+
+  testWidgets('api mapping uses a dedicated inspector on desktop widths', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(size: Size(1280, 820)),
+        child: MaterialApp(home: ApiMappingPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('本地接口库更新'), findsOneWidget);
+    expect(find.text('Flutter 项目目录'), findsOneWidget);
+    expect(find.text('从左侧选择接口后编辑字段'), findsOneWidget);
+    expect(
+      find.byKey(const Key('api_mapping_project_configuration_segment')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('api_mapping_endpoint_workspace_segment')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getSize(
+            find.byKey(const Key('api_mapping_project_configuration_panel')),
+          )
+          .height,
+      tester
+          .getSize(find.byKey(const Key('api_mapping_endpoint_manager_panel')))
+          .height,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('api mapping expands the contract library in two-column mode', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(1280, 900)),
+        child: MaterialApp(
+          home: ApiMappingPage(service: _StubApiMappingService()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final contractLibraryTab = find.text('接口库');
+    await tester.ensureVisible(contractLibraryTab);
+    await tester.tap(contractLibraryTab);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSize(find.byKey(const Key('api_mapping_contract_list'))).height,
+      greaterThan(300),
     );
   });
 

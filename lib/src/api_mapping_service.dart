@@ -212,7 +212,7 @@ class ApiMappingService {
   static const _assetRoot = 'third_party/api_mapping_cli';
   static const _contractsAssetRoot = '$_assetRoot/contracts/endpoints';
   static const mappingRepositoryUrl =
-      'https://git.toponegames.cn/likangzhi/flutter_api_mapping_tool.git';
+      'https://cnb.cool/toponegames/xuanwu/tec_coder/flutter_api_mapping_tool';
   static const mappingRepositoryBranch = 'develop';
 
   final Directory? _localContractDirectoryOverride;

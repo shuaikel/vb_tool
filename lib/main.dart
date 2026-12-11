@@ -18,6 +18,7 @@ import 'src/web_deploy_service.dart';
 import 'src/cppet_release_service.dart';
 
 part 'src/api_mapping_page.dart';
+part 'src/api_mapping_help_page.dart';
 part 'src/api_mapping_service.dart';
 part 'src/apple_sku_lookup_page.dart';
 part 'src/apple_sku_lookup_service.dart';

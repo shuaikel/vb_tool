@@ -1,28 +1,65 @@
 part of '../main.dart';
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
+  const _SectionCard({
+    required this.title,
+    required this.child,
+    this.icon,
+    this.trailing,
+    this.fillChild = false,
+    super.key,
+  });
 
   final String title;
   final Widget child;
+  final IconData? icon;
+  final Widget? trailing;
+  final bool fillChild;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: const Color(0xFFFFFFFF),
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: Color(0xFFE1E6ED)),
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF202124),
-              ),
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Container(
+                    width: 28,
+                    height: 28,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF2FE),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Icon(icon, size: 16, color: const Color(0xFF1A73E8)),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF202124),
+                    ),
+                  ),
+                ),
+                if (trailing case final Widget trailing) trailing,
+              ],
             ),
             const SizedBox(height: 16),
-            child,
+            if (fillChild) Expanded(child: child) else child,
           ],
         ),
       ),

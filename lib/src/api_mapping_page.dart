@@ -48,16 +48,20 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
   final _backendTemplateController = TextEditingController();
   final _endpointController = TextEditingController();
   final _contractFilterController = TextEditingController();
-  final _swaggerJsonController = TextEditingController();
 
   Timer? _endpointRefreshTimer;
   bool _isWorking = false;
   bool _isLoadingContracts = true;
   bool _isLoadingEndpointDetails = false;
+  _ApiMappingWorkspaceMode _workspaceMode =
+      _ApiMappingWorkspaceMode.projectEndpoints;
+  _ApiMappingProjectConfigurationSection _projectConfigurationSection =
+      _ApiMappingProjectConfigurationSection.project;
   ApiMappingOperationResult? _result;
   String? _error;
   String? _endpointDetailError;
   String? _loadedConfigProjectRoot;
+  String? _selectedEndpointIdentity;
   List<ApiMappingContractOption> _contracts =
       const <ApiMappingContractOption>[];
   List<ApiMappingParameterDetail> _customParameters =
@@ -104,7 +108,6 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     _backendTemplateController.dispose();
     _endpointController.dispose();
     _contractFilterController.dispose();
-    _swaggerJsonController.dispose();
     super.dispose();
   }
 
@@ -153,8 +156,16 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
       _customParameters,
     );
     if (!mounted) return;
+    final selectedStillExists = details.any(
+      (detail) => _endpointIdentity(detail.input) == _selectedEndpointIdentity,
+    );
     setState(() {
       _endpointDetails = details;
+      if (!selectedStillExists) {
+        _selectedEndpointIdentity = details.isEmpty
+            ? null
+            : _endpointIdentity(details.first.input);
+      }
       _isLoadingEndpointDetails = false;
     });
   }
@@ -224,46 +235,6 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
       controller.text = path;
       _error = null;
     });
-  }
-
-  Future<void> _chooseSwaggerJson() async {
-    final selectedPath = await _pickPath(
-      'POSIX path of (choose file with prompt "选择 Swagger v2 JSON 文件" of type {"public.json"})',
-    );
-    if (selectedPath == null || !mounted) return;
-    setState(() {
-      _swaggerJsonController.text = selectedPath;
-      _error = null;
-    });
-  }
-
-  Future<void> _refreshLocalContracts() async {
-    if (_isWorking) return;
-    setState(() {
-      _isWorking = true;
-      _error = null;
-      _result = null;
-    });
-    try {
-      final report = await _service.refreshContractsFromSwagger(
-        _swaggerJsonController.text,
-      );
-      await _loadContracts();
-      await _loadEndpointDetailsFromText();
-      if (!mounted) return;
-      setState(() {
-        _result = ApiMappingOperationResult(
-          title: '本地接口库已更新',
-          message: '已从 Swagger v2 JSON 更新本地接口契约。请确认目标项目依赖后再同步生成。',
-          projectRoot: _projectController.text.trim(),
-          reportText: report,
-        );
-      });
-    } on Object catch (error) {
-      if (mounted) setState(() => _error = error.toString());
-    } finally {
-      if (mounted) setState(() => _isWorking = false);
-    }
   }
 
   Future<void> _refreshContractsFromGitRepository() async {
@@ -646,6 +617,13 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     final line = '${contract.fileName} => $mappedName';
     setState(() {
       _endpointController.text = current.isEmpty ? line : '$current\n$line';
+      _workspaceMode = _ApiMappingWorkspaceMode.projectEndpoints;
+      _selectedEndpointIdentity = _endpointIdentity(
+        ApiMappingEndpointInput(
+          contract: contract.fileName,
+          mappedName: mappedName,
+        ),
+      );
     });
   }
 
@@ -696,6 +674,9 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
         updatedInput.endpoints,
       );
       _customParameters = updatedInput.customParameters;
+      if (_selectedEndpointIdentity == _endpointIdentity(endpoint)) {
+        _selectedEndpointIdentity = null;
+      }
       _error = null;
       _result = null;
     });
@@ -913,6 +894,10 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     );
   }
 
+  String _endpointIdentity(ApiMappingEndpointInput endpoint) {
+    return '${endpoint.contract}\u0000${endpoint.mappedName}';
+  }
+
   Set<String> _selectedNames({
     required List<ApiMappingParameterDetail> parameters,
     required Set<String> include,
@@ -977,60 +962,235 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     ).showSnackBar(const SnackBar(content: Text('结果已复制')));
   }
 
+  void _openHelp() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ApiMappingHelpPage(),
+        settings: const RouteSettings(name: 'ApiMappingHelp'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 980;
+    final isWide = MediaQuery.sizeOf(context).width >= 1080;
+    final workspacePanelHeight = (MediaQuery.sizeOf(context).height - 260)
+        .clamp(480, 700)
+        .toDouble();
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text('接口映射生成'),
         backgroundColor: const Color(0xFFF8FAFD),
         surfaceTintColor: Colors.transparent,
+        actions: [
+          IconButton(
+            onPressed: _openHelp,
+            icon: const Icon(Icons.help_outline_rounded),
+            tooltip: '查看帮助',
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            isWide ? 48 : 20,
-            20,
-            isWide ? 48 : 20,
-            32,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1120),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _SectionCard(title: '项目', child: _buildProjectSection()),
-                  const SizedBox(height: 16),
-                  _SectionCard(title: '接口参数生成', child: _buildApiSection()),
-                  const SizedBox(height: 16),
-                  _SectionCard(title: '埋点生成', child: _buildTrackingSection()),
-                  const SizedBox(height: 16),
-                  _SectionCard(
-                    title: '本地接口库更新',
-                    child: _buildContractRefreshSection(),
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionCard(
-                    title: '目标项目接口依赖',
-                    child: _buildEndpointSection(),
-                  ),
-                  const SizedBox(height: 18),
-                  _buildActions(),
-                  const SizedBox(height: 16),
-                  if (_error != null)
-                    _StatusPanel(
-                      icon: Icons.error_rounded,
-                      color: const Color(0xFFD93025),
-                      title: '执行失败',
-                      message: _error!,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  isWide ? 36 : 20,
+                  20,
+                  isWide ? 36 : 20,
+                  24,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1440),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SectionCard(
+                          title: '本地接口库更新',
+                          icon: Icons.cloud_sync_rounded,
+                          trailing: _TinyCount(
+                            label: '契约',
+                            value: _isLoadingContracts
+                                ? '-'
+                                : '${_contracts.length}',
+                          ),
+                          child: _buildContractRefreshSection(),
+                        ),
+                        const SizedBox(height: 14),
+                        if (isWide)
+                          SizedBox(
+                            height: workspacePanelHeight,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _SectionCard(
+                                    key: const Key(
+                                      'api_mapping_project_configuration_panel',
+                                    ),
+                                    title: '项目配置',
+                                    icon: Icons.tune_rounded,
+                                    fillChild: true,
+                                    child: _buildProjectConfigurationPanel(
+                                      pinSegment: true,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: _SectionCard(
+                                    key: const Key(
+                                      'api_mapping_endpoint_manager_panel',
+                                    ),
+                                    title: '接口依赖管理',
+                                    icon: Icons.account_tree_rounded,
+                                    fillChild: true,
+                                    child: _buildEndpointSection(
+                                      isWide: false,
+                                      pinSegment: true,
+                                      contractLibraryHeight:
+                                          (workspacePanelHeight - 180)
+                                              .clamp(300, 520)
+                                              .toDouble(),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else ...[
+                          _SectionCard(
+                            title: '项目配置',
+                            icon: Icons.tune_rounded,
+                            child: _buildProjectSettingsDisclosure(),
+                          ),
+                          const SizedBox(height: 14),
+                          _SectionCard(
+                            title: '接口依赖管理',
+                            icon: Icons.account_tree_rounded,
+                            child: _buildEndpointSection(isWide: false),
+                          ),
+                        ],
+                        if (_error != null) ...[
+                          const SizedBox(height: 14),
+                          _StatusPanel(
+                            icon: Icons.error_rounded,
+                            color: const Color(0xFFD93025),
+                            title: '执行失败',
+                            message: _error!,
+                          ),
+                        ],
+                        if (_result != null) ...[
+                          const SizedBox(height: 14),
+                          _buildResult(_result!),
+                        ],
+                      ],
                     ),
-                  if (_result != null) _buildResult(_result!),
-                ],
+                  ),
+                ),
               ),
             ),
-          ),
+            _buildActionDock(),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProjectSettingsDisclosure() {
+    return ExpansionTile(
+      key: const Key('api_mapping_project_settings'),
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(top: 8),
+      initiallyExpanded: false,
+      title: Text(
+        '项目与生成配置',
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF202124),
+        ),
+      ),
+      children: [_buildProjectConfigurationPanel()],
+    );
+  }
+
+  Widget _buildProjectConfigurationPanel({bool pinSegment = false}) {
+    final content = _buildProjectConfigurationContent();
+    if (pinSegment) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildProjectConfigurationSegment(),
+          const SizedBox(height: 18),
+          Expanded(child: SingleChildScrollView(child: content)),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildProjectConfigurationSegment(),
+        const SizedBox(height: 18),
+        content,
+      ],
+    );
+  }
+
+  Widget _buildProjectConfigurationSegment() {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        key: const Key('api_mapping_project_configuration_segment'),
+        width: 330,
+        child:
+            CupertinoSlidingSegmentedControl<
+              _ApiMappingProjectConfigurationSection
+            >(
+              groupValue: _projectConfigurationSection,
+              thumbColor: Colors.white,
+              backgroundColor: const Color(0xFFE9EDF3),
+              children: const {
+                _ApiMappingProjectConfigurationSection.project: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 7),
+                  child: Text('项目'),
+                ),
+                _ApiMappingProjectConfigurationSection.api: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 7),
+                  child: Text('接口参数'),
+                ),
+                _ApiMappingProjectConfigurationSection.tracking: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 7),
+                  child: Text('埋点'),
+                ),
+              },
+              onValueChanged: (value) {
+                if (_isWorking || value == null) return;
+                setState(() => _projectConfigurationSection = value);
+              },
+            ),
+      ),
+    );
+  }
+
+  Widget _buildProjectConfigurationContent() {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 160),
+      child: KeyedSubtree(
+        key: ValueKey<_ApiMappingProjectConfigurationSection>(
+          _projectConfigurationSection,
+        ),
+        child: switch (_projectConfigurationSection) {
+          _ApiMappingProjectConfigurationSection.project =>
+            _buildProjectSection(),
+          _ApiMappingProjectConfigurationSection.api => _buildApiSection(),
+          _ApiMappingProjectConfigurationSection.tracking =>
+            _buildTrackingSection(),
+        },
       ),
     );
   }
@@ -1318,45 +1478,285 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
   }
 
   Widget _buildContractRefreshSection() {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: MacButton(
+        onPressed: _isWorking ? null : _refreshContractsFromGitRepository,
+        icon: Icons.cloud_download_rounded,
+        label: '从 Git 仓库更新',
+        filled: true,
+      ),
+    );
+  }
+
+  Widget _buildEndpointSection({
+    required bool isWide,
+    bool pinSegment = false,
+    double? contractLibraryHeight,
+  }) {
+    final navigator = _buildEndpointNavigator(compact: isWide);
+    final library = _buildContractLibrary(
+      expand: isWide,
+      maxHeight: contractLibraryHeight,
+    );
+    final inspector = _buildEndpointInspector();
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isWide)
+          SizedBox(
+            height: 620,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 390,
+                  child:
+                      _workspaceMode ==
+                          _ApiMappingWorkspaceMode.projectEndpoints
+                      ? navigator
+                      : library,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFAFBFC),
+                      border: Border.all(color: const Color(0xFFE3E7EE)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: SingleChildScrollView(child: inspector),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          _workspaceMode == _ApiMappingWorkspaceMode.projectEndpoints
+              ? navigator
+              : library,
+          if (_workspaceMode == _ApiMappingWorkspaceMode.projectEndpoints) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFAFBFC),
+                border: Border.all(color: const Color(0xFFE3E7EE)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: inspector,
+            ),
+          ],
+        ],
+      ],
+    );
+
+    if (pinSegment) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildWorkspaceModeControl(),
+          const SizedBox(height: 14),
+          Expanded(child: SingleChildScrollView(child: content)),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MacFieldBlock(
-          label: 'Swagger v2 JSON',
-          icon: Icons.data_object_rounded,
-          child: MacTextField(
-            controller: _swaggerJsonController,
-            enabled: !_isWorking,
-            placeholder: '/path/to/v2-api-docs.json',
+        _buildWorkspaceModeControl(),
+        const SizedBox(height: 14),
+        content,
+      ],
+    );
+  }
+
+  Widget _buildWorkspaceModeControl() {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        key: const Key('api_mapping_endpoint_workspace_segment'),
+        width: 260,
+        child: CupertinoSlidingSegmentedControl<_ApiMappingWorkspaceMode>(
+          groupValue: _workspaceMode,
+          thumbColor: Colors.white,
+          backgroundColor: const Color(0xFFE9EDF3),
+          children: const {
+            _ApiMappingWorkspaceMode.projectEndpoints: Padding(
+              padding: EdgeInsets.symmetric(vertical: 7),
+              child: Text('项目依赖'),
+            ),
+            _ApiMappingWorkspaceMode.contractLibrary: Padding(
+              padding: EdgeInsets.symmetric(vertical: 7),
+              child: Text('接口库'),
+            ),
+          },
+          onValueChanged: (value) {
+            if (_isWorking || value == null) return;
+            setState(() => _workspaceMode = value);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEndpointNavigator({required bool compact}) {
+    if (_endpointDetailError != null) {
+      return _withAdvancedEndpointConfiguration(
+        _StatusPanel(
+          icon: Icons.error_rounded,
+          color: const Color(0xFFD93025),
+          title: '接口配置解析失败',
+          message: _endpointDetailError!,
+        ),
+        compact: compact,
+      );
+    }
+    if (_isLoadingEndpointDetails) {
+      return _withAdvancedEndpointConfiguration(
+        const _InlineInfo(
+          icon: Icons.hourglass_top_rounded,
+          color: Color(0xFF5F6368),
+          text: '正在加载接口字段',
+        ),
+        compact: compact,
+      );
+    }
+    if (_endpointDetails.isEmpty) {
+      return _withAdvancedEndpointConfiguration(
+        const _InlineInfo(
+          icon: Icons.info_outline_rounded,
+          color: Color(0xFF5F6368),
+          text: '读取配置后会在这里展示当前项目使用的接口',
+        ),
+        compact: compact,
+      );
+    }
+    final list = ListView.separated(
+      shrinkWrap: !compact,
+      physics: compact
+          ? const AlwaysScrollableScrollPhysics()
+          : const NeverScrollableScrollPhysics(),
+      itemCount: _endpointDetails.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final detail = _endpointDetails[index];
+        return _EndpointListItem(
+          detail: detail,
+          selected:
+              _endpointIdentity(detail.input) == _selectedEndpointIdentity,
+          selectedRequestNames: _selectedNames(
+            parameters: detail.requestParameters,
+            include: detail.input.includeRequest,
+            exclude: detail.input.excludeRequest,
+          ),
+          selectedResponseNames: _selectedNames(
+            parameters: detail.responseParameters,
+            include: detail.input.includeResponse,
+            exclude: detail.input.excludeResponse,
+          ),
+          onTap: () => setState(
+            () => _selectedEndpointIdentity = _endpointIdentity(detail.input),
+          ),
+          onRemove: () => _confirmRemoveEndpoint(detail.input),
+        );
+      },
+    );
+    return _withAdvancedEndpointConfiguration(list, compact: compact);
+  }
+
+  Widget _withAdvancedEndpointConfiguration(
+    Widget content, {
+    required bool compact,
+  }) {
+    if (compact) {
+      return Column(
+        children: [
+          Expanded(child: content),
+          const SizedBox(height: 10),
+          _buildAdvancedEndpointConfiguration(),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        content,
+        const SizedBox(height: 12),
+        _buildAdvancedEndpointConfiguration(),
+      ],
+    );
+  }
+
+  Widget _buildEndpointInspector() {
+    ApiMappingEndpointDetail? detail;
+    for (final item in _endpointDetails) {
+      if (_endpointIdentity(item.input) == _selectedEndpointIdentity) {
+        detail = item;
+        break;
+      }
+    }
+    if (detail == null) {
+      return const _InlineInfo(
+        icon: Icons.touch_app_rounded,
+        color: Color(0xFF5F6368),
+        text: '从左侧选择接口后编辑字段',
+      );
+    }
+    final ApiMappingEndpointDetail selectedDetail = detail;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '接口详情',
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF202124),
           ),
         ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          children: [
-            MacButton(
-              onPressed: _isWorking ? null : _refreshContractsFromGitRepository,
-              icon: Icons.cloud_download_rounded,
-              label: '从 Git 仓库更新',
-            ),
-            MacButton(
-              onPressed: _isWorking ? null : _chooseSwaggerJson,
-              icon: Icons.file_open_rounded,
-              label: '选择 JSON',
-            ),
-            MacButton(
-              onPressed: _isWorking ? null : _refreshLocalContracts,
-              icon: Icons.system_update_alt_rounded,
-              label: '导入 Swagger v2 JSON',
-            ),
-          ],
+        const SizedBox(height: 12),
+        _EndpointDetailEditor(
+          detail: selectedDetail,
+          selectedRequestNames: _selectedNames(
+            parameters: selectedDetail.requestParameters,
+            include: selectedDetail.input.includeRequest,
+            exclude: selectedDetail.input.excludeRequest,
+          ),
+          selectedResponseNames: _selectedNames(
+            parameters: selectedDetail.responseParameters,
+            include: selectedDetail.input.includeResponse,
+            exclude: selectedDetail.input.excludeResponse,
+          ),
+          onSelectionChanged:
+              ({required response, required standardName, required selected}) {
+                _setEndpointSelection(
+                  endpoint: selectedDetail.input,
+                  response: response,
+                  standardName: standardName,
+                  selected: selected,
+                );
+              },
+          onClearFilters: () => _clearEndpointFilters(selectedDetail.input),
+          onAddParameter: (response) => _addCustomParameter(
+            endpoint: selectedDetail.input,
+            response: response,
+          ),
+          onDeleteCustomParameter:
+              ({required response, required standardName}) =>
+                  _confirmRemoveCustomParameter(
+                    endpoint: selectedDetail.input,
+                    response: response,
+                    standardName: standardName,
+                  ),
         ),
       ],
     );
   }
 
-  Widget _buildEndpointSection() {
+  Widget _buildContractLibrary({required bool expand, double? maxHeight}) {
     final filter = _contractFilterController.text.trim().toLowerCase();
     final visibleContracts = _contracts
         .where((item) {
@@ -1371,35 +1771,6 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildEndpointCards(),
-        const SizedBox(height: 16),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: EdgeInsets.zero,
-          title: Text(
-            '依赖配置（高级）',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF202124),
-            ),
-          ),
-          children: [
-            MacFieldBlock(
-              label: '接口依赖配置',
-              icon: Icons.account_tree_rounded,
-              child: MacTextField(
-                controller: _endpointController,
-                enabled: !_isWorking,
-                minLines: 6,
-                maxLines: 10,
-                keyOverride: const Key('api_mapping_endpoint_input'),
-                placeholder:
-                    'getAppConfig.yaml => /config/fetchNew\n  includeResponse: skuList, paywallConfig\ndoCommonUserInfo.yaml => /user/fetchInfo',
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
         MacFieldBlock(
           label: '本地后端接口列表',
           icon: Icons.search_rounded,
@@ -1417,85 +1788,49 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
             color: Color(0xFF5F6368),
             text: '正在加载内置 contract',
           )
+        else if (expand)
+          Expanded(
+            child: _ContractList(
+              contracts: visibleContracts,
+              onAppend: _isWorking ? (_) {} : _addEndpointContract,
+              maxHeight: maxHeight,
+            ),
+          )
         else
           _ContractList(
             contracts: visibleContracts,
             onAppend: _isWorking ? (_) {} : _addEndpointContract,
+            maxHeight: maxHeight,
           ),
       ],
     );
   }
 
-  Widget _buildEndpointCards() {
-    if (_endpointDetailError != null) {
-      return _StatusPanel(
-        icon: Icons.error_rounded,
-        color: const Color(0xFFD93025),
-        title: '接口配置解析失败',
-        message: _endpointDetailError!,
-      );
-    }
-    if (_isLoadingEndpointDetails) {
-      return const _InlineInfo(
-        icon: Icons.hourglass_top_rounded,
-        color: Color(0xFF5F6368),
-        text: '正在加载接口字段',
-      );
-    }
-    if (_endpointDetails.isEmpty) {
-      return const _InlineInfo(
-        icon: Icons.info_outline_rounded,
-        color: Color(0xFF5F6368),
-        text: '读取配置后会在这里展示当前项目使用的接口',
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _buildAdvancedEndpointConfiguration() {
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: EdgeInsets.zero,
+      title: Text(
+        '依赖配置（高级）',
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF202124),
+        ),
+      ),
       children: [
-        for (var index = 0; index < _endpointDetails.length; index++) ...[
-          _EndpointDetailCard(
-            detail: _endpointDetails[index],
-            selectedRequestNames: _selectedNames(
-              parameters: _endpointDetails[index].requestParameters,
-              include: _endpointDetails[index].input.includeRequest,
-              exclude: _endpointDetails[index].input.excludeRequest,
-            ),
-            selectedResponseNames: _selectedNames(
-              parameters: _endpointDetails[index].responseParameters,
-              include: _endpointDetails[index].input.includeResponse,
-              exclude: _endpointDetails[index].input.excludeResponse,
-            ),
-            onSelectionChanged:
-                ({
-                  required response,
-                  required standardName,
-                  required selected,
-                }) {
-                  _setEndpointSelection(
-                    endpoint: _endpointDetails[index].input,
-                    response: response,
-                    standardName: standardName,
-                    selected: selected,
-                  );
-                },
-            onClearFilters: () =>
-                _clearEndpointFilters(_endpointDetails[index].input),
-            onRemove: () =>
-                _confirmRemoveEndpoint(_endpointDetails[index].input),
-            onAddParameter: (response) => _addCustomParameter(
-              endpoint: _endpointDetails[index].input,
-              response: response,
-            ),
-            onDeleteCustomParameter:
-                ({required response, required standardName}) =>
-                    _confirmRemoveCustomParameter(
-                      endpoint: _endpointDetails[index].input,
-                      response: response,
-                      standardName: standardName,
-                    ),
+        MacFieldBlock(
+          label: '接口依赖配置',
+          icon: Icons.account_tree_rounded,
+          child: MacTextField(
+            controller: _endpointController,
+            enabled: !_isWorking,
+            minLines: 6,
+            maxLines: 10,
+            keyOverride: const Key('api_mapping_endpoint_input'),
+            placeholder:
+                'getAppConfig.yaml => /config/fetchNew\n  includeResponse: skuList, paywallConfig\ndoCommonUserInfo.yaml => /user/fetchInfo',
           ),
-          if (index != _endpointDetails.length - 1) const SizedBox(height: 10),
-        ],
+        ),
       ],
     );
   }
@@ -1511,12 +1846,12 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
               ? Icons.hourglass_top_rounded
               : Icons.create_new_folder_rounded,
           label: _isWorking ? '执行中' : '初始化',
-          filled: true,
         ),
         MacButton(
           onPressed: _isWorking ? null : () => _run(ApiMappingAction.sync),
           icon: Icons.sync_rounded,
           label: '同步生成',
+          filled: true,
         ),
         MacButton(
           onPressed: _isWorking
@@ -1537,6 +1872,34 @@ class _ApiMappingPageState extends State<ApiMappingPage> {
             label: '复制结果',
           ),
       ],
+    );
+  }
+
+  Widget _buildActionDock() {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8FAFD),
+        border: Border(top: BorderSide(color: Color(0xFFE3E7EE))),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x12000000),
+            blurRadius: 12,
+            offset: Offset(0, -3),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1440),
+              child: _buildActions(),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1570,6 +1933,10 @@ typedef _CustomParameterDeleteRequested =
     void Function({required bool response, required String standardName});
 
 enum _CustomParameterDeleteScope { endpoint, project }
+
+enum _ApiMappingWorkspaceMode { projectEndpoints, contractLibrary }
+
+enum _ApiMappingProjectConfigurationSection { project, api, tracking }
 
 class _OperationResultPanel extends StatefulWidget {
   const _OperationResultPanel({
@@ -1788,14 +2155,108 @@ class _EndpointRemovalDialogState extends State<_EndpointRemovalDialog> {
   }
 }
 
-class _EndpointDetailCard extends StatelessWidget {
-  const _EndpointDetailCard({
+class _EndpointListItem extends StatelessWidget {
+  const _EndpointListItem({
+    required this.detail,
+    required this.selected,
+    required this.selectedRequestNames,
+    required this.selectedResponseNames,
+    required this.onTap,
+    required this.onRemove,
+  });
+
+  final ApiMappingEndpointDetail detail;
+  final bool selected;
+  final Set<String> selectedRequestNames;
+  final Set<String> selectedResponseNames;
+  final VoidCallback onTap;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderColor = selected
+        ? const Color(0xFF1A73E8)
+        : const Color(0xFFE3E7EE);
+    return Material(
+      color: selected ? const Color(0xFFEAF2FE) : Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        key: ValueKey<String>(
+          'api_endpoint_${detail.input.contract}_${detail.input.mappedName}',
+        ),
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      detail.input.contract,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF202124),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      detail.input.mappedName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF5F6368),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        _TinyCount(
+                          label: '请求',
+                          value:
+                              '${selectedRequestNames.length}/${detail.requestParameters.length}',
+                        ),
+                        _TinyCount(
+                          label: '响应',
+                          value:
+                              '${selectedResponseNames.length}/${detail.responseParameters.length}',
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: '删除 Endpoint',
+                visualDensity: VisualDensity.compact,
+                onPressed: onRemove,
+                icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EndpointDetailEditor extends StatelessWidget {
+  const _EndpointDetailEditor({
     required this.detail,
     required this.selectedRequestNames,
     required this.selectedResponseNames,
     required this.onSelectionChanged,
     required this.onClearFilters,
-    required this.onRemove,
     required this.onAddParameter,
     required this.onDeleteCustomParameter,
   });
@@ -1805,67 +2266,43 @@ class _EndpointDetailCard extends StatelessWidget {
   final Set<String> selectedResponseNames;
   final _EndpointSelectionChanged onSelectionChanged;
   final VoidCallback onClearFilters;
-  final VoidCallback onRemove;
   final ValueChanged<bool> onAddParameter;
   final _CustomParameterDeleteRequested onDeleteCustomParameter;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final requestCount = detail.requestParameters.length;
-    final responseCount = detail.responseParameters.length;
     return Container(
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: const Color(0xFFE3E7EE)),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: ExpansionTile(
-        key: ValueKey<String>(
-          'api_endpoint_${detail.input.contract}_${detail.input.mappedName}',
-        ),
-        maintainState: true,
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-        title: Text(
-          detail.input.contract,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF202124),
-          ),
-        ),
-        subtitle: Text(
-          [
-            detail.input.mappedName,
-            if (detail.endpoint.isNotEmpty) detail.endpoint,
-          ].join(' · '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Wrap(
-          spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _TinyCount(
-              label: '请求',
-              value: '${selectedRequestNames.length}/$requestCount',
-            ),
-            _TinyCount(
-              label: '响应',
-              value: '${selectedResponseNames.length}/$responseCount',
-            ),
-            IconButton(
-              tooltip: '删除 Endpoint',
-              visualDensity: VisualDensity.compact,
-              onPressed: onRemove,
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            ),
-            const Icon(Icons.expand_more_rounded),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(
+            detail.input.contract,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF202124),
+            ),
+          ),
+          const SizedBox(height: 3),
+          SelectableText(
+            [
+              detail.input.mappedName,
+              if (detail.endpoint.isNotEmpty) detail.endpoint,
+            ].join(' · '),
+            maxLines: 2,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: const Color(0xFF5F6368),
+            ),
+          ),
+          const SizedBox(height: 12),
           if (detail.error != null)
             _StatusPanel(
               icon: Icons.error_rounded,
@@ -1875,16 +2312,13 @@ class _EndpointDetailCard extends StatelessWidget {
             )
           else ...[
             if (detail.description.trim().isNotEmpty) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  detail.description,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF5F6368),
-                  ),
+              Text(
+                detail.description,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF5F6368),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
             ],
             Align(
               alignment: Alignment.centerLeft,
@@ -1894,7 +2328,7 @@ class _EndpointDetailCard extends StatelessWidget {
                 label: const Text('跟随契约全量'),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             _ParameterGroup(
               title: '请求字段原始名称',
               emptyText: '无请求字段',
@@ -2269,10 +2703,15 @@ class _EndpointMappingDialogState extends State<_EndpointMappingDialog> {
 }
 
 class _ContractList extends StatelessWidget {
-  const _ContractList({required this.contracts, required this.onAppend});
+  const _ContractList({
+    required this.contracts,
+    required this.onAppend,
+    this.maxHeight,
+  });
 
   final List<ApiMappingContractOption> contracts;
   final ValueChanged<ApiMappingContractOption> onAppend;
+  final double? maxHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -2283,8 +2722,10 @@ class _ContractList extends StatelessWidget {
         text: '没有匹配的 contract',
       );
     }
+    final height = maxHeight ?? 260.0;
     return Container(
-      constraints: const BoxConstraints(maxHeight: 260),
+      key: const Key('api_mapping_contract_list'),
+      constraints: BoxConstraints.tightFor(height: height),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: const Color(0xFFE3E7EE)),
