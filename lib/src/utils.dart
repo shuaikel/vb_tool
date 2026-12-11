@@ -897,6 +897,74 @@ String formatIosOcrAnnotatedImageSummary(IosOcrAnnotatedImageResult result) {
   ].join('\n');
 }
 
+String lottieJsonPickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 Lottie JSON" of type {"public.json"})';
+}
+
+String lottieOutputPickerScript(String defaultName) {
+  final safeName = defaultName.replaceAll('"', '').replaceAll('\\', '');
+  return 'POSIX path of (choose file name with prompt "选择 .lottie 输出位置" '
+      'default name "${safeName.isEmpty ? 'output.lottie' : safeName}")';
+}
+
+String formatLottieConversionSummary(LottieConversionResult result) {
+  final keptParts = <String>['WebP ${result.webpConvertedCount} 张'];
+  if (result.originalKeptCount > 0) {
+    keptParts.add('保留原图 ${result.originalKeptCount} 张');
+  }
+  if (result.webpFailedCount > 0) {
+    keptParts.add('转换失败 ${result.webpFailedCount} 张');
+  }
+  return [
+    '动画 ID: ${result.animationId}',
+    '动画尺寸: ${result.width} x ${result.height}',
+    '帧数: ${result.frameCount}'
+        '${result.durationSeconds > 0 ? ' · ${result.durationSeconds.toStringAsFixed(2)} s' : ''}',
+    '图片资源: ${result.imageAssetCount} 张（${keptParts.join('，')}）',
+    if (result.remoteAssetCount > 0)
+      '远程图片: ${result.remoteAssetCount} 张（未打包，保留外链）',
+    'Lottie JSON: ${formatBytes(result.sourceJsonBytes)}',
+    '输出体积: ${formatBytes(result.outputBytes)}',
+    '耗时: ${_formatDurationMs(result.elapsedMs.toDouble())}',
+    '输出: ${result.outputPath}',
+  ].join('\n');
+}
+
+String webpImagesPickerScript() {
+  return '''
+set chosenFiles to choose file with prompt "选择需要转换为 WebP 的图片（可多选）" of type {"public.image"} with multiple selections allowed
+set outputPaths to ""
+repeat with chosenFile in chosenFiles
+  set outputPaths to outputPaths & (POSIX path of chosenFile) & linefeed
+end repeat
+return outputPaths
+''';
+}
+
+String defaultImageWebpOutputDirectory() {
+  return '${_defaultDesktopPath()}/WebP-Output';
+}
+
+String formatImageWebpSummary(ImageWebpBatchResult result) {
+  final lines = <String>[
+    '共 ${result.totalCount} 张：成功 ${result.convertedCount}，'
+        '跳过 ${result.skippedCount}，失败 ${result.failedCount}',
+  ];
+  if (result.convertedCount > 0) {
+    lines.add(
+      '体积：${formatBytes(result.convertedSourceBytes)} → '
+      '${formatBytes(result.writtenBytes)}'
+      '（节省 ${(result.savedRatio * 100).toStringAsFixed(1)}%，'
+      '${formatBytes(result.savedBytes)}）',
+    );
+  }
+  lines
+    ..add('质量：${result.quality}')
+    ..add('耗时：${_formatDurationMs(result.elapsedMs.toDouble())}')
+    ..add('输出目录：${result.outputDirectory}');
+  return lines.join('\n');
+}
+
 String imageDeskewPickerScript() {
   return 'POSIX path of (choose file with prompt "选择需要纠偏的图片" of type {"public.image"})';
 }

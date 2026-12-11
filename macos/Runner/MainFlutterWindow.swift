@@ -1,7 +1,10 @@
 import Cocoa
+import CoreGraphics
 import FlutterMacOS
+import ImageIO
 import StoreKit
 import Vision
+import libwebp
 
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
@@ -14,6 +17,7 @@ class MainFlutterWindow: NSWindow {
     StoreKitLookupChannel.register(with: flutterViewController)
     VisionOcrChannel.register(with: flutterViewController)
     ImageDeskewChannel.register(with: flutterViewController)
+    WebPEncodeChannel.register(with: flutterViewController)
 
     super.awakeFromNib()
   }
@@ -68,6 +72,275 @@ private enum ImageDeskewChannel {
           }
         }
       }
+    }
+  }
+}
+
+private enum WebPEncodeChannel {
+  static func register(with flutterViewController: FlutterViewController) {
+    let channel = FlutterMethodChannel(
+      name: "xw_tool/webp",
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "convertImage" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+
+      guard
+        let arguments = call.arguments as? [String: Any],
+        let typedData = arguments["bytes"] as? FlutterStandardTypedData
+      else {
+        result(
+          FlutterError(
+            code: "invalid_arguments",
+            message: "bytes are required",
+            details: nil
+          )
+        )
+        return
+      }
+
+      let quality = max(
+        0,
+        min(100, (arguments["quality"] as? NSNumber)?.floatValue ?? 85)
+      )
+
+      DispatchQueue.global(qos: .userInitiated).async {
+        do {
+          let webp = try WebPImageEncoder.encode(
+            data: typedData.data,
+            quality: quality
+          )
+          DispatchQueue.main.async {
+            result(FlutterStandardTypedData(bytes: webp))
+          }
+        } catch {
+          DispatchQueue.main.async {
+            result(
+              FlutterError(
+                code: "webp_encode_failed",
+                message: error.localizedDescription,
+                details: nil
+              )
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+private enum WebPImageEncoderError: LocalizedError {
+  case invalidImage
+  case allocationFailed
+  case encodeFailed
+
+  var errorDescription: String? {
+    switch self {
+    case .invalidImage:
+      return "无法解码图片"
+    case .allocationFailed:
+      return "图片位图分配失败"
+    case .encodeFailed:
+      return "libwebp 编码失败"
+    }
+  }
+}
+
+private enum WebPImageEncoder {
+  static func encode(data: Data, quality: Float) throws -> Data {
+    guard
+      let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
+      let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil)
+        as? [CFString: Any],
+      let pixelWidth = properties[kCGImagePropertyPixelWidth] as? Int,
+      let pixelHeight = properties[kCGImagePropertyPixelHeight] as? Int,
+      pixelWidth > 0,
+      pixelHeight > 0
+    else {
+      throw WebPImageEncoderError.invalidImage
+    }
+
+    let hasAlpha = properties[kCGImagePropertyHasAlpha] as? Bool ?? false
+    let thumbnailOptions: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: max(pixelWidth, pixelHeight),
+      kCGImageSourceShouldCacheImmediately: true,
+    ]
+    guard
+      let cgImage = CGImageSourceCreateThumbnailAtIndex(
+        imageSource,
+        0,
+        thumbnailOptions as CFDictionary
+      )
+    else {
+      throw WebPImageEncoderError.invalidImage
+    }
+
+    let width = cgImage.width
+    let height = cgImage.height
+    // Render and tag the encoded RGB values in the same color space. Attaching
+    // the source ICC after rendering into DeviceRGB would mislabel the pixels.
+    let sourceSpace = cgImage.colorSpace?.model == .indexed
+      ? cgImage.colorSpace?.baseColorSpace : cgImage.colorSpace
+    let colorSpace: CGColorSpace
+    if let sourceSpace, sourceSpace.model == .rgb, sourceSpace.supportsOutput,
+      !CGColorSpaceUsesExtendedRange(sourceSpace), sourceSpace.copyICCData() != nil
+    {
+      colorSpace = sourceSpace
+    } else {
+      // WebP is 8-bit RGB. Normalize non-RGB or extended-range sources to a
+      // defined RGB space instead of carrying an incompatible source profile.
+      colorSpace = CGColorSpace(
+        name: sourceSpace?.isWideGamutRGB == true
+          ? CGColorSpace.displayP3 : CGColorSpace.sRGB
+      )!
+    }
+    guard let profile = colorSpace.copyICCData() else {
+      throw WebPImageEncoderError.encodeFailed
+    }
+    let bytesPerRow = width * 4
+    var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
+    let bitmapInfo = CGBitmapInfo.byteOrder32Big.rawValue | (
+      hasAlpha
+        ? CGImageAlphaInfo.premultipliedLast
+        : CGImageAlphaInfo.noneSkipLast
+    ).rawValue
+
+    let drew = pixels.withUnsafeMutableBytes { raw -> Bool in
+      guard
+        let base = raw.baseAddress,
+        let context = CGContext(
+          data: base,
+          width: width,
+          height: height,
+          bitsPerComponent: 8,
+          bytesPerRow: bytesPerRow,
+          space: colorSpace,
+          bitmapInfo: bitmapInfo
+        )
+      else {
+        return false
+      }
+      context.interpolationQuality = .high
+      context.draw(
+        cgImage,
+        in: CGRect(x: 0, y: 0, width: width, height: height)
+      )
+      return true
+    }
+    guard drew else {
+      throw WebPImageEncoderError.allocationFailed
+    }
+
+    if hasAlpha {
+      unpremultiply(&pixels)
+    }
+
+    var config = WebPConfig()
+    guard
+      WebPConfigInitInternal(
+        &config,
+        WEBP_PRESET_DEFAULT,
+        quality,
+        Int32(WEBP_ENCODER_ABI_VERSION)
+      ) != 0
+    else {
+      throw WebPImageEncoderError.encodeFailed
+    }
+    config.lossless = 0
+    config.method = 5
+    config.thread_level = 1
+    config.alpha_quality = 100
+
+    var picture = WebPPicture()
+    guard
+      WebPPictureInitInternal(&picture, Int32(WEBP_ENCODER_ABI_VERSION)) != 0
+    else {
+      throw WebPImageEncoderError.encodeFailed
+    }
+    picture.use_argb = 0
+    picture.width = Int32(width)
+    picture.height = Int32(height)
+
+    let imported = pixels.withUnsafeMutableBytes { raw -> Int32 in
+      guard let base = raw.bindMemory(to: UInt8.self).baseAddress else {
+        return 0
+      }
+      if hasAlpha {
+        return WebPPictureImportRGBA(&picture, base, Int32(bytesPerRow))
+      }
+      return WebPPictureImportRGBX(&picture, base, Int32(bytesPerRow))
+    }
+    guard imported != 0 else {
+      WebPPictureFree(&picture)
+      throw WebPImageEncoderError.encodeFailed
+    }
+
+    var writer = WebPMemoryWriter()
+    WebPMemoryWriterInit(&writer)
+    picture.writer = WebPMemoryWrite
+    let encoded = withUnsafeMutablePointer(to: &writer) { pointer in
+      picture.custom_ptr = UnsafeMutableRawPointer(pointer)
+      return WebPEncode(&config, &picture)
+    }
+    let size = writer.size
+    var data: Data?
+    if encoded != 0, let memory = writer.mem, size > 0 {
+      data = Data(bytes: memory, count: size)
+    }
+    WebPPictureFree(&picture)
+    WebPMemoryWriterClear(&writer)
+    guard let data else {
+      throw WebPImageEncoderError.encodeFailed
+    }
+    return try embedColorProfile(profile as Data, in: data)
+  }
+
+  private static func embedColorProfile(_ profile: Data, in image: Data) throws -> Data {
+    let mux = image.withUnsafeBytes { raw in
+      var bytes = WebPData(
+        bytes: raw.bindMemory(to: UInt8.self).baseAddress, size: image.count
+      )
+      return WebPMuxCreate(&bytes, 1)
+    }
+    guard let mux else { throw WebPImageEncoderError.encodeFailed }
+    defer { WebPMuxDelete(mux) }
+    let status = profile.withUnsafeBytes { raw in
+      var bytes = WebPData(
+        bytes: raw.bindMemory(to: UInt8.self).baseAddress, size: profile.count
+      )
+      return WebPMuxSetChunk(mux, "ICCP", &bytes, 1)
+    }
+    guard status == WEBP_MUX_OK else { throw WebPImageEncoderError.encodeFailed }
+    var output = WebPData()
+    defer { WebPDataClear(&output) }
+    guard WebPMuxAssemble(mux, &output) == WEBP_MUX_OK, let bytes = output.bytes else {
+      throw WebPImageEncoderError.encodeFailed
+    }
+    return Data(bytes: bytes, count: output.size)
+  }
+
+  private static func unpremultiply(_ pixels: inout [UInt8]) {
+    var index = 0
+    while index + 3 < pixels.count {
+      let alpha = Int(pixels[index + 3])
+      if alpha == 0 {
+        pixels[index] = 0
+        pixels[index + 1] = 0
+        pixels[index + 2] = 0
+      } else if alpha < 255 {
+        let scale = 255.0 / Double(alpha)
+        for offset in 0..<3 {
+          let value = Double(pixels[index + offset]) * scale
+          pixels[index + offset] = UInt8(min(255, Int(value.rounded())))
+        }
+      }
+      index += 4
     }
   }
 }

@@ -5,10 +5,27 @@ PODS:
   - ffmpeg_kit_flutter_new_audio/audio (8.1.2):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
+  - libwebp (1.6.0):
+    - libwebp/demux (= 1.6.0)
+    - libwebp/mux (= 1.6.0)
+    - libwebp/sharpyuv (= 1.6.0)
+    - libwebp/webp (= 1.6.0)
+  - libwebp/demux (1.6.0):
+    - libwebp/webp
+  - libwebp/mux (1.6.0):
+    - libwebp/demux
+  - libwebp/sharpyuv (1.6.0)
+  - libwebp/webp (1.6.0):
+    - libwebp/sharpyuv
 
 DEPENDENCIES:
   - ffmpeg_kit_flutter_new_audio (from `Flutter/ephemeral/.symlinks/plugins/ffmpeg_kit_flutter_new_audio/macos`)
   - FlutterMacOS (from `Flutter/ephemeral`)
+  - libwebp
+
+SPEC REPOS:
+  trunk:
+    - libwebp
 
 EXTERNAL SOURCES:
   ffmpeg_kit_flutter_new_audio:
@@ -19,7 +36,8 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   ffmpeg_kit_flutter_new_audio: 99123b5326671e0035024dd926c561113cef6b3b
   FlutterMacOS: d0db08ddef1a9af05a5ec4b724367152bb0500b1
+  libwebp: af5937a13536ef73f3784d69cc342b98961acf33
 
-PODFILE CHECKSUM: 54d867c82ac51cbd61b565781b9fada492027009
+PODFILE CHECKSUM: 345a580341a36c78fc6adb7c2149ee248cd7226b
 
 COCOAPODS: 1.16.2

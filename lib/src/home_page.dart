@@ -123,6 +123,20 @@ const _features = <FeatureEntry>[
     builder: _buildVideoBlurOverlayPage,
   ),
   FeatureEntry(
+    title: 'Lottie 转换',
+    subtitle: 'dotLottie 打包 · 可选 WebP',
+    icon: Icons.animation_rounded,
+    accent: Color(0xFFD81B60),
+    builder: _buildLottieConverterPage,
+  ),
+  FeatureEntry(
+    title: '图片转 WebP',
+    subtitle: '批量压缩 · 保留透明通道',
+    icon: Icons.photo_size_select_large_rounded,
+    accent: Color(0xFF00ACC1),
+    builder: _buildImageWebpPage,
+  ),
+  FeatureEntry(
     title: '接口映射生成',
     subtitle: 'API/埋点映射工具',
     icon: Icons.account_tree_rounded,
@@ -164,6 +178,11 @@ Widget _buildImageDeskewPage(BuildContext context) => const ImageDeskewPage();
 
 Widget _buildVideoBlurOverlayPage(BuildContext context) =>
     const VideoBlurOverlayPage();
+
+Widget _buildLottieConverterPage(BuildContext context) =>
+    const LottieConverterPage();
+
+Widget _buildImageWebpPage(BuildContext context) => const ImageWebpPage();
 
 Widget _buildApiMappingPage(BuildContext context) => const ApiMappingPage();
 

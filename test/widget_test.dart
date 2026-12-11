@@ -44,13 +44,21 @@ void main() {
     expect(find.text('工具箱'), findsOneWidget);
     expect(find.text('TTS 转录'), findsOneWidget);
     expect(find.text('gemini tts 生成'), findsOneWidget);
+    expect(find.text('Gemini 图片生成'), findsOneWidget);
+    expect(find.text('Flutter IPA 分析'), findsOneWidget);
+    expect(find.text('Firebase Crash'), findsOneWidget);
+    expect(find.text('Firebase dSYM 上传'), findsOneWidget);
     expect(find.text('ASR 时间戳'), findsOneWidget);
     expect(find.text('IPA 安装'), findsOneWidget);
+    expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
+
+    await tester.drag(find.byType(GridView), const Offset(0, -260));
+    await tester.pumpAndSettle();
+
     expect(find.text('IPA 提取'), findsOneWidget);
     expect(find.text('图片纠偏'), findsOneWidget);
     expect(find.text('视频模糊叠加'), findsOneWidget);
     expect(find.text('Apple SKU 查询'), findsNothing);
-    expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
   });
 
   testWidgets('firebase crash page exposes mcp bridge controls', (
@@ -202,13 +210,10 @@ void main() {
   testWidgets(
     'configurator ipa extraction page exposes cache and output controls',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const XwToolApp());
-      await tester.pump(const Duration(milliseconds: 4000));
+      await tester.pumpWidget(
+        const MaterialApp(home: ConfiguratorIpaExtractPage()),
+      );
       await tester.pumpAndSettle();
-
-      await tester.tap(find.text('IPA 提取'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Apple Configurator IPA 提取'), findsOneWidget);
       expect(find.text('缓存目录'), findsOneWidget);
@@ -225,7 +230,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 4000));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('图片纠偏'));
+    final deskewEntry = find.text('图片纠偏');
+    await tester.drag(find.byType(GridView), const Offset(0, -220));
+    await tester.pumpAndSettle();
+    await tester.tap(deskewEntry);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -2936,13 +2944,8 @@ response:
   testWidgets('local ocr page exposes image and recognition options', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const XwToolApp());
-    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpWidget(const MaterialApp(home: IosOcrPage()));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text('本地 OCR'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('图片路径'), findsOneWidget);
     expect(find.text('识别等级'), findsOneWidget);
@@ -3078,7 +3081,10 @@ response:
     await tester.pump(const Duration(milliseconds: 4000));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('视频模糊叠加'));
+    final videoEntry = find.text('视频模糊叠加');
+    await tester.drag(find.byType(GridView), const Offset(0, -220));
+    await tester.pumpAndSettle();
+    await tester.tap(videoEntry);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
