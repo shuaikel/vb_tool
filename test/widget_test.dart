@@ -52,6 +52,22 @@ void main() {
     expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
   });
 
+  testWidgets(
+    'ipa resign page exposes certificate folder and target controls',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: IpaResignPage(autoLoadMetadata: false)),
+      );
+      await tester.pump();
+
+      expect(find.text('证书目录'), findsOneWidget);
+      expect(find.text('Target 列表'), findsOneWidget);
+      expect(find.text('扫描 Target'), findsOneWidget);
+      expect(find.text('P12 密码'), findsOneWidget);
+      expect(find.text('新 App 名称'), findsOneWidget);
+    },
+  );
+
   testWidgets('gemini image page exposes generation and editing controls', (
     WidgetTester tester,
   ) async {
@@ -67,6 +83,24 @@ void main() {
     expect(find.text('原图编辑'), findsOneWidget);
     expect(find.text('生成图片'), findsOneWidget);
     expect(find.text('Gemini API Key'), findsOneWidget);
+  });
+
+  testWidgets('flutter ipa analysis page exposes version controls', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const XwToolApp());
+    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Flutter IPA 分析'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Flutter IPA 分析'), findsWidgets);
+    expect(find.text('IPA 文件'), findsOneWidget);
+    expect(find.text('Flutter 版本'), findsWidgets);
+    expect(find.text('自动识别'), findsOneWidget);
+    expect(find.text('手动指定'), findsOneWidget);
+    expect(find.text('分析并归档'), findsOneWidget);
   });
 
   testWidgets('tts submit button does not include a fixed audio format', (
@@ -480,6 +514,64 @@ void main() {
     });
   });
 
+  test('detects Flutter version candidates from App framework bytes', () {
+    final versions = detectFlutterVersionsFromBinary(
+      Uint8List.fromList(
+        latin1.encode('prefix Flutter 3.24.5 stable flutter 3.22.1 suffix'),
+      ),
+    );
+
+    expect(versions, ['3.24.5', '3.22.1']);
+  });
+
+  test('uses manual Flutter version ahead of automatic detection', () {
+    expect(
+      resolveFlutterIpaVersion(
+        manuallySelectedVersion: '3.27.0',
+        detectedVersions: const ['3.24.5'],
+      ),
+      '3.27.0',
+    );
+    expect(
+      resolveFlutterIpaVersion(
+        manuallySelectedVersion: '',
+        detectedVersions: const ['3.24.5'],
+      ),
+      '3.24.5',
+    );
+  });
+
+  test('flutter ipa analysis archives the source IPA and report', () async {
+    final temp = await Directory.systemTemp.createTemp('xwtool-flutter-ipa-');
+    addTearDown(() async {
+      if (await temp.exists()) await temp.delete(recursive: true);
+    });
+    final input = File('${temp.path}/sample.ipa');
+    final output = Directory('${temp.path}/output');
+    final ipa = archive.Archive()
+      ..addFile(
+        archive.ArchiveFile.string(
+          'Payload/Example.app/Frameworks/App.framework/App',
+          'release Flutter 3.24.5 stable',
+        ),
+      );
+    await input.writeAsBytes(archive.ZipEncoder().encode(ipa));
+
+    final result = await FlutterIpaAnalysisService().analyzeAndArchive(
+      ipaPath: input.path,
+      outputDirectory: output.path,
+      manuallySelectedVersion: '3.27.0',
+    );
+
+    expect(result.detectedFlutterVersions, ['3.24.5']);
+    expect(result.selectedFlutterVersion, '3.27.0');
+    expect(await File(result.archivedIpaPath).exists(), isTrue);
+    final report =
+        jsonDecode(await File(result.reportPath).readAsString()) as Map;
+    expect(report['ipaModified'], isFalse);
+    expect(report['selectedFlutterVersion'], '3.27.0');
+  });
+
   test('builds gemini interactions uri with a custom base url', () {
     expect(
       buildGeminiInteractionsUri(baseUrl: 'https://proxy.example.com/gemini/'),
@@ -628,6 +720,423 @@ void main() {
 
     expect(script, contains('choose file with prompt'));
     expect(script, isNot(contains('of type')));
+  });
+
+  test(
+    'ipa resign reads process output with malformed-tolerant utf8',
+    () async {
+      Encoding? capturedStdoutEncoding;
+      Encoding? capturedStderrEncoding;
+      final service = IpaResignService(
+        processRunner:
+            (
+              executable,
+              arguments, {
+              String? workingDirectory,
+              Encoding? stdoutEncoding,
+              Encoding? stderrEncoding,
+            }) async {
+              capturedStdoutEncoding = stdoutEncoding;
+              capturedStderrEncoding = stderrEncoding;
+              return ProcessResult(
+                1,
+                0,
+                '  1) 42186D5975AA742FF53B92FF930909B1F773BEBE '
+                    '"Apple Development: Example"\n',
+                '',
+              );
+            },
+      );
+
+      final identities = await service.loadSigningIdentities();
+
+      expect(identities, hasLength(1));
+      expect(capturedStdoutEncoding, isA<Utf8Codec>());
+      expect(capturedStderrEncoding, isA<Utf8Codec>());
+      expect(
+        capturedStdoutEncoding!.decode(const [0x80]),
+        contains('\u{FFFD}'),
+      );
+      expect(
+        capturedStderrEncoding!.decode(const [0x80]),
+        contains('\u{FFFD}'),
+      );
+    },
+  );
+
+  test('ipa resign target inspection lists removable app targets', () async {
+    final temp = await Directory.systemTemp.createTemp('xwtool_resign_scan_');
+    addTearDown(() => temp.delete(recursive: true));
+    final ipa = File('${temp.path}/sample.ipa');
+    final archiveFile = archive.Archive()
+      ..addFile(
+        archive.ArchiveFile.string('Payload/Runner.app/Info.plist', '''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>CFBundleDisplayName</key><string>Runner</string>
+  <key>CFBundleIdentifier</key><string>com.example.runner</string>
+  <key>CFBundleExecutable</key><string>Runner</string>
+</dict></plist>
+'''),
+      )
+      ..addFile(
+        archive.ArchiveFile.string(
+          'Payload/Runner.app/PlugIns/Share.appex/Info.plist',
+          '''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>CFBundleDisplayName</key><string>Share</string>
+  <key>CFBundleIdentifier</key><string>com.example.runner.Share</string>
+  <key>CFBundleExecutable</key><string>Share</string>
+</dict></plist>
+''',
+        ),
+      );
+    await ipa.writeAsBytes(archive.ZipEncoder().encode(archiveFile));
+
+    final targets = await IpaResignService().inspectTargets(ipa.path);
+
+    expect(targets.map((target) => target.id), [
+      'Payload/Runner.app',
+      'Payload/Runner.app/PlugIns/Share.appex',
+    ]);
+    expect(targets.first.isMain, isTrue);
+    expect(targets.first.canRemove, isFalse);
+    expect(targets.last.canRemove, isTrue);
+    expect(targets.last.kindLabel, 'Extension');
+    expect(targets.last.bundleId, 'com.example.runner.Share');
+  });
+
+  test(
+    'ipa resign loads p12 and profiles from certificate directory',
+    () async {
+      final temp = await Directory.systemTemp.createTemp(
+        'xwtool_resign_certs_',
+      );
+      addTearDown(() => temp.delete(recursive: true));
+      await File('${temp.path}/说明.txt').writeAsString('P12证书密码：113113');
+      await File('${temp.path}/dev.p12').writeAsBytes([1, 2, 3]);
+      final profile = File('${temp.path}/dev_share.mobileprovision');
+      await profile.writeAsBytes([4, 5, 6]);
+      final service = IpaResignService(
+        processRunner:
+            (
+              executable,
+              arguments, {
+              String? workingDirectory,
+              Encoding? stdoutEncoding,
+              Encoding? stderrEncoding,
+            }) async {
+              if (executable.endsWith('openssl')) {
+                return ProcessResult(1, 0, '''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>Name</key><string>Dev Share</string>
+  <key>TeamIdentifier</key><array><string>H6T46C3NS6</string></array>
+  <key>Entitlements</key><dict>
+    <key>application-identifier</key>
+    <string>H6T46C3NS6.com.example.runner.Share</string>
+  </dict>
+</dict></plist>
+''', 'Verification successful');
+              }
+              return ProcessResult(2, 1, '', 'unused');
+            },
+      );
+
+      final bundle = await service.loadCertificateBundle(temp.path);
+
+      expect(bundle.p12Path, endsWith('/dev.p12'));
+      expect(bundle.p12Password, '113113');
+      expect(bundle.profiles, hasLength(1));
+      expect(bundle.profiles.single.bundleId, 'com.example.runner.Share');
+      expect(
+        bundle.profileForBundleId('com.example.runner.Share')?.path,
+        profile.path,
+      );
+    },
+  );
+
+  test(
+    'ipa resign matches retained target profile after bundle id rewrite',
+    () {
+      final profile = IpaProvisioningProfileInfo(
+        path: '/tmp/davinci_dev_widget.mobileprovision',
+        name: 'Davinci Widget',
+        applicationIdentifier: 'H6T46C3NS6.com.davinci.camapp.widget',
+        teamId: 'H6T46C3NS6',
+        bundleId: 'com.davinci.camapp.widget',
+        isWildcard: false,
+      );
+      final bundle = IpaResignCertificateBundle(
+        directoryPath: '/tmp',
+        p12Path: '/tmp/dev.p12',
+        p12Password: '113113',
+        profiles: [profile],
+      );
+
+      final matched = bundle.profileForRetainedTarget(
+        targetBundleId: 'tech.miidii.MDBlank.Widgets',
+        originalMainBundleId: 'tech.miidii.MDBlank',
+        effectiveMainBundleId: 'com.davinci.camapp',
+      );
+
+      expect(matched, profile);
+    },
+  );
+
+  test(
+    'ipa resign rewrites retained target bundle id to matched profile',
+    () async {
+      final temp = await Directory.systemTemp.createTemp(
+        'xwtool_resign_rewrite_',
+      );
+      addTearDown(() => temp.delete(recursive: true));
+      final ipa = File('${temp.path}/sample.ipa');
+      await ipa.writeAsBytes([0x50, 0x4b, 0x03, 0x04]);
+      final output = Directory('${temp.path}/out')..createSync();
+      final certs = Directory('${temp.path}/certs')..createSync();
+      await File('${certs.path}/dev.p12').writeAsBytes([1, 2, 3]);
+      await File('${certs.path}/说明.txt').writeAsString('P12证书密码：113113');
+      await File('${certs.path}/davinci_dev.mobileprovision').writeAsBytes([1]);
+      await File(
+        '${certs.path}/davinci_dev_widget.mobileprovision',
+      ).writeAsBytes([2]);
+      final replacedBundleIds = <String>[];
+
+      final service = IpaResignService(
+        processRunner:
+            (
+              executable,
+              arguments, {
+              String? workingDirectory,
+              Encoding? stdoutEncoding,
+              Encoding? stderrEncoding,
+            }) async {
+              if (executable.endsWith('ditto') && arguments.contains('-x')) {
+                final root = Directory(arguments.last);
+                final app = Directory('${root.path}/Payload/Runner.app')
+                  ..createSync(recursive: true);
+                await File('${app.path}/Info.plist').writeAsString(
+                  _plistXml(
+                    name: 'Runner',
+                    bundleId: 'tech.miidii.MDBlank',
+                    executable: 'Runner',
+                  ),
+                );
+                await File('${app.path}/Runner').writeAsBytes([0xca]);
+                final widget = Directory('${app.path}/PlugIns/Widgets.appex')
+                  ..createSync(recursive: true);
+                await File('${widget.path}/Info.plist').writeAsString(
+                  _plistXml(
+                    name: 'Widgets',
+                    bundleId: 'tech.miidii.MDBlank.Widgets',
+                    executable: 'Widgets',
+                  ),
+                );
+                await File('${widget.path}/Widgets').writeAsBytes([0xca]);
+                return ProcessResult(1, 0, '', '');
+              }
+              if (executable.endsWith('security') &&
+                  arguments.first == 'import') {
+                return ProcessResult(2, 0, '', '');
+              }
+              if (executable.endsWith('security') &&
+                  arguments.take(2).join(' ') == 'cms -D') {
+                final input = arguments[arguments.indexOf('-i') + 1];
+                final outputPath = arguments[arguments.indexOf('-o') + 1];
+                final bundleId = input.contains('widget')
+                    ? 'com.davinci.camapp.widget'
+                    : 'com.davinci.camapp';
+                await File(
+                  outputPath,
+                ).writeAsString(_profileXml(bundleId: bundleId));
+                return ProcessResult(3, 0, '', '');
+              }
+              if (executable.endsWith('plutil') &&
+                  arguments.first == '-extract') {
+                final key = arguments[1];
+                final plistPath = arguments.last;
+                final text = await File(plistPath).readAsString();
+                return ProcessResult(4, 0, _plistString(text, key) ?? '', '');
+              }
+              if (executable.endsWith('plutil') &&
+                  arguments.first == '-replace') {
+                final value = arguments[3];
+                final plistPath = arguments[4];
+                replacedBundleIds.add(value);
+                var text = await File(plistPath).readAsString();
+                text = text.replaceFirst(
+                  RegExp(
+                    r'<key>CFBundleIdentifier</key>\s*<string>[^<]+</string>',
+                  ),
+                  '<key>CFBundleIdentifier</key><string>$value</string>',
+                );
+                await File(plistPath).writeAsString(text);
+                return ProcessResult(5, 0, '', '');
+              }
+              if (executable.endsWith('PlistBuddy')) {
+                final plistPath = arguments.last;
+                final text = await File(plistPath).readAsString();
+                final appId =
+                    _plistString(text, 'Entitlements.application-identifier') ??
+                    '';
+                return ProcessResult(
+                  6,
+                  0,
+                  '<plist><dict><key>application-identifier</key>'
+                      '<string>$appId</string></dict></plist>',
+                  '',
+                );
+              }
+              if (executable.endsWith('find')) {
+                return ProcessResult(7, 0, '', '');
+              }
+              if (executable.endsWith('codesign')) {
+                return ProcessResult(8, 0, '', '');
+              }
+              if (executable.endsWith('ditto') && arguments.contains('-c')) {
+                return ProcessResult(9, 0, '', '');
+              }
+              throw UnsupportedError('$executable ${arguments.join(' ')}');
+            },
+      );
+
+      await service.resign(
+        IpaResignConfig(
+          ipaPath: ipa.path,
+          outputDirectory: output.path,
+          signingIdentity: '42186D5975AA742FF53B92FF930909B1F773BEBE',
+          profilePath: '${certs.path}/davinci_dev.mobileprovision',
+          newBundleId: 'com.davinci.camapp',
+          certificateDirectory: certs.path,
+          p12Password: '113113',
+          excludedTargetIds: const [],
+        ),
+      );
+
+      expect(replacedBundleIds, contains('com.davinci.camapp'));
+      expect(replacedBundleIds, contains('com.davinci.camapp.widget'));
+    },
+  );
+
+  test('ipa resign rewrites main app name when provided', () async {
+    final temp = await Directory.systemTemp.createTemp(
+      'xwtool_resign_app_name_',
+    );
+    addTearDown(() => temp.delete(recursive: true));
+    final ipa = File('${temp.path}/sample.ipa');
+    await ipa.writeAsBytes([0x50, 0x4b, 0x03, 0x04]);
+    final output = Directory('${temp.path}/out')..createSync();
+    final certs = Directory('${temp.path}/certs')..createSync();
+    await File('${certs.path}/dev.p12').writeAsBytes([1, 2, 3]);
+    await File('${certs.path}/说明.txt').writeAsString('P12证书密码：113113');
+    await File('${certs.path}/davinci_dev.mobileprovision').writeAsBytes([1]);
+    final replacedStrings = <String, String>{};
+
+    final service = IpaResignService(
+      processRunner:
+          (
+            executable,
+            arguments, {
+            String? workingDirectory,
+            Encoding? stdoutEncoding,
+            Encoding? stderrEncoding,
+          }) async {
+            if (executable.endsWith('ditto') && arguments.contains('-x')) {
+              final root = Directory(arguments.last);
+              final app = Directory('${root.path}/Payload/Runner.app')
+                ..createSync(recursive: true);
+              await File('${app.path}/Info.plist').writeAsString(
+                _plistXml(
+                  name: 'Runner',
+                  bundleId: 'com.davinci.camapp',
+                  executable: 'Runner',
+                ),
+              );
+              await File('${app.path}/Runner').writeAsBytes([0xca]);
+              return ProcessResult(1, 0, '', '');
+            }
+            if (executable.endsWith('security') &&
+                arguments.first == 'import') {
+              return ProcessResult(2, 0, '', '');
+            }
+            if (executable.endsWith('security') &&
+                arguments.take(2).join(' ') == 'cms -D') {
+              final outputPath = arguments[arguments.indexOf('-o') + 1];
+              await File(
+                outputPath,
+              ).writeAsString(_profileXml(bundleId: 'com.davinci.camapp'));
+              return ProcessResult(3, 0, '', '');
+            }
+            if (executable.endsWith('plutil') &&
+                arguments.first == '-extract') {
+              final key = arguments[1];
+              final plistPath = arguments.last;
+              final text = await File(plistPath).readAsString();
+              return ProcessResult(4, 0, _plistString(text, key) ?? '', '');
+            }
+            if (executable.endsWith('plutil') &&
+                arguments.first == '-replace') {
+              final key = arguments[1];
+              final value = arguments[3];
+              final plistPath = arguments[4];
+              replacedStrings[key] = value;
+              var text = await File(plistPath).readAsString();
+              text = text.replaceFirst(
+                RegExp(
+                  '<key>${RegExp.escape(key)}</key>\\s*'
+                  '<string>[^<]*</string>',
+                ),
+                '<key>$key</key><string>$value</string>',
+              );
+              await File(plistPath).writeAsString(text);
+              return ProcessResult(5, 0, '', '');
+            }
+            if (executable.endsWith('PlistBuddy')) {
+              final plistPath = arguments.last;
+              final text = await File(plistPath).readAsString();
+              final appId =
+                  _plistString(text, 'Entitlements.application-identifier') ??
+                  '';
+              return ProcessResult(
+                6,
+                0,
+                '<plist><dict><key>application-identifier</key>'
+                    '<string>$appId</string></dict></plist>',
+                '',
+              );
+            }
+            if (executable.endsWith('find')) {
+              return ProcessResult(7, 0, '', '');
+            }
+            if (executable.endsWith('codesign')) {
+              return ProcessResult(8, 0, '', '');
+            }
+            if (executable.endsWith('ditto') && arguments.contains('-c')) {
+              return ProcessResult(9, 0, '', '');
+            }
+            throw UnsupportedError('$executable ${arguments.join(' ')}');
+          },
+    );
+
+    final result = await service.resign(
+      IpaResignConfig(
+        ipaPath: ipa.path,
+        outputDirectory: output.path,
+        signingIdentity: '42186D5975AA742FF53B92FF930909B1F773BEBE',
+        profilePath: '${certs.path}/davinci_dev.mobileprovision',
+        newBundleId: 'com.davinci.camapp',
+        newAppName: 'DaVinci Test',
+        certificateDirectory: certs.path,
+        p12Password: '113113',
+        excludedTargetIds: const [],
+      ),
+    );
+
+    expect(replacedStrings['CFBundleDisplayName'], 'DaVinci Test');
+    expect(replacedStrings['CFBundleName'], 'DaVinci Test');
+    expect(result.appName, 'DaVinci Test');
   });
 
   test('configurator ipa cache path points to mobile apps temporary items', () {
@@ -2008,3 +2517,48 @@ const voiceConfigJson = '''
   }
 ]
 ''';
+
+String _plistXml({
+  required String name,
+  required String bundleId,
+  required String executable,
+}) {
+  return '''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>CFBundleDisplayName</key><string>$name</string>
+  <key>CFBundleName</key><string>$name</string>
+  <key>CFBundleIdentifier</key><string>$bundleId</string>
+  <key>CFBundleExecutable</key><string>$executable</string>
+</dict></plist>
+''';
+}
+
+String _profileXml({required String bundleId}) {
+  return '''
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>Name</key><string>$bundleId</string>
+  <key>Entitlements</key><dict>
+    <key>application-identifier</key>
+    <string>H6T46C3NS6.$bundleId</string>
+  </dict>
+</dict></plist>
+''';
+}
+
+String? _plistString(String text, String key) {
+  final parts = key.split('.');
+  var scope = text;
+  for (var index = 0; index < parts.length; index++) {
+    final match = RegExp(
+      '<key>${RegExp.escape(parts[index])}</key>\\s*'
+      '(<string>([^<]*)</string>|<dict>(.*?)</dict>)',
+      dotAll: true,
+    ).firstMatch(scope);
+    if (match == null) return null;
+    if (index == parts.length - 1) return match.group(2);
+    scope = match.group(3) ?? '';
+  }
+  return null;
+}

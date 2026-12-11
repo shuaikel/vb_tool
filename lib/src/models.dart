@@ -472,3 +472,301 @@ class GeminiImageResult {
   final Duration processingTime;
   final String requestParameters;
 }
+
+/// 是否用外部 reFlutter CLI 做引擎替换(patch)并产出可重签 ipa 的配置。
+class FlutterIpaReFlutterOptions {
+  const FlutterIpaReFlutterOptions({
+    required this.executable,
+    required this.ipaPath,
+    this.timeout,
+  });
+
+  /// reFlutter 可执行文件路径(如 ~/.local/bin/reflutter)或命令名。
+  final String executable;
+
+  /// 传给 reFlutter 的 ipa 路径(通常为源砸壳 ipa)。
+  final String ipaPath;
+
+  /// 单次 patch 运行的超时;为空则不限时(下载/解包可能较慢)。
+  final Duration? timeout;
+}
+
+class FlutterIpaAnalysisResult {
+  const FlutterIpaAnalysisResult({
+    required this.sourceIpaPath,
+    required this.archiveDirectory,
+    required this.archivedIpaPath,
+    required this.reportPath,
+    required this.appFrameworkPath,
+    required this.appFrameworkBytes,
+    required this.detectedFlutterVersions,
+    required this.selectedFlutterVersion,
+    this.reFlutterPatchIpaPath,
+    this.reFlutterLogPath,
+    this.reFlutterSnapshotHash,
+  });
+
+  final String sourceIpaPath;
+  final String archiveDirectory;
+  final String archivedIpaPath;
+  final String reportPath;
+  final String appFrameworkPath;
+  final int appFrameworkBytes;
+  final List<String> detectedFlutterVersions;
+  final String selectedFlutterVersion;
+
+  /// reFlutter 引擎替换后产出的可重签 ipa(未启用 patch 时为空)。
+  final String? reFlutterPatchIpaPath;
+
+  /// reFlutter 运行日志文件路径。
+  final String? reFlutterLogPath;
+
+  /// reFlutter 从 App 二进制识别出的 Dart snapshot hash(决定引擎匹配)。
+  final String? reFlutterSnapshotHash;
+}
+
+/// 重签名默认参数:默认使用 davinci 开发证书(可在重签页 UI 覆盖)。
+const defaultResignSigningIdentity = '42186D5975AA742FF53B92FF930909B1F773BEBE';
+
+const defaultResignCertificateDirectory =
+    '/Users/shuaike/Downloads/达芬奇组新iOS开发环境证书_new 2';
+
+/// davinci_dev 描述文件(AppID `H6T46C3NS6.com.davinci.camapp`,非通配)。
+const defaultResignProfilePath =
+    '$defaultResignCertificateDirectory/davinci_dev.mobileprovision';
+
+/// 与默认 profile 匹配的目标 bundle id;留空则沿用源 ipa 的 bundle id。
+const defaultResignBundleIdentifier = 'com.davinci.camapp';
+
+/// 钥匙串中一个可用于代码签名的身份(`security find-identity` 输出)。
+class CodeSigningIdentity {
+  const CodeSigningIdentity({required this.sha1, required this.commonName});
+
+  final String sha1;
+  final String commonName;
+
+  String get label => '$sha1 · $commonName';
+}
+
+/// 一次 ipa 重签的输入参数,全部可被外部覆盖。
+class IpaResignConfig {
+  const IpaResignConfig({
+    required this.ipaPath,
+    required this.outputDirectory,
+    required this.signingIdentity,
+    required this.profilePath,
+    required this.newBundleId,
+    this.newAppName = '',
+    this.certificateDirectory = '',
+    this.p12Password = '',
+    this.excludedTargetIds = const [],
+  });
+
+  final String ipaPath;
+  final String outputDirectory;
+
+  /// 签名身份:接受 SHA-1 或证书常用名(如 Apple Development: Yihan Wang ...)。
+  final String signingIdentity;
+
+  /// .mobileprovision 描述文件路径。
+  final String profilePath;
+
+  /// 新 bundle id;为空字符串表示保留源 ipa 的 bundle id。
+  final String newBundleId;
+
+  /// 新 App 名称;为空字符串表示保留源 ipa 的显示名称。
+  final String newAppName;
+
+  /// 包含 .p12 与各 target .mobileprovision 的证书目录。
+  final String certificateDirectory;
+
+  /// .p12 导入密码;为空时会尝试从证书目录说明文本中读取。
+  final String p12Password;
+
+  /// 需要从 IPA 中剔除的 target id。id 使用 `Payload/*.app/...` 相对路径。
+  final List<String> excludedTargetIds;
+}
+
+class IpaResignTargetInfo {
+  const IpaResignTargetInfo({
+    required this.id,
+    required this.bundlePath,
+    required this.bundleId,
+    required this.displayName,
+    required this.executable,
+    required this.kind,
+    required this.isMain,
+  });
+
+  final String id;
+  final String bundlePath;
+  final String bundleId;
+  final String displayName;
+  final String executable;
+  final String kind;
+  final bool isMain;
+
+  bool get canRemove => !isMain;
+
+  String get kindLabel {
+    return switch (kind) {
+      'main' => '主 App',
+      'extension' => 'Extension',
+      'watch' => 'Watch App',
+      'appClip' => 'App Clip',
+      'app' => 'App',
+      _ => 'Target',
+    };
+  }
+
+  String get title => displayName.isNotEmpty ? displayName : _lastPathPart(id);
+
+  String get summary {
+    final bundle = bundleId.isEmpty ? 'bundle id 未识别' : bundleId;
+    return '$kindLabel · $bundlePath · $bundle';
+  }
+
+  static String _lastPathPart(String value) {
+    return value.replaceAll('\\', '/').split('/').last;
+  }
+}
+
+class IpaProvisioningProfileInfo {
+  const IpaProvisioningProfileInfo({
+    required this.path,
+    required this.name,
+    required this.applicationIdentifier,
+    required this.teamId,
+    required this.bundleId,
+    required this.isWildcard,
+  });
+
+  final String path;
+  final String name;
+  final String applicationIdentifier;
+  final String teamId;
+  final String bundleId;
+  final bool isWildcard;
+
+  String get fileName => path.replaceAll('\\', '/').split('/').last;
+
+  bool matchesBundleId(String targetBundleId) {
+    if (targetBundleId.isEmpty) return false;
+    if (isWildcard) {
+      final prefix = bundleId.replaceAll('*', '');
+      return targetBundleId.startsWith(prefix);
+    }
+    return bundleId == targetBundleId;
+  }
+}
+
+class IpaResignCertificateBundle {
+  const IpaResignCertificateBundle({
+    required this.directoryPath,
+    required this.p12Path,
+    required this.p12Password,
+    required this.profiles,
+  });
+
+  final String directoryPath;
+  final String p12Path;
+  final String p12Password;
+  final List<IpaProvisioningProfileInfo> profiles;
+
+  IpaProvisioningProfileInfo? profileForBundleId(String bundleId) {
+    for (final profile in profiles) {
+      if (!profile.isWildcard && profile.matchesBundleId(bundleId)) {
+        return profile;
+      }
+    }
+    for (final profile in profiles) {
+      if (profile.matchesBundleId(bundleId)) return profile;
+    }
+    return null;
+  }
+
+  IpaProvisioningProfileInfo? profileForRetainedTarget({
+    required String targetBundleId,
+    required String originalMainBundleId,
+    required String effectiveMainBundleId,
+  }) {
+    final exact = profileForBundleId(targetBundleId);
+    if (exact != null) return exact;
+
+    if (originalMainBundleId.isEmpty ||
+        effectiveMainBundleId.isEmpty ||
+        originalMainBundleId == effectiveMainBundleId ||
+        !targetBundleId.startsWith('$originalMainBundleId.')) {
+      return null;
+    }
+
+    final suffix = targetBundleId.substring(originalMainBundleId.length);
+    final rewrittenBundleId = '$effectiveMainBundleId$suffix';
+    for (final profile in profiles) {
+      if (profile.bundleId.toLowerCase() == rewrittenBundleId.toLowerCase()) {
+        return profile;
+      }
+    }
+    final normalizedSuffix = _normalizedBundleSuffix(suffix);
+    for (final profile in profiles) {
+      final profileBundleId = profile.bundleId;
+      if (!profileBundleId.toLowerCase().startsWith(
+        effectiveMainBundleId.toLowerCase(),
+      )) {
+        continue;
+      }
+      final profileSuffix = profileBundleId.substring(
+        effectiveMainBundleId.length,
+      );
+      if (_normalizedBundleSuffix(profileSuffix) == normalizedSuffix) {
+        return profile;
+      }
+    }
+    return profileForBundleId(rewrittenBundleId);
+  }
+
+  static String _normalizedBundleSuffix(String value) {
+    final parts = value
+        .toLowerCase()
+        .split('.')
+        .where((part) => part.trim().isNotEmpty)
+        .map((part) {
+          final normalized = part.replaceAll(RegExp(r'[^a-z0-9]+'), '');
+          if (normalized.length > 1 && normalized.endsWith('s')) {
+            return normalized.substring(0, normalized.length - 1);
+          }
+          return normalized;
+        })
+        .where((part) => part.isNotEmpty)
+        .toList();
+    return parts.join('.');
+  }
+}
+
+class IpaResignResult {
+  const IpaResignResult({
+    required this.sourceIpaPath,
+    required this.outputIpaPath,
+    required this.effectiveBundleId,
+    required this.appName,
+    required this.appVersion,
+    required this.excludedTargets,
+    required this.signedBinaryCount,
+    required this.logLines,
+  });
+
+  final String sourceIpaPath;
+  final String outputIpaPath;
+  final String effectiveBundleId;
+  final String appName;
+  final String appVersion;
+
+  /// 本次被剔除的非主 target 说明(相对主 .app 的路径),为空表示源包没有扩展。
+  final List<String> excludedTargets;
+
+  /// 重签的 Mach-O 数量(不含主程序本身)。
+  final int signedBinaryCount;
+
+  /// 全程命令日志。
+  final List<String> logLines;
+}

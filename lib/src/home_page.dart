@@ -53,6 +53,13 @@ const _features = <FeatureEntry>[
     builder: _buildGeminiImagePage,
   ),
   FeatureEntry(
+    title: 'Flutter IPA 分析',
+    subtitle: '版本识别与归档',
+    icon: Icons.find_in_page_rounded,
+    accent: Color(0xFF546E7A),
+    builder: _buildFlutterIpaAnalysisPage,
+  ),
+  FeatureEntry(
     title: 'ASR 时间戳',
     subtitle: '文本时间戳生成',
     icon: Icons.graphic_eq_rounded,
@@ -72,6 +79,13 @@ const _features = <FeatureEntry>[
     icon: Icons.inventory_2_rounded,
     accent: Color(0xFF0B8043),
     builder: _buildConfiguratorIpaExtractPage,
+  ),
+  FeatureEntry(
+    title: 'IPA 重签名',
+    subtitle: '证书重签 · 剔除扩展',
+    icon: Icons.verified_user_rounded,
+    accent: Color(0xFF00897B),
+    builder: _buildIpaResignPage,
   ),
   FeatureEntry(
     title: '本地 OCR',
@@ -113,12 +127,17 @@ Widget _buildDomesticTtsPage(BuildContext context) => const DomesticTtsPage();
 
 Widget _buildGeminiImagePage(BuildContext context) => const GeminiImagePage();
 
+Widget _buildFlutterIpaAnalysisPage(BuildContext context) =>
+    const FlutterIpaAnalysisPage();
+
 Widget _buildAsrPage(BuildContext context) => const AsrPage();
 
 Widget _buildIpaInstallPage(BuildContext context) => const IpaInstallPage();
 
 Widget _buildConfiguratorIpaExtractPage(BuildContext context) =>
     const ConfiguratorIpaExtractPage();
+
+Widget _buildIpaResignPage(BuildContext context) => const IpaResignPage();
 
 Widget _buildIosOcrPage(BuildContext context) => const IosOcrPage();
 

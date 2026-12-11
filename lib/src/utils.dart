@@ -625,6 +625,80 @@ String ipaPickerScript() {
   return 'POSIX path of (choose file with prompt "选择 IPA 或 .app 安装包")';
 }
 
+String defaultFlutterIpaAnalysisOutputDirectory() {
+  return '${_defaultDesktopPath()}/Flutter-IPA-Analysis';
+}
+
+List<String> detectFlutterVersionsFromBinary(Uint8List bytes) {
+  final text = latin1.decode(bytes, allowInvalid: true);
+  final expression = RegExp(
+    r'(?:Flutter|flutter)[^0-9]{0,48}(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)',
+  );
+  final versions = <String>[];
+  for (final match in expression.allMatches(text)) {
+    final version = match.group(1);
+    if (version != null && !versions.contains(version)) {
+      versions.add(version);
+    }
+  }
+  return versions;
+}
+
+String resolveFlutterIpaVersion({
+  required String manuallySelectedVersion,
+  required List<String> detectedVersions,
+}) {
+  final manual = manuallySelectedVersion.trim();
+  if (manual.isNotEmpty) return manual;
+  return detectedVersions.isEmpty ? '' : detectedVersions.first;
+}
+
+String formatFlutterIpaAnalysisSummary(FlutterIpaAnalysisResult result) {
+  final reFlutterPatchIpaPath = result.reFlutterPatchIpaPath;
+  final lines = <String>[
+    '原 IPA: ${result.sourceIpaPath}',
+    '归档 IPA: ${result.archivedIpaPath}',
+    '分析报告: ${result.reportPath}',
+    'App.framework: ${result.appFrameworkPath}',
+    'App.framework 大小: ${formatBytes(result.appFrameworkBytes)}',
+    '自动识别版本: ${result.detectedFlutterVersions.isEmpty ? '未识别' : result.detectedFlutterVersions.join(', ')}',
+    '最终选择版本: ${result.selectedFlutterVersion.isEmpty ? '未指定' : result.selectedFlutterVersion}',
+  ];
+  if (reFlutterPatchIpaPath != null) {
+    lines.add('reFlutter Patch IPA: $reFlutterPatchIpaPath');
+    if (result.reFlutterSnapshotHash case final hash?) {
+      lines.add('Dart SnapshotHash: $hash');
+    }
+    if (result.reFlutterLogPath case final logPath?) {
+      lines.add('reFlutter 日志: $logPath');
+    }
+  }
+  return lines.join('\n');
+}
+
+/// 返回 reFlutter 可执行文件的默认解析结果:
+/// 优先绝对路径(本机 pip 安装位置),缺失时退回命令名交由 PATH 查找。
+String defaultReFlutterExecutable() {
+  const absolutePath = '/Users/shuaike/.local/bin/reflutter';
+  if (File(absolutePath).existsSync()) return absolutePath;
+  return 'reflutter';
+}
+
+/// 从 reFlutter stdout 中提取 Dart snapshot hash。
+///
+/// 成功分支打印 "SnapshotHash: <32hex>",引擎不支持分支打印
+/// "Engine SnapshotHash: <32hex>",统一按可选 "Engine " 前缀匹配。
+String? parseReFlutterSnapshotHash(String logText) {
+  for (final line in const LineSplitter().convert(logText)) {
+    final match = RegExp(
+      r'(?:Engine\s+)?SnapshotHash:\s*([0-9a-f]{32})',
+      caseSensitive: false,
+    ).firstMatch(line.trim());
+    if (match != null) return match.group(1);
+  }
+  return null;
+}
+
 String folderPickerScript(String prompt) {
   return 'POSIX path of (choose folder with prompt "$prompt")';
 }
@@ -653,6 +727,52 @@ String defaultConfiguratorIpaOutputDirectory({String? home}) {
   final resolvedHome = home ?? Platform.environment['HOME'] ?? '';
   if (resolvedHome.isEmpty) return '';
   return '$resolvedHome/Desktop/Configurator-IPAs';
+}
+
+/// IPA 重签名产物默认输出目录(桌面)。
+String defaultIpaResignOutputDirectory() {
+  return _defaultDesktopPath();
+}
+
+/// 重签描述文件选择器脚本(通用文件选择,靠扩展名校验)。
+String profilePickerScript() {
+  return 'POSIX path of (choose file with prompt "选择 .mobileprovision 描述文件")';
+}
+
+/// 解析 `security find-identity -v -p codesigning` 输出为身份列表。
+List<CodeSigningIdentity> parseCodeSigningIdentities(String output) {
+  final expression = RegExp(
+    r'^\s*\d+\)\s+([0-9A-F]{40})\s+"([^"]+)"',
+    multiLine: true,
+  );
+  final seen = <String>{};
+  final identities = <CodeSigningIdentity>[];
+  for (final match in expression.allMatches(output)) {
+    final sha1 = match.group(1)!;
+    final commonName = match.group(2)!;
+    if (seen.add(sha1)) {
+      identities.add(CodeSigningIdentity(sha1: sha1, commonName: commonName));
+    }
+  }
+  return identities;
+}
+
+/// 重签结果多行摘要。
+String formatIpaResignSummary(IpaResignResult result) {
+  final lines = <String>[
+    '源 IPA: ${result.sourceIpaPath}',
+    '重签产物: ${result.outputIpaPath}',
+    '生效 bundle id: ${result.effectiveBundleId}',
+    if (result.appName.isNotEmpty) 'App 名称: ${result.appName}',
+    if (result.appVersion.isNotEmpty) '版本: ${result.appVersion}',
+    if (result.excludedTargets.isNotEmpty)
+      '剔除非主 target(${result.excludedTargets.length}):\n'
+          '  ${result.excludedTargets.join('\n  ')}'
+    else
+      '非主 target: 无(源包无扩展)',
+    '重签 Mach-O(不含主程序): ${result.signedBinaryCount}',
+  ];
+  return lines.join('\n');
 }
 
 ConfiguratorIpaMetadata parseConfiguratorIpaInfoPlistXml(String input) {
